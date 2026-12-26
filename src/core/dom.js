@@ -1,0 +1,29 @@
+/**
+ * Access to the page: query helpers and the canvases of the stage.
+ */
+
+/** Shorthand for document.querySelector. */
+export const $ = (q) => document.querySelector(q);
+
+/** Shorthand for document.querySelectorAll, as a real array. */
+export const $$ = (q) => [...document.querySelectorAll(q)];
+
+export const stageEl = $('#stage');
+
+export const photoCanvas = $('#ph');
+
+export const previewCanvas = $('#gl');
+
+export const overlaySvg = $('#ov');
+
+export const loupeCanvas = $('#lup');
+
+/** Downloads a blob as a file. */
+export const download = (b, n) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = n;
+  a.click();
+};
+
+export const pointerCanvas = $('#plc');

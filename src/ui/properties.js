@@ -1,0 +1,248 @@
+/**
+ * Settings of the selected layer.
+ */
+import { $ } from '../core/dom.js';
+import { recordUndo } from '../core/history.js';
+import { state } from '../core/state.js';
+import { contentFromValue } from '../layers/bulk.js';
+import { cycleContent, replaceContent } from '../layers/content.js';
+import { coversPhoto } from '../layers/kinds.js';
+import {
+  selectionBox,
+  selectionCenter,
+  singleLayer,
+  transformSelection,
+} from '../layers/transform.js';
+import {
+  quadAngle,
+  quadCenter,
+  quadSize,
+  rectQuad,
+  rotationAbout,
+  scaleAbout,
+} from '../math/geometry.js';
+import { scheduleSave } from '../project/storage.js';
+import { render } from './render.js';
+
+/** Connects an input to the selected layer, with one undo step per interaction. */
+export const bindLayerInput = (q, ev, fn) => {
+  const e = $(q);
+  let m = false;
+  e.addEventListener('focus', () => (m = false));
+  e.addEventListener(ev, () => {
+    const layer = state.layers[state.selectedLayer];
+    if (!layer) return;
+    if (!m) {
+      recordUndo();
+      m = true;
+    }
+    fn(layer, e);
+    scheduleSave();
+    if (ev === 'change') render();
+  });
+  e.addEventListener('change', () => {
+    m = false;
+    render();
+  });
+};
+
+/** Changes part of a layer's border. */
+export const setBorder = (layer, o) => {
+  layer.border = {
+    ...layer.border,
+    ...o,
+  };
+  if (state.defaultBorder) state.defaultBorder = layer.border;
+};
+
+/** Changes part of a border, adding one if there was none. */
+export const setBorderOrCreate = (layer, o) => {
+  if (!coversPhoto(layer))
+    layer.border = {
+      c: '#ff4fd8',
+      w: 0.035,
+      s: 'fija',
+      ...layer.border,
+      ...o,
+    };
+};
+
+/** Connects the controls of this module. Called once at start-up. */
+export function init() {
+  bindLayerInput('#op', 'input', (layer, input) => (layer.opacity = +input.value));
+  bindLayerInput('#tst', 'change', (layer, input) => (layer.style = input.value));
+  bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
+  $('#bon').onchange = (event) => {
+    const layer = state.layers[state.selectedLayer];
+    if (!layer) return;
+    recordUndo();
+    layer.border = event.target.checked
+      ? state.defaultBorder || {
+          c: '#ff4fd8',
+          w: 0.035,
+          s: 'fija',
+        }
+      : undefined;
+    render();
+    scheduleSave();
+  };
+  bindLayerInput('#bcol', 'input', (layer, input) =>
+    setBorder(layer, {
+      c: input.value,
+    }),
+  );
+  bindLayerInput('#bst', 'change', (layer, input) =>
+    setBorder(layer, {
+      s: input.value,
+    }),
+  );
+  bindLayerInput('#bw', 'input', (layer, input) =>
+    setBorder(layer, {
+      w: +input.value,
+    }),
+  );
+  $('#bau').onchange = (event) => {
+    const layer = state.layers[state.selectedLayer];
+    state.defaultBorder = event.target.checked && layer ? layer.border : null;
+    scheduleSave();
+  };
+  for (const c of ['#ffffff', '#ff4fd8', '#ff5a6a', '#ffc845', '#6fe58c', '#38e0d0', '#49b8ff']) {
+    const button = document.createElement('button');
+    button.style.background = c;
+    button.dataset.c = c;
+    button.title = c;
+    button.setAttribute('aria-label', c);
+    button.onclick = () => {
+      const layer = state.layers[state.selectedLayer];
+      if (!layer) return;
+      recordUndo();
+      setBorder(layer, {
+        c,
+      });
+      render();
+      scheduleSave();
+    };
+    $('#bsw').insertBefore(button, $('#bcol'));
+  }
+  bindLayerInput('#sp', 'input', (layer, input) => (layer.speed = +input.value));
+  bindLayerInput('#nm', 'input', (layer, input) => (layer.name = input.value));
+  bindLayerInput('#txt', 'input', (layer, input) => (layer.text = input.value));
+  bindLayerInput('#colr', 'input', (layer, input) => (layer.color = input.value));
+  bindLayerInput('#bl', 'change', (layer, input) => {
+    layer.mode = input.value;
+    layer.blendFixed = true;
+  });
+  bindLayerInput('#fit', 'change', (layer, input) => (layer.fit = input.value));
+  for (const k of ['a', 'b'])
+    bindLayerInput(
+      '#t' + k,
+      'input',
+      (layer, input) => (layer[k] = input.value === '' ? undefined : Math.max(0, +input.value)),
+    );
+  $('#xs0').onclick = () =>
+    selectionBox() && transformSelection(scaleAbout(selectionCenter(), 1 / 1.1));
+  $('#xs1').onclick = () =>
+    selectionBox() && transformSelection(scaleAbout(selectionCenter(), 1.1));
+  $('#xr0').onclick = () =>
+    selectionBox() && transformSelection(rotationAbout(selectionCenter(), -Math.PI / 12));
+  $('#xr1').onclick = () =>
+    selectionBox() && transformSelection(rotationAbout(selectionCenter(), Math.PI / 12));
+  $('#xce').onclick = () => {
+    if (!selectionBox()) return;
+    const c = selectionCenter();
+    transformSelection((v) => [
+      v[0] + state.photoWidth / 2 - c[0],
+      v[1] + state.photoHeight / 2 - c[1],
+    ]);
+  };
+  $('#xfl').onclick = () => {
+    const box = selectionBox();
+    if (!box) return;
+    const c = quadCenter(box.quad),
+      a = quadAngle(box.quad),
+      R = rotationAbout(c, -a),
+      B = rotationAbout(c, a);
+    transformSelection((v) => {
+      const q = R(v);
+      return B([2 * c[0] - q[0], q[1]]);
+    });
+  };
+  $('#xw').onchange = $('#xh').onchange = (event) => {
+    const box = selectionBox(),
+      v = +event.target.value;
+    if (!box || !(v > 0)) return render();
+    const w = event.target.id === 'xw',
+      n = quadSize(box.quad),
+      k = ((v / 100) * (w ? state.photoWidth : state.photoHeight)) / n[w ? 0 : 1];
+    transformSelection(scaleAbout(selectionCenter(), k));
+  };
+  $('#xr').onchange = (event) => {
+    const box = selectionBox();
+    if (!box) return;
+    transformSelection(
+      rotationAbout(
+        selectionCenter(),
+        ((+event.target.value || 0) * Math.PI) / 180 - (singleLayer() ? quadAngle(box.quad) : 0),
+      ),
+    );
+  };
+  $('#ins').onclick = () => {
+    state.editInside = !state.editInside;
+    render();
+  };
+  $('#inr').onclick = () => {
+    const layer = state.layers[state.selectedLayer];
+    if (!layer) return;
+    recordUndo();
+    layer.inner = undefined;
+    render();
+    scheduleSave();
+  };
+  bindLayerInput('#inz', 'input', (layer, input) => {
+    const v = layer.inner || [0, 0, 1, 0];
+    layer.inner = [v[0], v[1], +input.value, v[3]];
+  });
+  bindLayerInput('#ina', 'input', (layer, input) => {
+    const v = layer.inner || [0, 0, 1, 0];
+    layer.inner = [v[0], v[1], v[2], (+input.value * Math.PI) / 180];
+  });
+  $('#cn').onchange = (event) => {
+    const layer = state.layers[state.selectedLayer],
+      media = contentFromValue(event.target.value);
+    event.target.blur();
+    if (layer && media) replaceContent(layer, media);
+  };
+  $('#tion').onchange = (event) => {
+    const layer = state.layers[state.selectedLayer];
+    if (!layer) return;
+    recordUndo();
+    layer.tint = event.target.checked ? $('#ticl').value : undefined;
+    render();
+    scheduleSave();
+  };
+  bindLayerInput('#ticl', 'input', (layer, input) => {
+    layer.tint = input.value;
+    $('#tion').checked = true;
+  });
+  $('#cp').onclick = () => cycleContent(-1);
+  $('#cx').onclick = () => cycleContent(1);
+  $('#fill').onclick = () => {
+    const layer = state.layers[state.selectedLayer];
+    recordUndo();
+    const w = layer.w || state.photoWidth,
+      h = layer.h || state.photoHeight,
+      s = Math.max(state.photoWidth / w, state.photoHeight / h);
+    layer.quad = rectQuad(
+      (state.photoWidth - w * s) / 2,
+      (state.photoHeight - h * s) / 2,
+      w * s,
+      h * s,
+    );
+    render();
+    scheduleSave();
+  };
+  $('#free').onclick = () => {
+    state.bendCorners = !state.bendCorners;
+    render();
+  };
+}

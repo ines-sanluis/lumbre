@@ -1,0 +1,94 @@
+/**
+ * Time: play, pause, looping and when each layer appears.
+ */
+import { $ } from '../core/dom.js';
+import { runtime } from '../core/runtime.js';
+import { state } from '../core/state.js';
+import { render } from '../ui/render.js';
+
+/** True when some visible layer has a start or end time. */
+export const hasTiming = () => state.layers.some((layer) => layer.on && (layer.a || layer.b));
+
+/** Length of the show loop in seconds. */
+export function showLength() {
+  return Math.max(
+    1,
+    ...state.layers
+      .filter((layer) => layer.on)
+      .map(
+        (layer) =>
+          layer.b ||
+          (layer.a || 0) + (layer.kind === 'video' ? layer.el.duration || 10 : layer.dur || 10),
+      ),
+  );
+}
+
+/**
+ * Fade factor (0..1) from the layer's start and end times. Only applies in the Show
+ * step.
+ */
+export function timingOpacity(layer) {
+  if (state.step !== 5 || !(layer.a || layer.b)) return 1;
+  const t = runtime.playhead % showLength(),
+    a = layer.a || 0,
+    b = layer.b || 1e9;
+  if (t < a || t >= b) return 0;
+  return Math.min(1, a ? (t - a) / 0.4 : 1, (b - t) / 0.4);
+}
+
+/** Layers plus the parts of merged pieces. */
+export const layersAndParts = () =>
+  state.layers.flatMap((layer) => (layer.parts ? [layer, ...layer.parts] : [layer]));
+
+/** Every video element in use. */
+export const allVideos = () =>
+  layersAndParts()
+    .filter((layer) => layer.kind === 'video')
+    .map((layer) => layer.el);
+
+export let lastTick = performance.now();
+
+/** Plays or pauses the show. */
+export function setPlaying(p) {
+  state.playing = p;
+  allVideos().forEach((v) => (p ? v.play().catch(() => {}) : v.pause()));
+  render();
+}
+
+/** Advances the playhead and returns it. */
+export function advanceClock() {
+  const now = performance.now();
+  if (state.playing) runtime.playhead += (now - lastTick) / 1000;
+  lastTick = now;
+  return runtime.playhead;
+}
+
+/** Whether each timed layer was visible in the previous frame. */
+export const wasVisible = new Map();
+
+/** Connects the controls of this module. Called once at start-up. */
+export function init() {
+  $('#gop').oninput = (event) => (state.brightness = +event.target.value);
+  $('#play').onclick = () => setPlaying(!state.playing);
+  $('#start').onclick = () => {
+    runtime.playhead = 0;
+    wasVisible.clear();
+    allVideos().forEach((v) => (v.currentTime = 0));
+    state.blackout = false;
+    state.showPoints = false;
+    setPlaying(true);
+  };
+  $('#black').onclick = () => {
+    state.blackout = !state.blackout;
+    render();
+  };
+  $('#marks').onclick = () => {
+    state.showPoints = !state.showPoints;
+    render();
+  };
+  $('#snd').onclick = () => {
+    state.sound = !state.sound;
+    allVideos().forEach((v) => (v.muted = !state.sound));
+    render();
+  };
+}

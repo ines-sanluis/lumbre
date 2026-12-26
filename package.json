@@ -1,0 +1,39 @@
+{
+  "name": "lumbre",
+  "version": "1.0.0",
+  "description": "Projection mapping in the browser: take a photo, draw zones, click on the real objects, and project.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ines-sanluis/lumbre.git"
+  },
+  "keywords": [
+    "projection-mapping",
+    "video-mapping",
+    "webgl",
+    "projector",
+    "vj",
+    "creative-coding"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.48.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.3.0"
+  }
+}

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lumbre</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header id="top">
+      <h1>Lumbre</h1>
+      <nav id="nav" aria-label="Pasos">
+        <button data-n="1"><i>1</i><span>Foto</span></button
+        ><button data-n="2"><i>2</i><span>Puntos</span></button
+        ><button data-n="3"><i>3</i><span>Crear</span></button
+        ><button data-n="4"><i>4</i><span>Alinear</span></button
+        ><button data-n="5"><i>5</i><span>Función</span></button>
+      </nav>
+      <span class="sp"></span>
+      <span class="row" id="file" style="margin: 0" hidden
+        ><button class="sm" id="exp">Guardar copia</button
+        ><button class="sm" id="new">Proyecto nuevo</button></span
+      >
+      <span id="lang" role="group" aria-label="Idioma / Language"
+        ><button class="sm" data-l="es" lang="es">ES</button
+        ><button class="sm" data-l="en" lang="en">EN</button></span
+      >
+      <button class="pri" id="next" data-go="4" hidden>Siguiente: alinear</button>
+    </header>
+    <aside>
+      <div id="tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical" hidden>
+        <button id="tsel">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg><span>Mover</span>
+        </button>
+        <hr />
+        <button id="tshape">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="9" width="11" height="11" rx="1" />
+            <circle cx="15.5" cy="8.5" r="5" /></svg
+          ><span>Forma</span>
+        </button>
+        <button id="zone">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 6l14-2-2 15-12-3z" />
+            <circle cx="5" cy="6" r="1.800" />
+            <circle cx="19" cy="4" r="1.800" />
+            <circle cx="17" cy="19" r="1.800" />
+            <circle cx="5" cy="16" r="1.800" /></svg
+          ><span>Esquinas</span>
+        </button>
+        <button id="zpaint">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 4L10 14M8 13c-3 0-4 2-4 4 0 1.5-1 2-1 2 4 1 8 0 8-3 0-2-1-3-3-3z" /></svg
+          ><span>Pincel</span>
+        </button>
+        <hr />
+        <button id="nodes">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 18C6 8 12 16 13 9s5-3 6-4" />
+            <circle cx="5" cy="18" r="2" />
+            <circle cx="13" cy="10" r="2" />
+            <circle cx="19" cy="5" r="2" /></svg
+          ><span>Líneas</span>
+        </button>
+        <button id="pen">
+          <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" /></svg
+          ><span>A mano</span>
+        </button>
+        <hr />
+        <button id="mask">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M6.5 6.5l11 11" /></svg
+          ><span>Tapar</span>
+        </button>
+      </div>
+      <ol id="steps">
+        <li data-s="1">
+          <h2>Sube una foto</h2>
+          <p>
+            Haz la foto <b>desde donde está el proyector</b>, de frente, con todo lo que quieras
+            iluminar dentro.
+          </p>
+          <label class="file pri full"
+            ><input type="file" accept="image/*" id="f1" />Elegir foto</label
+          ><label class="file full" style="margin-top: 8px"
+            ><input type="file" accept=".json,.lumbre" id="fp" />Abrir una copia guardada</label
+          >
+        </li>
+        <li data-s="2">
+          <h2>Marca los puntos</h2>
+          <p>
+            Haz clic en la foto sobre <b>cosas fáciles de reconocer</b>: la estrella, las bolas, las
+            esquinas de la tele. Luego las buscarás en la pared real.
+          </p>
+          <p class="big" id="pcount"></p>
+          <p id="ptip"></p>
+          <div class="row">
+            <button class="sm" id="pdel">Borrar el seleccionado</button
+            ><button class="sm" id="guide">Descargar guía</button>
+          </div>
+          <button class="pri full" data-go="3">Siguiente</button>
+        </li>
+        <li data-s="3"></li>
+        <li data-s="4">
+          <h2>Alinea con el proyector</h2>
+          <div id="a0">
+            <ol>
+              <li>
+                Conecta el proyector como <b>pantalla ampliada</b>, no duplicada (Ajustes del
+                Sistema, Pantallas).
+              </li>
+              <li>Abre la ventana del proyector con el botón.</li>
+              <li>Si sale en tu ordenador, <b>arrástrala al proyector</b>.</li>
+              <li>Haz clic dentro para ponerla a pantalla completa.</li>
+            </ol>
+            <button class="pri full" id="open">Abrir ventana del proyector</button>
+          </div>
+          <div id="a1" hidden>
+            <p class="big" id="atit"></p>
+            <canvas id="crop"></canvas>
+            <p id="atxt"></p>
+            <div class="row">
+              <button class="sm" id="aprev">Anterior</button
+              ><button class="sm" id="anext">Saltar</button
+              ><button class="sm" id="aclr">Repetir todo</button>
+            </div>
+            <button class="pri full" data-go="5" id="ago">Siguiente</button>
+          </div>
+        </li>
+        <li data-s="5">
+          <h2>¡Función!</h2>
+          <p id="stxt"></p>
+          <button class="pri full" id="start" style="margin-bottom: 12px">
+            Empezar desde el principio
+          </button>
+          <div class="row">
+            <button id="play">Pausar</button><button id="black">Apagar luz</button
+            ><button id="marks">Ver puntos</button><button id="snd">Sonido</button>
+          </div>
+          <label class="rg"
+            >Brillo<input type="range" id="gop" min=".1" max="1" step=".02" value="1"
+          /></label>
+          <p class="big" style="margin-top: 14px !important">Puntero de luz</p>
+          <p>Sigue a tu ratón para señalar algo. Enciéndelo y apágalo con la tecla L.</p>
+          <div class="row">
+            <button id="ptrb">Encender puntero</button
+            ><input type="color" id="ptrc" value="#ffe9a8" aria-label="Color del puntero" />
+          </div>
+          <label class="rg"
+            >Estilo<select id="ptrs" style="margin: 0; padding: 6px 9px">
+              <option value="foco">Foco suave</option>
+              <option value="anillo">Anillo</option>
+              <option value="estela">Estela</option>
+            </select></label
+          ><label class="rg"
+            >Tamaño<input type="range" id="ptrz" min=".01" max=".16" step=".002" value=".05"
+          /></label>
+          <p class="big" style="margin-top: 14px !important">Escenas</p>
+          <p>Guarda qué se ve en cada zona y cambia de golpe con un clic o con las teclas 1 a 9.</p>
+          <div id="scs"></div>
+          <button class="sm full" id="scadd" style="margin-bottom: 14px">Guardar escena</button>
+          <p>
+            <kbd>espacio</kbd> pausa, <kbd>B</kbd> apaga la luz, <kbd>P</kbd> puntos,
+            <kbd>R</kbd> desde el principio, <kbd>F</kbd> pantalla completa. <kbd>←</kbd>
+            <kbd>→</kbd> flechas cambian el vídeo de la zona.
+          </p>
+        </li>
+      </ol>
+    </aside>
+    <main>
+      <div id="drop">
+        <h2>Convierte tu pared en una pantalla</h2>
+        <p>
+          Sube una foto de lo que quieres iluminar. Todo se queda en tu ordenador, salvo que le
+          pidas una animación a Claude.
+        </p>
+        <div class="row" style="justify-content: center">
+          <label class="file pri"><input type="file" accept="image/*" id="f0" />Elegir foto</label
+          ><button id="demo">Probar con un ejemplo</button
+          ><button id="resume" hidden>Seguir donde lo dejé</button>
+        </div>
+      </div>
+      <div id="bar" hidden>
+        <div id="opts">
+          <div id="shs" role="group" aria-label="Forma" hidden></div>
+          <div id="brush" hidden>
+            <span class="seg"
+              ><button class="sm" id="bp">Pintar</button
+              ><button class="sm" id="be">Borrar trazo</button></span
+            ><label class="in"
+              >Tamaño<input
+                type="range"
+                id="bs"
+                min=".006"
+                max=".12"
+                step=".002"
+                value=".035" /></label
+            ><button class="sm pri" id="bok">Listo</button
+            ><button class="sm" id="bno">Cancelar</button>
+          </div>
+          <div id="ndp" hidden>
+            <label class="in"
+              >Cómo se unen<select id="ndj">
+                <option value="curva">Curva</option>
+                <option value="recta">Recta</option>
+                <option value="surco">Seguir surco</option>
+              </select></label
+            ><button class="sm" id="ndn">Nueva línea</button
+            ><button class="sm" id="ndc">Cerrar línea</button
+            ><button class="sm pri" id="ndok">Listo</button
+            ><button class="sm" id="ndno">Cancelar</button>
+          </div>
+          <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
+        </div>
+        <span id="view"
+          ><span class="seg" id="zm"
+            ><button class="sm" id="z0" aria-label="Alejar">−</button
+            ><button class="sm" id="z1" aria-label="Ver entera">100%</button
+            ><button class="sm" id="z2" aria-label="Acercar">+</button></span
+          ><button class="ic" id="ptr" aria-label="Puntero de luz (L)">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3.5" />
+              <path
+                d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"
+              />
+            </svg></button
+          ><button class="ic" id="undo" aria-label="Deshacer">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 9h-3" />
+            </svg></button
+          ><button class="ic" id="redo" aria-label="Rehacer">
+            <svg viewBox="0 0 24 24">
+              <path d="M15 6l5 5-5 5M20 11H10a6 6 0 0 0 0 9h3" />
+            </svg></button
+          ><button class="ic on" id="dim" aria-label="Ver a oscuras">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z" />
+            </svg></button
+        ></span>
+      </div>
+      <div id="stage" hidden>
+        <canvas id="ph"></canvas><canvas id="gl"></canvas
+        ><canvas id="plc" style="pointer-events: none"></canvas><svg id="ov"></svg
+        ><canvas id="lup" width="340" height="340" hidden></canvas>
+      </div>
+      <div id="ai" hidden>
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+          <b>Pedir a Claude</b
+          ><button class="ic" id="aix" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <textarea
+          id="aiq"
+          aria-label="Qué quieres proyectar"
+          placeholder="Por ejemplo: un gato que camina por encima de la tele, resbala y se cae"
+        ></textarea>
+        <details id="aik">
+          <summary>Clave y modelo</summary>
+          <input
+            type="password"
+            id="key"
+            autocomplete="off"
+            placeholder="Clave de API (sk-ant-…)"
+            aria-label="Clave de API"
+          /><select id="model" aria-label="Modelo">
+            <option value="claude-opus-5-6">Opus 5.6, dibuja mejor</option>
+            <option value="claude-sonnet-5-6">Sonnet 5.6, más barato</option>
+            <option value="claude-haiku-5-5">Haiku 5.5, para pruebas</option></select
+          ><label class="ck"
+            ><input type="checkbox" id="kr" />Recordar la clave en este navegador. No la actives en
+            un ordenador compartido.</label
+          >
+        </details>
+        <label class="ck"
+          ><input type="checkbox" id="aip" checked />Enviar mi foto a Claude para que sepa dónde
+          está cada cosa</label
+        >
+        <div class="row" style="margin: 0">
+          <button class="pri" id="aigo">Crear animación</button
+          ><button id="aied" hidden>Cambiar la seleccionada</button>
+        </div>
+        <p id="aist" role="status" hidden></p>
+      </div>
+      <section id="tray" aria-label="Biblioteca" hidden>
+        <div class="th">
+          <h2>Biblioteca</h2>
+          <span class="seg" id="tabs" role="group" aria-label="Biblioteca"
+            ><button class="sm" data-tab="0">Todo</button
+            ><button class="sm" data-tab="1">Lo mío</button
+            ><button class="sm" data-tab="2">Efectos</button></span
+          ><span id="trh"></span><span class="sp"></span
+          ><label class="file sm pri"
+            ><input type="file" accept="video/*,image/*" multiple id="f3" />Añadir vídeos o
+            imágenes</label
+          ><button class="sm" id="aib">Pedir a Claude</button>
+        </div>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <section id="lay" aria-label="Capas" hidden>
+      <div class="lh">
+        <h2>Capas</h2>
+        <button class="sm ed" id="grpb">Agrupar</button>
+      </div>
+      <p id="lhint"></p>
+      <div id="items"></div>
+      <div id="mopt" class="ed" hidden>
+        <b id="mtit"></b>
+        <div class="row">
+          <button class="pri sm" id="mgrp">Agrupar</button
+          ><button class="sm" id="mmrg">Fusionar en una pieza</button
+          ><button class="sm" id="mdup">Duplicar</button
+          ><button class="sm" id="mdel">Borrar</button>
+        </div>
+        <p>
+          Agrupar las mantiene separadas para moverlas juntas. Fusionar las convierte en una sola.
+        </p>
+      </div>
+      <div id="gopt" class="ed" hidden>
+        <div class="ph">
+          <input type="text" id="gnm" maxlength="60" aria-label="Nombre del grupo" /><span
+            class="acts"
+            id="gacts"
+          ></span>
+        </div>
+        <label class="fl"
+          >Opacidad<input type="range" id="gopa" min="0" max="1" step=".02"
+        /></label>
+        <div class="row">
+          <button class="sm" id="gun">Desagrupar</button
+          ><button class="sm" id="gmrg">Fusionar en una pieza</button>
+        </div>
+        <p>
+          Mueve, gira o cambia de tamaño todo el grupo desde la foto. Doble clic en una capa para
+          tocar solo esa.
+        </p>
+      </div>
+      <div id="xf" class="ed" hidden>
+        <details class="sec" open>
+          <summary>Posición y tamaño</summary>
+          <div class="three">
+            <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
+            ><label class="fl">Alto (%)<input type="number" id="xh" min="1" step="1" /></label
+            ><label class="fl">Giro (°)<input type="number" id="xr" step="1" /></label>
+          </div>
+          <div class="row">
+            <button class="sm" id="xs0" aria-label="Más pequeño">−</button
+            ><button class="sm" id="xs1" aria-label="Más grande">+</button
+            ><button class="sm" id="xr0" aria-label="Girar a la izquierda">↺</button
+            ><button class="sm" id="xr1" aria-label="Girar a la derecha">↻</button
+            ><button class="sm" id="xfl">Voltear</button
+            ><button class="sm" id="xce">Centrar</button>
+          </div>
+        </details>
+      </div>
+      <div id="bulk" class="ed" hidden>
+        <b class="bt">Cambiar todas a la vez</b>
+        <div class="fl">
+          <span>Color</span>
+          <div class="sws" id="ksw">
+            <input type="color" id="kcol" value="#49b8ff" aria-label="Color de las capas" />
+          </div>
+        </div>
+        <button class="sm" id="korig" style="margin-bottom: 10px">Colores originales</button>
+        <label class="fl">Contenido<select id="kcon"></select></label>
+        <label class="fl" id="kopl"
+          >Opacidad<input type="range" id="kop" min="0" max="1" step=".02"
+        /></label>
+        <label class="fl"
+          >Velocidad<input type="range" id="ksp" min="0" max="3" step=".05"
+        /></label>
+        <label class="ck"><input type="checkbox" id="kbon" />Borde en todas</label>
+        <div id="kbo">
+          <div class="sws" id="kbsw">
+            <input type="color" id="kbc" value="#ff4fd8" aria-label="Color del borde" />
+          </div>
+          <label class="fl"
+            >Animación<select id="kbs">
+              <option value="" hidden>Varios</option>
+              <option value="fija">Fija</option>
+              <option value="corre">Luz que corre</option>
+              <option value="dibuja">Se dibuja sola</option>
+              <option value="late">Late</option>
+              <option value="raya">Discontinua en marcha</option>
+            </select></label
+          ><label class="fl"
+            >Grosor<input type="range" id="kbw" min=".006" max=".14" step=".002"
+          /></label>
+        </div>
+        <label class="fl"
+          >Cómo se mezcla<select id="kbl">
+            <option value="" hidden>Varios</option>
+            <option value="key">Tapa, con el negro transparente</option>
+            <option value="over">Tapa todo, también con el negro</option>
+            <option value="add">Suma su luz a lo de abajo</option>
+          </select></label
+        >
+      </div>
+      <div id="iopt" class="ed" hidden>
+        <div class="ph">
+          <input type="text" id="nm" maxlength="60" aria-label="Nombre" /><span class="acts"
+            ><button class="ic" id="lup1" aria-label="Subir">
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button
+            ><button class="ic" id="ldn1" aria-label="Bajar">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button
+            ><button class="ic" id="dup" aria-label="Duplicar">
+              <svg viewBox="0 0 24 24">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+              </svg></button
+            ><button class="ic" id="del" aria-label="Borrar">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button
+          ></span>
+        </div>
+        <label class="fl">Opacidad<input type="range" id="op" min="0" max="1" step=".02" /></label>
+        <details class="sec" open id="s1">
+          <summary>Contenido</summary>
+          <div class="row" id="tcol" hidden>
+            <input type="text" id="txt" aria-label="Texto" style="flex: 1; margin: 0" /><input
+              type="color"
+              id="colr"
+              aria-label="Color"
+            />
+          </div>
+          <div id="cntl">
+            <button class="sm" id="cp" aria-label="Contenido anterior">‹</button
+            ><select id="cn" aria-label="Contenido"></select
+            ><button class="sm" id="cx" aria-label="Contenido siguiente">›</button>
+          </div>
+          <div class="row" id="tintr" hidden>
+            <label class="ck" style="margin: 0"
+              ><input type="checkbox" id="tion" />Teñir de un color</label
+            ><input type="color" id="ticl" value="#49b8ff" aria-label="Color del tinte" />
+          </div>
+          <div id="lnbox" hidden>
+            <label class="fl"
+              >Animación<select id="tst">
+                <option value="fija">Fija</option>
+                <option value="corre">Luz que corre</option>
+                <option value="dibuja">Se dibuja sola</option>
+                <option value="late">Late</option>
+                <option value="raya">Discontinua en marcha</option>
+              </select></label
+            ><label class="fl"
+              >Grosor<input type="range" id="tw" min=".0006" max=".02" step=".0002"
+            /></label>
+          </div>
+          <label class="fl" id="spl2"
+            >Velocidad<input type="range" id="sp" min="0" max="3" step=".05"
+          /></label>
+          <label class="fl" id="fitl"
+            >Encaje<select id="fit">
+              <option value="cover">Llenar la zona, recortando</option>
+              <option value="contain">Que se vea entero</option>
+              <option value="stretch">Estirar</option>
+            </select></label
+          >
+          <div id="inb" hidden>
+            <div class="row">
+              <button class="sm" id="ins">Recolocar dentro</button
+              ><button class="sm" id="inr">Restablecer</button>
+            </div>
+            <div id="ino" hidden>
+              <label class="fl"
+                >Zoom dentro de la zona<input
+                  type="range"
+                  id="inz"
+                  min=".2"
+                  max="6"
+                  step=".02" /></label
+              ><label class="fl"
+                >Giro dentro de la zona<input type="range" id="ina" min="-180" max="180" step="1"
+              /></label>
+            </div>
+          </div>
+          <div class="row">
+            <button class="sm" id="nedit">Editar puntos</button
+            ><button class="sm" id="repaint" hidden>Retocar pintura</button
+            ><button class="sm" id="spl" hidden>Separar</button
+            ><button class="sm" id="rec" hidden>Guardar como vídeo</button>
+          </div>
+        </details>
+        <details class="sec" open id="bdbox">
+          <summary>Borde</summary>
+          <label class="ck"><input type="checkbox" id="bon" />Poner borde</label>
+          <div id="bdo" hidden>
+            <div class="sws" id="bsw">
+              <input type="color" id="bcol" aria-label="Color del borde" />
+            </div>
+            <label class="fl"
+              >Animación<select id="bst">
+                <option value="fija">Fija</option>
+                <option value="corre">Luz que corre</option>
+                <option value="dibuja">Se dibuja sola</option>
+                <option value="late">Late</option>
+                <option value="raya">Discontinua en marcha</option>
+              </select></label
+            ><label class="fl"
+              >Grosor<input type="range" id="bw" min=".006" max=".14" step=".002" /></label
+            ><label class="ck"
+              ><input type="checkbox" id="bau" />Usar este borde en las zonas nuevas</label
+            >
+          </div>
+        </details>
+        <details class="sec" id="s3">
+          <summary>Forma y mezcla</summary>
+          <div class="row">
+            <button class="sm" id="free">Deformar esquinas</button
+            ><button class="sm" id="fill">Ocupar toda la foto</button
+            ><button class="sm" id="mrg">Fusionar con la de abajo</button>
+          </div>
+          <label class="fl"
+            >Cómo se mezcla<select id="bl">
+              <option value="key">Tapa, con el negro transparente</option>
+              <option value="over">Tapa todo, también con el negro</option>
+              <option value="add">Suma su luz a lo de abajo</option>
+            </select></label
+          >
+        </details>
+        <details class="sec" id="s4">
+          <summary>Tiempo</summary>
+          <div class="two">
+            <label class="fl"
+              >Aparece (s)<input type="number" id="ta" min="0" step=".5" placeholder="0" /></label
+            ><label class="fl"
+              >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
+            /></label>
+          </div>
+          <p>Los tiempos se aplican en el paso 5.</p>
+        </details>
+      </div>
+    </section>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
