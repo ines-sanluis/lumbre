@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickPhoto, dragPhoto, drawShape, layers, openCreateStep } from './helpers.js';
+import { APP_URL, clickPhoto, dragPhoto, drawShape, layers, openCreateStep } from './helpers.js';
 
 const row = (page, name) => page.locator('#items .it', { hasText: name }).first();
 const position = { x: 60, y: 14 };
@@ -121,4 +121,82 @@ test('saves a copy and opens it again', async ({ page }) => {
   await page.setInputFiles('#fp', path);
   await expect.poll(async () => (await layers(page)).length).toBe(1);
   expect(await layers(page)).toEqual(before);
+});
+
+test('projects without a photo: a picture with a drawing on top', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(APP_URL);
+  await page.click('#free0');
+  await expect(page.locator('#tools')).toBeVisible();
+  await expect(page.locator('#nav button:visible')).toHaveCount(3);
+
+  // A picture with the shape of the canvas fills it.
+  const picture = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = 900;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0000ff';
+    ctx.fillRect(0, 0, 1600, 900);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.setInputFiles('#f3', {
+    name: 'blue.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(picture, 'base64'),
+  });
+  await expect.poll(async () => (await layers(page)).length).toBe(1);
+  expect((await layers(page))[0].quad.flat().map(Math.round)).toEqual([
+    0, 0, 1920, 0, 1920, 1080, 0, 1080,
+  ]);
+
+  // Drawn on top of it.
+  await drawShape(page, 'rect', [0.4, 0.4], [0.6, 0.6]);
+  expect(await layers(page)).toHaveLength(2);
+
+  // Straight to the show, which can open the projector by itself.
+  await page.click('#next');
+  await expect(page.locator('#open2')).toBeVisible();
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open2')]);
+  await projector.setViewportSize({ width: 960, height: 540 });
+  await projector.click('#i');
+  await expect(page.locator('#open2')).toBeHidden();
+  await projector.waitForTimeout(500);
+  const shot = (await projector.screenshot()).toString('base64');
+  const corner = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return [...ctx.getImageData(8, 8, 1, 1).data];
+  }, shot);
+  expect(corner[2]).toBeGreaterThan(200);
+  expect(corner[0]).toBeLessThan(40);
+
+  // A saved copy keeps being a scene without a photo.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
+  const path = await download.path();
+  await page.reload();
+  await page.setInputFiles('#fp', path);
+  await expect.poll(async () => (await layers(page)).length).toBe(2);
+  expect(await page.evaluate(() => lumbre.state.freeform)).toBe(true);
+  await expect(page.locator('#nav button:visible')).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('selects every layer with the keyboard and changes their content together', async ({
+  page,
+}) => {
+  await openCreateStep(page);
+  await drawShape(page, 'rect', [0.2, 0.2], [0.35, 0.4]);
+  await drawShape(page, 'rect', [0.6, 0.2], [0.8, 0.4]);
+  await page.keyboard.press('ControlOrMeta+a');
+  await expect(page.locator('#bulk')).toBeVisible();
+  await page.selectOption('#kcon', { label: 'Fire' });
+  expect(await layers(page)).toMatchObject([{ kind: 'fuego' }, { kind: 'fuego' }]);
 });

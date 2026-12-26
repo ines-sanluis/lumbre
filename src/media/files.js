@@ -10,7 +10,7 @@ import { tr } from '../i18n/index.js';
 import { addLayer, replaceContent } from '../layers/content.js';
 import { isGenerated } from '../layers/kinds.js';
 import { layerAt } from '../layers/transform.js';
-import { grooveCache } from '../lines/groove.js';
+import { resetGrooves } from '../lines/groove.js';
 import { rectQuad } from '../math/geometry.js';
 import { importMedia } from './library.js';
 import { scheduleSave } from '../project/storage.js';
@@ -29,8 +29,23 @@ export const loadImage = (u) =>
     i.src = u;
   });
 
-/** Uses a file as the scene photo and moves on to marking points. */
-export async function setPhoto(blob) {
+/** Size of the blank canvas used when projecting without a photo. */
+const FREEFORM_SIZE = [1920, 1080];
+
+/** Starts a scene without a photo: nothing to match, so it goes straight to Create. */
+export async function startFreeform() {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = FREEFORM_SIZE;
+  canvas.getContext('2d').fillRect(0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+  await setPhoto(blob, { freeform: true });
+}
+
+/**
+ * Uses a file as the scene photo and moves on to marking points. With `freeform`, the
+ * image is only a blank canvas and there are no points.
+ */
+export async function setPhoto(blob, { freeform = false } = {}) {
   let im;
   try {
     im = await loadImage(URL.createObjectURL(blob));
@@ -55,14 +70,16 @@ export async function setPhoto(blob) {
   state.zoom = 1;
   state.panX = state.panY = 0.5;
   state.photo = canvas;
+  state.freeform = freeform;
+  if (freeform) state.points = [];
   state.photoBlob = blob;
-  grooveCache.clear();
+  resetGrooves();
   state.photoWidth = canvas.width;
   state.photoHeight = canvas.height;
   state.maskVersion++;
   runtime.undoStack = [];
   openStage();
-  goToStep(2);
+  goToStep(freeform ? 3 : 2);
   scheduleSave();
 }
 
@@ -87,6 +104,7 @@ export function defaultQuad(layer, pw = state.photoWidth, ph = state.photoHeight
   const w = layer.w,
     h = layer.h,
     a = pw / ph;
+  // Two videos made from the author's own photos go back to the spot they were cut from.
   if (w === 1386 && h === 1920 && Math.abs(a - 0.5625) < 0.01) {
     layer.auto = 1;
     return rectQuad(0.0276 * pw, 0.1048 * ph, 0.8967 * pw, 0.6988 * ph);
@@ -95,7 +113,7 @@ export function defaultQuad(layer, pw = state.photoWidth, ph = state.photoHeight
     layer.auto = 1;
     return rectQuad(0.31056 * pw, 0.06556 * ph, 0.37267 * pw, 0.5314 * ph);
   }
-  const s = Math.min(pw / w, ph / h) * 0.8;
+  const s = Math.min(pw / w, ph / h) * (state.freeform ? 1 : 0.8);
   return rectQuad((pw - w * s) / 2, (ph - h * s) / 2, w * s, h * s);
 }
 
@@ -135,6 +153,7 @@ export async function addFiles(l, target) {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#free0').onclick = $('#free1').onclick = startFreeform;
   $('#f0').onchange = $('#f1').onchange = (event) => {
     const f = event.target.files[0];
     if (f) setPhoto(f);

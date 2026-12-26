@@ -187,8 +187,6 @@ export const EN = {
   'Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.':
     "Turn off the lights and close the blinds. This window doesn't show on the wall.",
   'La función dura {n} s y se repite.': 'The show lasts {n} s and loops.',
-  'La ventana del proyector está cerrada. Vuelve al paso 4 para abrirla.':
-    'The projector window is closed. Go back to step 4 to open it.',
   'Mantén pulsado y dibuja sobre la foto.': 'Hold down and draw on the photo.',
   'Haz clic en las esquinas de la zona y ciérrala en el primer punto.':
     'Click the corners of the area and close it on the first point.',
@@ -409,4 +407,11 @@ export const EN = {
     'Drag to move. Corners: resize. Sides: stretch. Top circle: rotate. Arrow keys: nudge.',
   'Arrastra para mover el contenido dentro de la zona. Rueda: zoom.':
     'Drag to move the content inside the zone. Scroll to zoom.',
+  'Proyectar sin foto': 'Project without a photo',
+  '¿No necesitas que encaje con nada?': "Don't need to match anything?",
+  'Empieza con un lienzo vacío: añade imágenes o vídeos y dibuja encima.':
+    'Start with a blank canvas: add pictures or videos and draw on top.',
+  'Siguiente: función': 'Next: show',
+  'Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.':
+    'Open the projector window, drag it to its screen and click inside it.',
 };

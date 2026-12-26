@@ -13,8 +13,10 @@ export async function buildHtml({ entry = 'src/main.js', minify = false } = {}) 
   const js = await bundle({ entryPoints: [entry], format: 'iife', minify });
   const css = await bundle({ entryPoints: ['src/styles.css'], minify });
   const html = await read('src/index.html');
+  const { version } = JSON.parse(await read('package.json'));
   // Replacement functions, because the code contains `$` signs.
   return html
+    .replace('%VERSION%', version)
     .replace('<link rel="stylesheet" href="styles.css" />', () => `<style>\n${css}</style>`)
     .replace(
       '<script type="module" src="main.js"></script>',

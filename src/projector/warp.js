@@ -18,12 +18,19 @@ export let warpCache = null;
 export function photoToProjector() {
   const A = projectorAspect(),
     al = state.points.filter((point) => point.o),
-    key = JSON.stringify([al.map((p) => [p.x, p.y, p.o]), state.photoWidth, state.photoHeight, A]);
+    key = JSON.stringify([
+      al.map((p) => [p.x, p.y, p.o]),
+      state.photoWidth,
+      state.photoHeight,
+      A,
+      state.freeform,
+    ]);
   if (key === warpCacheKey) return warpCache;
   warpCacheKey = key;
   const k = 1 / state.photoHeight,
     pa = state.photoWidth / state.photoHeight,
-    s0 = Math.min(A / pa, 1) * 0.96,
+    // Without a photo there is nothing to line up, so the scene fills the projector.
+    s0 = Math.min(A / pa, 1) * (state.freeform ? 1 : 0.96),
     base = (x, y) => [(A - pa * s0) / 2 + x * k * s0, (1 - s0) / 2 + y * k * s0, 1];
   const src = al.map((p) => [p.x * k, p.y * k]),
     dst = al.map((p) => [p.o[0] * A, p.o[1]]);

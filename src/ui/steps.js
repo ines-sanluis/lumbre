@@ -11,10 +11,15 @@ import { finishBrush } from '../tools/brush.js';
 import { finishLines } from '../tools/lines.js';
 import { render } from './render.js';
 
+/** Steps of this scene. Without a photo there is nothing to mark or line up. */
+export const sceneSteps = () => (state.freeform ? [1, 3, 5] : [1, 2, 3, 4, 5]);
+
 /** True when a step has everything it needs. */
 export const canOpenStep = (n) =>
   n === 1 ||
+  (state.freeform && !!state.photo && (n === 3 || (n === 5 && state.layers.length > 0))) ||
   (!!state.photo &&
+    !state.freeform &&
     (n === 2 ||
       (state.points.length >= 4 &&
         (n === 3 ||
@@ -33,7 +38,9 @@ export function goToStep(n) {
         tr('Primero sube una foto.'),
         tr('Marca al menos 4 puntos.'),
         tr('Marca una zona o añade algo que proyectar.'),
-        tr('Alinea al menos 4 puntos.'),
+        state.freeform
+          ? tr('Marca una zona o añade algo que proyectar.')
+          : tr('Alinea al menos 4 puntos.'),
       ][n],
     );
     return;

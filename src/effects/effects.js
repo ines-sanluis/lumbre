@@ -678,7 +678,7 @@ export function drawEffect(layer, t) {
       layer.style || 'corre',
       t,
     );
-  } else if (layer.fit) {
+  } else if (layer.fit || state.freeform) {
     ctx.globalCompositeOperation = 'lighter';
     const r = Math.sqrt(w * h) * 0.055;
     for (let i = 0; i < 46; i++) {

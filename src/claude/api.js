@@ -4,6 +4,7 @@
 import { SYSTEM_PROMPT } from './prompt.js';
 import { $ } from '../core/dom.js';
 import { state } from '../core/state.js';
+import { drawScene } from '../stage/view.js';
 import { language, tr } from '../i18n/index.js';
 
 /**
@@ -20,7 +21,7 @@ export async function requestAnimation(q, prev, err, onp) {
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
-    canvas.getContext('2d').drawImage(state.photo, 0, 0, W, H);
+    drawScene(canvas.getContext('2d'), 0, 0, state.photoWidth, state.photoHeight, W, H);
     ct.push({
       type: 'image',
       source: {
@@ -32,7 +33,7 @@ export async function requestAnimation(q, prev, err, onp) {
   }
   ct.push({
     type: 'text',
-    text: `Lienzo: W=${W}, H=${H}. ${ct.length ? 'La foto adjunta tiene justo ese tamaño.' : 'No hay foto.'}\nPuntos marcados: ${state.points.map((point, i) => `${i + 1}(${Math.round(point.x * k)},${Math.round(point.y * k)})`).join(' ') || 'ninguno'}.\n${prev ? 'Animación actual:\n```js\n' + prev + '\n```\n' : ''}${err ? 'Da este error al ejecutarse: ' + err + '\nCorrígelo y devuelve el código completo.' : (prev ? 'Cambio que quiero: ' : 'Quiero: ') + q}`,
+    text: `Lienzo: W=${W}, H=${H}. ${ct.length ? (state.freeform ? 'No hay objetos reales: la imagen adjunta es lo que ya se proyecta, a ese mismo tamaño.' : 'La foto adjunta tiene justo ese tamaño.') : 'No hay foto.'}\nPuntos marcados: ${state.points.map((point, i) => `${i + 1}(${Math.round(point.x * k)},${Math.round(point.y * k)})`).join(' ') || 'ninguno'}.\n${prev ? 'Animación actual:\n```js\n' + prev + '\n```\n' : ''}${err ? 'Da este error al ejecutarse: ' + err + '\nCorrígelo y devuelve el código completo.' : (prev ? 'Cambio que quiero: ' : 'Quiero: ') + q}`,
   });
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

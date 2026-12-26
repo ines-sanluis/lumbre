@@ -2,12 +2,19 @@
  * The second window, shown by the projector: opening it, aligning in it and drawing
  * it.
  */
+import { $ } from '../core/dom.js';
+import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
+import { scheduleSave } from '../project/storage.js';
+import { Renderer } from '../render/renderer.js';
+import { onKeyDown } from '../stage/keyboard.js';
+import { layoutStage } from '../stage/view.js';
+import { render } from '../ui/render.js';
 import { photoToProjector, projectedPosition } from './warp.js';
-import { drawPointerOnWall } from '../show/pointer.js';
+import { drawPointerOnWall, hidePointer, movePointer } from '../show/pointer.js';
 
 /** Instructions shown in the projector window until it is clicked. */
 export const introHtml = () =>
@@ -81,6 +88,101 @@ export function drawProjector() {
   }
 }
 
+/**
+ * Opens the projector window. Must run inside a click, or the browser blocks it.
+ */
+export async function openProjector() {
+  runtime.projectorWindow = window.open('', 'lumbre_proyector', 'popup,width=960,height=540');
+  if (!runtime.projectorWindow) {
+    toast(
+      tr(
+        'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.',
+      ),
+      10000,
+    );
+    return;
+  }
+  const d = runtime.projectorWindow.document;
+  d.open();
+  d.write(
+    '<!doctype html><title>' +
+      tr('Proyector') +
+      '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:600 4vmin/1.4 system-ui;padding:6vmin;cursor:pointer}#i small{font-weight:400;font-size:2.8vmin;color:#a3b5b4}</style><canvas id=g></canvas><canvas id=o></canvas><div id=i>' +
+      introHtml() +
+      '</div>',
+  );
+  d.close();
+  runtime.projectorRenderer = new Renderer(d.getElementById('g'));
+  runtime.projectorOverlay = d.getElementById('o');
+  const intro = d.getElementById('i');
+  intro.onclick = () => {
+    intro.remove();
+    if (!isProjectorFullscreen()) toggleFullscreen();
+    state.selectedPoint = Math.max(
+      0,
+      state.points.findIndex((point) => !point.o),
+    );
+    render();
+  };
+  runtime.projectorOverlay.onpointermove = (event) => {
+    runtime.projectorMouse = [event.clientX, event.clientY];
+    movePointer(
+      'proy',
+      event.clientX / runtime.projectorWindow.innerWidth,
+      event.clientY / runtime.projectorWindow.innerHeight,
+    );
+  };
+  runtime.projectorOverlay.onpointerleave = () => {
+    runtime.projectorMouse = null;
+    hidePointer('proy');
+  };
+  runtime.projectorOverlay.onpointerdown = (event) => {
+    if (state.step !== 4 || !state.points[state.selectedPoint]) return;
+    recordUndo();
+    state.points[state.selectedPoint].o = [
+      event.clientX / runtime.projectorWindow.innerWidth,
+      event.clientY / runtime.projectorWindow.innerHeight,
+    ];
+    const n = state.points.findIndex((point) => !point.o);
+    state.selectedPoint = n;
+    render();
+    scheduleSave();
+  };
+  runtime.projectorWindow.addEventListener('keydown', onKeyDown);
+  runtime.projectorWindow.addEventListener('resize', () => layoutStage());
+  const me = runtime.projectorWindow;
+  const loop = () => {
+    if (me.closed || runtime.projectorWindow !== me) return;
+    try {
+      drawProjector();
+    } catch (e) {
+      console.error(e);
+    }
+    me.requestAnimationFrame(loop);
+  };
+  me.requestAnimationFrame(loop);
+  const iv = setInterval(() => {
+    if (me.closed) {
+      clearInterval(iv);
+      if (runtime.projectorWindow === me) {
+        runtime.projectorWindow = null;
+        runtime.projectorRenderer = null;
+        render();
+      }
+    }
+  }, 500);
+  render();
+  if ('getScreenDetails' in window)
+    try {
+      const s = await getScreenDetails(),
+        x = s.screens.find((q) => q !== s.currentScreen);
+      if (x) {
+        me.moveTo(x.availLeft, x.availTop);
+        me.resizeTo(x.availWidth, x.availHeight);
+      }
+    } catch (e) {}
+}
+
 /** Numbered crosshair. */
 export function drawCrosshair(ctx, x, y, r, q, n, h) {
   ctx.strokeStyle = q;
@@ -99,6 +201,7 @@ export function drawCrosshair(ctx, x, y, r, q, n, h) {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#open').onclick = $('#open2').onclick = openProjector;
   addEventListener(
     'beforeunload',
     () =>

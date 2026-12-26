@@ -9,7 +9,7 @@ import { selectionBox, singleLayer } from '../layers/transform.js';
 import { joinSegments, lineSegments } from '../lines/geometry.js';
 import { homography } from '../math/linear.js';
 import { projectedPosition } from '../projector/warp.js';
-import { isAligning, photoToStage, view } from './view.js';
+import { drawScene, isAligning, photoToStage, view } from './view.js';
 import { brushRadius } from '../tools/brush.js';
 import { currentLine } from '../tools/lines.js';
 import { shapeBox, shapeOutline } from '../tools/shapes.js';
@@ -196,7 +196,7 @@ export function showLoupe(x, y) {
       (state.lineTool ? Math.max(1, state.zoom * 0.8) : 1);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, 340, 340);
-  ctx.drawImage(state.photo, x - r, y - r, 2 * r, 2 * r, 0, 0, 340, 340);
+  drawScene(ctx, x - r, y - r, 2 * r, 2 * r, 340, 340);
   ctx.strokeStyle = '#ff6b86';
   ctx.lineWidth = 3;
   ctx.beginPath();

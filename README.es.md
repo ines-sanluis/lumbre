@@ -21,6 +21,10 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 4. **Alinear:** lleva el ratón al proyector y haz clic sobre cada objeto real. La imagen se adapta sola.
 5. **Función:** cambia lo que se ve en cada zona, usa escenas con las teclas numéricas o señala algo con el puntero de luz (tecla `L`).
 
+### Sin foto
+
+¿No necesitas que encaje con nada? Pulsa **Proyectar sin foto**. Tienes un lienzo vacío que llena el proyector, sin marcar puntos ni alinear: añade una imagen o un vídeo, dibuja encima zonas, líneas o texto y empieza la función.
+
 ## Consejos
 
 - Configura el proyector como pantalla ampliada, no duplicada.

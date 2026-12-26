@@ -5,6 +5,7 @@ import { $, loupeCanvas } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
+import { resetGrooves } from '../lines/groove.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { addLayer } from '../layers/content.js';
@@ -22,6 +23,7 @@ export function startLines(edit) {
   if (state.brush) finishBrush(state.brush.s.length > 0);
   state.areaPoints = state.freehandPath = null;
   state.drawingZone = false;
+  if (state.freeform) resetGrooves();
   const f = edit && homography(rectQuad(0, 0, state.photoWidth, state.photoHeight), edit.quad);
   state.lineTool = {
     L: edit

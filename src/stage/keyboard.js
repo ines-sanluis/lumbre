@@ -5,25 +5,16 @@ import { $ } from '../core/dom.js';
 import { recordUndo, travel, undo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { toast } from '../core/toast.js';
-import { tr } from '../i18n/index.js';
 import { deleteSelection, duplicateSelection } from '../layers/actions.js';
 import { cycleContent } from '../layers/content.js';
 import { groupSelection, selectedLayers, ungroupSelection } from '../layers/groups.js';
 import { transformSelection } from '../layers/transform.js';
-import { scheduleSave } from '../project/storage.js';
 import { projectedPosition } from '../projector/warp.js';
-import {
-  drawProjector,
-  introHtml,
-  isProjectorFullscreen,
-  toggleFullscreen,
-} from '../projector/window.js';
-import { Renderer } from '../render/renderer.js';
-import { hidePointer, movePointer, togglePointer } from '../show/pointer.js';
+import { toggleFullscreen } from '../projector/window.js';
+import { togglePointer } from '../show/pointer.js';
 import { applyScene } from '../show/scenes.js';
 import { renderOverlay } from './overlay.js';
-import { isAligning, layoutStage, view } from './view.js';
+import { isAligning, view } from './view.js';
 import { finishBrush } from '../tools/brush.js';
 import { onLinesKeyDown } from '../tools/lines.js';
 import { cancelTools } from '../tools/tools.js';
@@ -83,6 +74,13 @@ export function onKeyDown(event) {
   if ((event.metaKey || event.ctrlKey) && k === 'd' && state.step === 3) {
     event.preventDefault();
     return duplicateSelection();
+  }
+  if ((event.metaKey || event.ctrlKey) && k === 'a' && state.step === 3) {
+    event.preventDefault();
+    state.selectedGroup = null;
+    state.selectedLayer = state.layers.length - 1;
+    runtime.multiSelection = new Set(state.layers.map((layer) => layer.id));
+    return render();
   }
   if ((event.metaKey || event.ctrlKey) && k === 'g' && state.step === 3) {
     event.preventDefault();
@@ -175,95 +173,4 @@ export function onKeyDown(event) {
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   addEventListener('keydown', onKeyDown);
-  $('#open').onclick = async () => {
-    runtime.projectorWindow = window.open('', 'lumbre_proyector', 'popup,width=960,height=540');
-    if (!runtime.projectorWindow) {
-      toast(
-        tr(
-          'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.',
-        ),
-        10000,
-      );
-      return;
-    }
-    const d = runtime.projectorWindow.document;
-    d.open();
-    d.write(
-      '<!doctype html><title>' +
-        tr('Proyector') +
-        '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:600 4vmin/1.4 system-ui;padding:6vmin;cursor:pointer}#i small{font-weight:400;font-size:2.8vmin;color:#a3b5b4}</style><canvas id=g></canvas><canvas id=o></canvas><div id=i>' +
-        introHtml() +
-        '</div>',
-    );
-    d.close();
-    runtime.projectorRenderer = new Renderer(d.getElementById('g'));
-    runtime.projectorOverlay = d.getElementById('o');
-    const intro = d.getElementById('i');
-    intro.onclick = () => {
-      intro.remove();
-      if (!isProjectorFullscreen()) toggleFullscreen();
-      state.selectedPoint = Math.max(
-        0,
-        state.points.findIndex((point) => !point.o),
-      );
-      render();
-    };
-    runtime.projectorOverlay.onpointermove = (event) => {
-      runtime.projectorMouse = [event.clientX, event.clientY];
-      movePointer(
-        'proy',
-        event.clientX / runtime.projectorWindow.innerWidth,
-        event.clientY / runtime.projectorWindow.innerHeight,
-      );
-    };
-    runtime.projectorOverlay.onpointerleave = () => {
-      runtime.projectorMouse = null;
-      hidePointer('proy');
-    };
-    runtime.projectorOverlay.onpointerdown = (event) => {
-      if (state.step !== 4 || !state.points[state.selectedPoint]) return;
-      recordUndo();
-      state.points[state.selectedPoint].o = [
-        event.clientX / runtime.projectorWindow.innerWidth,
-        event.clientY / runtime.projectorWindow.innerHeight,
-      ];
-      const n = state.points.findIndex((point) => !point.o);
-      state.selectedPoint = n;
-      render();
-      scheduleSave();
-    };
-    runtime.projectorWindow.addEventListener('keydown', onKeyDown);
-    runtime.projectorWindow.addEventListener('resize', () => layoutStage());
-    const me = runtime.projectorWindow;
-    const loop = () => {
-      if (me.closed || runtime.projectorWindow !== me) return;
-      try {
-        drawProjector();
-      } catch (e) {
-        console.error(e);
-      }
-      me.requestAnimationFrame(loop);
-    };
-    me.requestAnimationFrame(loop);
-    const iv = setInterval(() => {
-      if (me.closed) {
-        clearInterval(iv);
-        if (runtime.projectorWindow === me) {
-          runtime.projectorWindow = null;
-          runtime.projectorRenderer = null;
-          render();
-        }
-      }
-    }, 500);
-    render();
-    if ('getScreenDetails' in window)
-      try {
-        const s = await getScreenDetails(),
-          x = s.screens.find((q) => q !== s.currentScreen);
-        if (x) {
-          me.moveTo(x.availLeft, x.availTop);
-          me.resizeTo(x.availWidth, x.availHeight);
-        }
-      } catch (e) {}
-  };
 }

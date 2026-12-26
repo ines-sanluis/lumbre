@@ -39,6 +39,8 @@ The data model is described in [core/types.js](../src/core/types.js).
 
 With fewer than four points it falls back to simpler transforms, which is how the app predicts where the next point will be.
 
+Without a photo (`state.freeform`), the "photo" is a blank 1920×1080 canvas, there are no points, and the scene is fitted to the projector. Code that needs to see the picture, such as the loupe and _follow groove_, calls `drawScene()` instead of reading `state.photo`.
+
 ## Drawing
 
 [render/renderer.js](../src/render/renderer.js) draws each layer as a 36 × 36 mesh whose corners go through the warp. The same class draws the preview, the projector window and merged layers. Its fragment shader applies, in order: fit and position inside the zone, tint, blending, zone mask and blocked areas.

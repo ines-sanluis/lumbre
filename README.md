@@ -23,6 +23,10 @@ Lumbre is a single HTML file. There is nothing to install and no account, and yo
 | **Line up** | Move the mouse onto the projector and click on each real object. The picture bends to fit, so there are no meshes to adjust.                    |
 | **Show**    | Play it. Change what each zone shows, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`). |
 
+### Without a photo
+
+Nothing to match? Press **Project without a photo**. You get a blank canvas that fills the projector and skips marking and aligning: add a picture or a video, draw zones, lines or text on top, and start the show.
+
 ## Features
 
 - **Zones** in any shape: rectangles, circles, stars, free corners, or painted with a brush.

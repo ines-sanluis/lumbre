@@ -23,6 +23,7 @@ export const blobToDataUrl = (b) =>
 export const serializeProject = () => ({
   v: PROJECT_VERSION,
   photo: state.photoBlob,
+  freeform: state.freeform,
   pts: state.points,
   masks: state.blockedAreas,
   groups: state.groups,
@@ -79,7 +80,7 @@ export async function restoreProject(saved) {
     state.groups = [];
     state.selectedGroup = null;
     runtime.currentScene = -1;
-    await setPhoto(o.photo);
+    await setPhoto(o.photo, { freeform: !!o.freeform });
     state.points = o.pts;
     state.blockedAreas = o.masks;
     state.maskVersion++;
@@ -147,7 +148,7 @@ export async function restoreProject(saved) {
   }
   runtime.undoStack = [];
   runtime.redoStack = [];
-  goToStep(state.points.length < 4 ? 2 : 3);
+  goToStep(!state.freeform && state.points.length < 4 ? 2 : 3);
   scheduleSave();
 }
 

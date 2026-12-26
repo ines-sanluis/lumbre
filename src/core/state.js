@@ -4,6 +4,8 @@
  */
 
 export const state = {
+  /** Projecting without matching real objects: the photo is a blank canvas. */
+  freeform: false,
   photo: null,
   photoWidth: 0,
   photoHeight: 0,

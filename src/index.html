@@ -8,7 +8,7 @@
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre</h1>
+      <h1>Lumbre <small>%VERSION%</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button data-n="1"><i>1</i><span>Foto</span></button
         ><button data-n="2"><i>2</i><span>Puntos</span></button
@@ -86,6 +86,11 @@
           ><label class="file full" style="margin-top: 8px"
             ><input type="file" accept=".json,.lumbre" id="fp" />Abrir una copia guardada</label
           >
+          <p style="margin-top: 22px">
+            <b>¿No necesitas que encaje con nada?</b> Empieza con un lienzo vacío: añade imágenes o
+            vídeos y dibuja encima.
+          </p>
+          <button class="full" id="free1">Proyectar sin foto</button>
         </li>
         <li data-s="2">
           <h2>Marca los puntos</h2>
@@ -131,6 +136,9 @@
         <li data-s="5">
           <h2>¡Función!</h2>
           <p id="stxt"></p>
+          <button class="pri full" id="open2" style="margin-bottom: 12px" hidden>
+            Abrir ventana del proyector
+          </button>
           <button class="pri full" id="start" style="margin-bottom: 12px">
             Empezar desde el principio
           </button>
@@ -177,6 +185,7 @@
         </p>
         <div class="row" style="justify-content: center">
           <label class="file pri"><input type="file" accept="image/*" id="f0" />Elegir foto</label
+          ><button id="free0">Proyectar sin foto</button
           ><button id="demo">Probar con un ejemplo</button
           ><button id="resume" hidden>Seguir donde lo dejé</button>
         </div>
@@ -337,24 +346,6 @@
           tocar solo esa.
         </p>
       </div>
-      <div id="xf" class="ed" hidden>
-        <details class="sec" open>
-          <summary>Posición y tamaño</summary>
-          <div class="three">
-            <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
-            ><label class="fl">Alto (%)<input type="number" id="xh" min="1" step="1" /></label
-            ><label class="fl">Giro (°)<input type="number" id="xr" step="1" /></label>
-          </div>
-          <div class="row">
-            <button class="sm" id="xs0" aria-label="Más pequeño">−</button
-            ><button class="sm" id="xs1" aria-label="Más grande">+</button
-            ><button class="sm" id="xr0" aria-label="Girar a la izquierda">↺</button
-            ><button class="sm" id="xr1" aria-label="Girar a la derecha">↻</button
-            ><button class="sm" id="xfl">Voltear</button
-            ><button class="sm" id="xce">Centrar</button>
-          </div>
-        </details>
-      </div>
       <div id="bulk" class="ed" hidden>
         <b class="bt">Cambiar todas a la vez</b>
         <div class="fl">
@@ -397,6 +388,24 @@
             <option value="add">Suma su luz a lo de abajo</option>
           </select></label
         >
+      </div>
+      <div id="xf" class="ed" hidden>
+        <details class="sec" open>
+          <summary>Posición y tamaño</summary>
+          <div class="three">
+            <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
+            ><label class="fl">Alto (%)<input type="number" id="xh" min="1" step="1" /></label
+            ><label class="fl">Giro (°)<input type="number" id="xr" step="1" /></label>
+          </div>
+          <div class="row">
+            <button class="sm" id="xs0" aria-label="Más pequeño">−</button
+            ><button class="sm" id="xs1" aria-label="Más grande">+</button
+            ><button class="sm" id="xr0" aria-label="Girar a la izquierda">↺</button
+            ><button class="sm" id="xr1" aria-label="Girar a la derecha">↻</button
+            ><button class="sm" id="xfl">Voltear</button
+            ><button class="sm" id="xce">Centrar</button>
+          </div>
+        </details>
       </div>
       <div id="iopt" class="ed" hidden>
         <div class="ph">

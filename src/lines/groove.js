@@ -2,6 +2,7 @@
  * "Follow groove": finds the path of a carved groove between two points of the photo.
  */
 import { state } from '../core/state.js';
+import { drawScene } from '../stage/view.js';
 
 export let ridgeCache = null;
 
@@ -20,7 +21,7 @@ export function ridgeMap() {
   const ctx = canvas.getContext('2d', {
     willReadFrequently: true,
   });
-  ctx.drawImage(state.photo, 0, 0, w, h);
+  drawScene(ctx, 0, 0, state.photoWidth, state.photoHeight, w, h);
   const d = ctx.getImageData(0, 0, w, h).data,
     I = new Float64Array((w + 1) * (h + 1));
   for (let j = 0; j < h; j++) {
@@ -58,6 +59,12 @@ export function ridgeMap() {
 }
 
 export const grooveCache = new Map();
+
+/** Forgets everything traced. Needed whenever the picture underneath changes. */
+export function resetGrooves() {
+  ridgeCache = null;
+  grooveCache.clear();
+}
 
 /**
  * Joins two points along a groove in the photo: Dijkstra over the contrast map, then

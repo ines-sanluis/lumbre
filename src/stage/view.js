@@ -93,6 +93,16 @@ export function zoomAt(z, cx, cy) {
   layoutStage();
 }
 
+/**
+ * Draws a region of the scene, in photo pixels, over a canvas of the given size. Without
+ * a photo, the scene is whatever is being projected.
+ */
+export function drawScene(ctx, x, y, w, h, width, height) {
+  const source = state.freeform ? previewCanvas : state.photo;
+  const scale = source.width / state.photoWidth;
+  ctx.drawImage(source, x * scale, y * scale, w * scale, h * scale, 0, 0, width, height);
+}
+
 /** Photo pixels -> stage CSS pixels. */
 export const photoToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s];
 

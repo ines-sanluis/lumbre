@@ -22,7 +22,7 @@ import { isAligning } from '../stage/view.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
 import { renderLayerList } from './layers-panel.js';
 import { renderLibrary } from './library.js';
-import { canOpenStep } from './steps.js';
+import { canOpenStep, sceneSteps } from './steps.js';
 
 /** Sets the value of a field, unless the user is typing in it. */
 function setValue(selector, value) {
@@ -46,18 +46,24 @@ function activeTool() {
 /** Steps at the top, and the panels that belong to only one of them. */
 export function renderSteps() {
   $$('#steps>li').forEach((l) => (l.className = +l.dataset.s === state.step ? 'cur' : ''));
+  const steps = sceneSteps();
   $$('#nav button').forEach((b) => {
     const n = +b.dataset.n,
+      position = steps.indexOf(n),
       current = n === state.step,
-      done = !current && n < 5 && canOpenStep(n + 1);
+      done = !current && n < 5 && position >= 0 && canOpenStep(steps[position + 1]);
+    b.hidden = position < 0;
     b.className = current ? 'cur' : done ? 'done' : '';
     b.disabled = !canOpenStep(n);
     b.toggleAttribute('aria-current', current);
-    b.firstChild.textContent = done ? '✓' : n;
+    b.firstChild.textContent = done ? '✓' : position + 1;
   });
   document.body.classList.toggle('s3', state.step === 3 && !!state.photo);
   $('#tools').hidden = state.step !== 3 || !state.photo;
   $('#next').hidden = state.step !== 3;
+  $('#next').dataset.go = state.freeform ? 5 : 4;
+  $('#next').textContent = state.freeform ? tr('Siguiente: función') : tr('Siguiente: alinear');
+  $('#next').disabled = !state.layers.length;
   if (state.step !== 3) $('#ai').hidden = true;
 }
 
@@ -79,7 +85,6 @@ export function renderPoints() {
         ? tr('Ya puedes seguir. Con 7 o más, bien repartidos, encaja mejor.')
         : tr('Muy bien. Comprueba que estén repartidos por arriba, abajo y los lados.');
   $('[data-go="3"]').disabled = n < 4;
-  $('[data-go="4"]').disabled = !state.layers.length;
   $('#pdel').disabled = state.selectedPoint < 0;
   $('#guide').disabled = !n;
 }
@@ -358,7 +363,9 @@ export function renderShow() {
             n: Math.round(showLength()),
           })
         : '')
-    : tr('La ventana del proyector está cerrada. Vuelve al paso 4 para abrirla.');
+    : tr('Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.');
+  $('#open2').hidden = isProjectorOpen();
+  $('#marks').hidden = state.freeform;
 }
 
 /** Buttons to the right of the help line. */
