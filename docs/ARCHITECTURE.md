@@ -41,6 +41,8 @@ With fewer than four points it falls back to simpler transforms, which is how th
 
 Without a photo (`state.freeform`), the "photo" is a blank 1920×1080 canvas, there are no points, and the scene is fitted to the projector. Code that needs to see the picture, such as the loupe and _follow groove_, calls `drawScene()` instead of reading `state.photo`.
 
+Points with a `groupId` belong to a drawing added by [project/import.js](../src/project/import.js) and only place that group. `sceneToProjector()` gives the renderer the right mapping for each layer.
+
 ## Drawing
 
 [render/renderer.js](../src/render/renderer.js) draws each layer as a 36 × 36 mesh whose corners go through the warp. The same class draws the preview, the projector window and merged layers. Its fragment shader applies, in order: fit and position inside the zone, tint, blending, zone mask and blocked areas.

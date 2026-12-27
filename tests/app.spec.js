@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { APP_URL, clickPhoto, dragPhoto, drawShape, layers, openCreateStep } from './helpers.js';
 
@@ -239,4 +240,84 @@ test('draws lines once, keeps them, and draws them again on request', async ({ p
   }
   await page.click('#tagain');
   await expect.poll(endIsLit, { timeout: 1000 }).toBe(false);
+});
+
+test('adds saved drawings as layers, each lined up with its own object', async ({
+  page,
+  context,
+}) => {
+  // A drawing: one line across the example photo, with its four points.
+  const errors = await openCreateStep(page);
+  await page.click('#nodes');
+  await clickPhoto(page, 0.1, 0.5);
+  await clickPhoto(page, 0.9, 0.5);
+  await page.click('#ndok');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
+  const drawing = JSON.parse(await readFile(await download.path(), 'utf8'));
+  const file = (name) => ({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(drawing)),
+  });
+
+  // Two of them in a project that already has something in it.
+  await page.evaluate(() => indexedDB.deleteDatabase('lumbre'));
+  await page.goto(APP_URL);
+  await page.click('#free0');
+  await drawShape(page, 'rect', [0.45, 0.02], [0.55, 0.1]);
+  await page.setInputFiles('#fj', [file('one.json'), file('two.json')]);
+  await expect.poll(async () => (await layers(page)).length).toBe(3);
+  const groups = await page.evaluate(() => lumbre.state.groups.map((g) => g.name));
+  expect(groups).toEqual(['one', 'two']);
+  await expect.poll(() => page.evaluate(() => lumbre.state.points.length)).toBe(8);
+
+  // Moving a drawing takes its points along.
+  const firstPoint = () => page.evaluate(() => lumbre.state.points[4].x);
+  const before = await firstPoint();
+  await page.keyboard.press('ArrowRight');
+  expect(await firstPoint()).toBeGreaterThan(before);
+
+  // The first goes to the top half of the wall and the second to the bottom half.
+  await page.click('#next');
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
+  await projector.setViewportSize({ width: 960, height: 540 });
+  await projector.click('#i');
+  for (const top of [0, 270])
+    for (const [x, y] of [
+      [100, 50],
+      [860, 50],
+      [860, 220],
+      [100, 220],
+    ])
+      await projector.mouse.click(x, top + y);
+  await page.click('#ago');
+  await projector.waitForTimeout(500);
+  const shot = (await projector.screenshot()).toString('base64');
+  const lit = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return [135, 405, 270].map((y) => ctx.getImageData(480, y, 1, 1).data[1] > 100);
+  }, shot);
+  expect(lit).toEqual([true, true, false]);
+
+  // Without its own points, a drawing goes where it was placed.
+  await page.click('#nav [data-n="3"]');
+  await row(page, 'two').click({ position });
+  await page.uncheck('#gown');
+  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(4);
+  await page.check('#gown');
+  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(8);
+
+  // Deleting a drawing takes its points away, and undo brings them back.
+  await page.keyboard.press('Delete');
+  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(4);
+  await page.keyboard.press('Control+z');
+  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(8);
+  expect(errors).toEqual([]);
 });

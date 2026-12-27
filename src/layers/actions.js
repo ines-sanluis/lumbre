@@ -42,7 +42,13 @@ export function duplicateSelection() {
       ...src,
       id,
       name: src.name + ' 2',
+      points: src.points?.map((point) => ({ ...point, groupId: id, o: null })),
     });
+  if (src) {
+    // The same shift as its layers. Lines do not shift, so their points stay as well.
+    const own = state.points.filter((point) => point.groupId === src.id);
+    state.points.push(...own.map((point) => ({ ...point, groupId: id, o: null })));
+  }
   let at = state.layers.indexOf(selected[selected.length - 1]) + 1;
   for (const i of selected) {
     const layer = duplicateAt(i, at++, id);

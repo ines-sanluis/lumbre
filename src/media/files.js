@@ -13,7 +13,8 @@ import { layerAt } from '../layers/transform.js';
 import { resetGrooves } from '../lines/groove.js';
 import { rectQuad } from '../math/geometry.js';
 import { importMedia } from './library.js';
-import { scheduleSave } from '../project/storage.js';
+import { addDrawings, isCopyFile } from '../project/import.js';
+import { readCopy, restoreProject, scheduleSave } from '../project/storage.js';
 import { Renderer } from '../render/renderer.js';
 import { renderOverlay } from '../stage/overlay.js';
 import { eventToPhoto } from '../stage/view.js';
@@ -28,6 +29,10 @@ export const loadImage = (u) =>
     i.onerror = j;
     i.src = u;
   });
+
+/** Photos larger than 2600 pixels are reduced by this factor. */
+export const photoScale = (image) =>
+  Math.min(1, 2600 / Math.max(image.naturalWidth, image.naturalHeight));
 
 /** Size of the blank canvas used when projecting without a photo. */
 const FREEFORM_SIZE = [1920, 1080];
@@ -57,7 +62,7 @@ export async function setPhoto(blob, { freeform = false } = {}) {
       9000,
     );
   }
-  const k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight)),
+  const k = photoScale(im),
     canvas = document.createElement('canvas');
   canvas.width = Math.round(im.naturalWidth * k);
   canvas.height = Math.round(im.naturalHeight * k);
@@ -164,6 +169,11 @@ export function init() {
     event.target.value = '';
     await addFiles(l);
   };
+  $('#fj').onchange = async (event) => {
+    const l = [...event.target.files];
+    event.target.value = '';
+    await addDrawings(l);
+  };
   addEventListener('dragover', (event) => {
     event.preventDefault();
     if (!state.photo) return $('#drop').classList.add('over');
@@ -192,6 +202,19 @@ export function init() {
       return;
     }
     let l = [...event.dataTransfer.files];
+    const copies = l.filter(isCopyFile);
+    l = l.filter((f) => !isCopyFile(f));
+    if (copies.length) {
+      // With nothing open, a single copy is opened as a project.
+      if (!state.photo && copies.length === 1 && !l.length)
+        try {
+          return await restoreProject(await readCopy(copies[0]));
+        } catch (e) {
+          return toast(tr('Ese archivo no es una copia de Lumbre.'));
+        }
+      if (!state.photo) await startFreeform();
+      await addDrawings(copies);
+    }
     if (!l.length) return;
     if (!state.photo || (state.step === 1 && l[0].type.startsWith('image')))
       await setPhoto(l.shift());

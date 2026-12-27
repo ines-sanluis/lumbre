@@ -6,18 +6,42 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { affineFit, homography, solveLinear } from '../math/linear.js';
 
-export let warpCacheKey = '';
+/** Last mapping of each group, with the data it was made from. */
+const warpCache = new Map();
 
-export let warpCache = null;
+/** True when a group has points of its own, so it does not follow the photo. */
+export const hasOwnPoints = (groupId) =>
+  !!groupId && state.points.some((point) => point.groupId === groupId);
+
+/** Points that place a layer on the wall: those of its group, or those of the photo. */
+const pointsFor = (groupId) =>
+  hasOwnPoints(groupId)
+    ? state.points.filter((point) => point.groupId === groupId)
+    : state.points.filter((point) => !point.groupId);
+
+/** True when every point that places the layer has been aligned. */
+export const layerIsAligned = (layer) => {
+  const points = pointsFor(layer.groupId);
+  return points.length > 0 && points.every((point) => point.o);
+};
+
+/** Mapping for the renderer, where groups with their own points go their own way. */
+export function sceneToProjector() {
+  const map = (x, y) => photoToProjector()(x, y);
+  map.forLayer = (layer) => photoToProjector(layer.groupId);
+  return map;
+}
 
 /**
  * Builds the photo -> projector mapping from the points aligned so far. One point
  * gives a shift, two a similarity, three an affine map, and four or more a homography
- * plus a thin-plate-spline correction so that every point lands exactly.
+ * plus a thin-plate-spline correction so that every point lands exactly. A group with
+ * points of its own has its own mapping.
  */
-export function photoToProjector() {
+export function photoToProjector(groupId) {
   const A = projectorAspect(),
-    al = state.points.filter((point) => point.o),
+    own = hasOwnPoints(groupId) ? groupId : null,
+    al = pointsFor(own).filter((point) => point.o),
     key = JSON.stringify([
       al.map((p) => [p.x, p.y, p.o]),
       state.photoWidth,
@@ -25,8 +49,8 @@ export function photoToProjector() {
       A,
       state.freeform,
     ]);
-  if (key === warpCacheKey) return warpCache;
-  warpCacheKey = key;
+  const cached = warpCache.get(own);
+  if (cached?.key === key) return cached.map;
   const k = 1 / state.photoHeight,
     pa = state.photoWidth / state.photoHeight,
     // Without a photo there is nothing to line up, so the scene fills the projector.
@@ -45,7 +69,18 @@ export function photoToProjector() {
     if (n >= 4) {
       f = homography(src, dst);
       if (f) {
-        const c = [[0, 0], [pa, 0], [0, 1], [pa, 1], ...src].map((p) => f(p[0], p[1]));
+        // A group is only drawn around its own points; the photo, everywhere.
+        const c = [
+          ...(own
+            ? []
+            : [
+                [0, 0],
+                [pa, 0],
+                [0, 1],
+                [pa, 1],
+              ]),
+          ...src,
+        ].map((p) => f(p[0], p[1]));
         if (c.some((q) => !(q[2] > 0.25 && q[2] < 4))) f = null;
       }
     }
@@ -105,7 +140,7 @@ export function photoToProjector() {
         };
     }
   }
-  warpCache = f
+  const map = f
     ? (x, y) => {
         const q = f(x * k, y * k);
         return [q[0] / A, q[1]];
@@ -114,7 +149,8 @@ export function photoToProjector() {
         const q = base(x, y);
         return [q[0] / A, q[1]];
       };
-  return warpCache;
+  warpCache.set(own, { key, map });
+  return map;
 }
 
 /** Aspect ratio of the projector window, or 16:9 while it is closed. */
@@ -127,4 +163,4 @@ export const projectorAspect = () =>
  * Where a point falls on the projector (0..1): its aligned position, or a prediction
  * from the others.
  */
-export const projectedPosition = (p) => p.o || photoToProjector()(p.x, p.y);
+export const projectedPosition = (p) => p.o || photoToProjector(p.groupId)(p.x, p.y);

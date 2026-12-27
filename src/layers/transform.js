@@ -61,11 +61,31 @@ export function selectionBox() {
   };
 }
 
-/** Points of a line layer after its own transform. */
-export const linePoints = (layer) => {
+/** Polylines of a line layer after its own transform. */
+export const placedLines = (layer) => {
   const project = homography(rectQuad(0, 0, state.photoWidth, state.photoHeight), layer.quad);
-  return layerPolylines(layer).flatMap((l) => l.p.map((p) => project(p[0], p[1])));
+  return layerPolylines(layer).map((l) => ({ c: l.c, p: l.p.map((p) => project(p[0], p[1])) }));
 };
+
+/** Points of a line layer after its own transform. */
+export const linePoints = (layer) => placedLines(layer).flatMap((l) => l.p);
+
+/** Thickness of a line layer after its own transform, in photo pixels. */
+export const placedLineWidth = (layer) =>
+  (layer.lineWidth || 0.003) *
+  Math.max(state.photoWidth, state.photoHeight) *
+  Math.sqrt(quadArea(layer.quad) / 2 / (state.photoWidth * state.photoHeight));
+
+/** Alignment points that move along with the selected group. */
+const groupPoints = () =>
+  state.selectedGroup
+    ? [
+        ...state.points.filter((point) => point.groupId === state.selectedGroup),
+        ...(state.groups.find((g) => g.id === state.selectedGroup)?.points || []),
+      ]
+    : [];
+
+const movePoint = (point, [x, y]) => Object.assign(point, { x, y });
 
 /** True when a photo point is close enough to a line to select it. */
 export const isNearLine = (i, p) => {
@@ -93,6 +113,7 @@ export function transformSelection(T) {
     layer.quad = layer.quad.map(T);
     resizeEffectCanvas(layer);
   });
+  groupPoints().forEach((point) => movePoint(point, T([point.x, point.y])));
   render();
   scheduleSave();
 }
@@ -128,6 +149,7 @@ export function startTransform(event, p, only) {
     c,
     a: Math.atan2(p[1] - c[1], p[0] - c[0]),
     M: transformableLayers().map((layer) => [layer, layer.quad.map((v) => [...v])]),
+    points: groupPoints().map((point) => [point, [point.x, point.y]]),
   };
   return true;
 }
@@ -162,6 +184,7 @@ export function updateTransform(event, p) {
   }
   d.box = d.q.map(T);
   for (const [i, q] of d.M) i.quad = q.map(T);
+  for (const [point, from] of d.points) movePoint(point, T(from));
   renderOverlay();
 }
 

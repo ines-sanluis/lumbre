@@ -11,13 +11,13 @@ import { releaseOldContent } from './layers/content.js';
 import { isGenerated } from './layers/kinds.js';
 import { drawMergedLayer } from './layers/merge.js';
 import { drawZoneBorder } from './lines/draw.js';
-import { photoToProjector } from './projector/warp.js';
+import { sceneToProjector } from './projector/warp.js';
 import {
   advanceClock,
   hasTiming,
   layersAndParts,
   restartDrawing,
-  showLength,
+  showTime,
   timingOpacity,
   wasVisible,
 } from './show/playback.js';
@@ -78,9 +78,7 @@ export function frame() {
     else if (layer.on && layer.kind === 'gen')
       requestFrame(
         layer,
-        state.step === 5 && hasTiming()
-          ? Math.max(0, (runtime.playhead % showLength()) - (layer.a || 0))
-          : t,
+        state.step === 5 && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t,
       );
     else if (layer.on && isGenerated(layer)) {
       const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
@@ -95,7 +93,7 @@ export function frame() {
     previewCanvas.style.visibility = state.step >= 3 ? 'visible' : 'hidden';
     if (state.step >= 3)
       runtime.mainRenderer.draw(
-        isAligning() ? photoToProjector() : (x, y) => [x / state.photoWidth, y / state.photoHeight],
+        isAligning() ? sceneToProjector() : (x, y) => [x / state.photoWidth, y / state.photoHeight],
         state.blackout && state.step === 5 ? 0 : state.brightness,
       );
   }

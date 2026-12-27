@@ -13,7 +13,7 @@ import { Renderer } from '../render/renderer.js';
 import { onKeyDown } from '../stage/keyboard.js';
 import { layoutStage } from '../stage/view.js';
 import { render } from '../ui/render.js';
-import { photoToProjector, projectedPosition } from './warp.js';
+import { layerIsAligned, projectedPosition, sceneToProjector } from './warp.js';
 import { drawPointerOnWall, hidePointer, movePointer } from '../show/pointer.js';
 
 /** Instructions shown in the projector window until it is clicked. */
@@ -52,8 +52,10 @@ export function drawProjector() {
   const al = state.step === 4,
     done = state.points.length && state.points.every((point) => point.o);
   runtime.projectorRenderer.draw(
-    photoToProjector(),
-    state.blackout && !al ? 0 : state.brightness * (al && !done ? 0.0 : 1),
+    sceneToProjector(),
+    state.blackout && !al ? 0 : state.brightness,
+    // While aligning, only what is already in place.
+    al && !done ? state.layers.filter(layerIsAligned) : state.layers,
   );
   const ctx = runtime.projectorOverlay.getContext('2d');
   ctx.setTransform(d, 0, 0, d, 0, 0);

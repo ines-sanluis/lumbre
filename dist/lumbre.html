@@ -1120,7 +1120,7 @@ label.file.sm {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.4.0</small></h1>
+      <h1>Lumbre <small>1.5.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button data-n="1"><i>1</i><span>Foto</span></button
         ><button data-n="2"><i>2</i><span>Puntos</span></button
@@ -1412,6 +1412,9 @@ label.file.sm {
             ><button class="sm" data-tab="1">Lo mío</button
             ><button class="sm" data-tab="2">Efectos</button></span
           ><span id="trh"></span><span class="sp"></span
+          ><label class="file sm"
+            ><input type="file" accept=".json,.lumbre" multiple id="fj" />Añadir dibujo
+            (JSON)</label
           ><label class="file sm pri"
             ><input type="file" accept="video/*,image/*" multiple id="f3" />Añadir vídeos o
             imágenes</label
@@ -1453,6 +1456,9 @@ label.file.sm {
           <button class="sm" id="gun">Desagrupar</button
           ><button class="sm" id="gmrg">Fusionar en una pieza</button>
         </div>
+        <label class="ck" id="gownl"
+          ><input type="checkbox" id="gown" />Alinear con sus propios puntos</label
+        >
         <p>
           Mueve, gira o cambia de tamaño todo el grupo desde la foto. Doble clic en una capa para
           tocar solo esa.
@@ -2084,7 +2090,9 @@ label.file.sm {
     "Siguiente: funci\xF3n": "Next: show",
     "Abre la ventana del proyector, arr\xE1strala a su pantalla y haz clic dentro.": "Open the projector window, drag it to its screen and click inside it.",
     Halo: "Glow",
-    "Puntas y esquinas rectas": "Square ends and corners"
+    "Puntas y esquinas rectas": "Square ends and corners",
+    "A\xF1adir dibujo (JSON)": "Add drawing (JSON)",
+    "Alinear con sus propios puntos": "Line up with its own points"
   };
 
   // src/core/state.js
@@ -2411,18 +2419,28 @@ label.file.sm {
   }
 
   // src/projector/warp.js
-  var warpCacheKey = "";
-  var warpCache = null;
-  function photoToProjector() {
-    const A = projectorAspect(), al = state.points.filter((point) => point.o), key = JSON.stringify([
+  var warpCache = /* @__PURE__ */ new Map();
+  var hasOwnPoints = (groupId) => !!groupId && state.points.some((point) => point.groupId === groupId);
+  var pointsFor = (groupId) => hasOwnPoints(groupId) ? state.points.filter((point) => point.groupId === groupId) : state.points.filter((point) => !point.groupId);
+  var layerIsAligned = (layer) => {
+    const points = pointsFor(layer.groupId);
+    return points.length > 0 && points.every((point) => point.o);
+  };
+  function sceneToProjector() {
+    const map = (x, y) => photoToProjector()(x, y);
+    map.forLayer = (layer) => photoToProjector(layer.groupId);
+    return map;
+  }
+  function photoToProjector(groupId) {
+    const A = projectorAspect(), own = hasOwnPoints(groupId) ? groupId : null, al = pointsFor(own).filter((point) => point.o), key = JSON.stringify([
       al.map((p) => [p.x, p.y, p.o]),
       state.photoWidth,
       state.photoHeight,
       A,
       state.freeform
     ]);
-    if (key === warpCacheKey) return warpCache;
-    warpCacheKey = key;
+    const cached = warpCache.get(own);
+    if (cached?.key === key) return cached.map;
     const k = 1 / state.photoHeight, pa = state.photoWidth / state.photoHeight, s0 = Math.min(A / pa, 1) * (state.freeform ? 1 : 0.96), base = (x, y) => [(A - pa * s0) / 2 + x * k * s0, (1 - s0) / 2 + y * k * s0, 1];
     const src = al.map((p) => [p.x * k, p.y * k]), dst = al.map((p) => [p.o[0] * A, p.o[1]]);
     let f = null;
@@ -2434,7 +2452,15 @@ label.file.sm {
       if (n >= 4) {
         f = homography(src, dst);
         if (f) {
-          const c = [[0, 0], [pa, 0], [0, 1], [pa, 1], ...src].map((p) => f(p[0], p[1]));
+          const c = [
+            ...own ? [] : [
+              [0, 0],
+              [pa, 0],
+              [0, 1],
+              [pa, 1]
+            ],
+            ...src
+          ].map((p) => f(p[0], p[1]));
           if (c.some((q) => !(q[2] > 0.25 && q[2] < 4))) f = null;
         }
       }
@@ -2480,17 +2506,18 @@ label.file.sm {
           };
       }
     }
-    warpCache = f ? (x, y) => {
+    const map = f ? (x, y) => {
       const q = f(x * k, y * k);
       return [q[0] / A, q[1]];
     } : (x, y) => {
       const q = base(x, y);
       return [q[0] / A, q[1]];
     };
-    return warpCache;
+    warpCache.set(own, { key, map });
+    return map;
   }
   var projectorAspect = () => runtime.projectorWindow && !runtime.projectorWindow.closed && runtime.projectorWindow.innerHeight ? runtime.projectorWindow.innerWidth / runtime.projectorWindow.innerHeight : 16 / 9;
-  var projectedPosition = (p) => p.o || photoToProjector()(p.x, p.y);
+  var projectedPosition = (p) => p.o || photoToProjector(p.groupId)(p.x, p.y);
 
   // src/lines/groove.js
   var ridgeCache = null;
@@ -3673,9 +3700,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       )
     );
   }
+  var showLoops = () => !state.layers.some(
+    (layer) => layer.on && (layer.style === "unavez" || layer.border?.s === "unavez")
+  );
+  var showTime = () => showLoops() ? runtime.playhead % showLength() : runtime.playhead;
   function timingOpacity(layer) {
     if (state.step !== 5 || !(layer.a || layer.b)) return 1;
-    const t = runtime.playhead % showLength(), a = layer.a || 0, b = layer.b || 1e9;
+    const t = showTime(), a = layer.a || 0, b = layer.b || 1e9;
     if (t < a || t >= b) return 0;
     return Math.min(1, a ? (t - a) / 0.4 : 1, (b - t) / 0.4);
   }
@@ -3835,6 +3866,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       for (const layer of items) {
         if (!isShown(layer)) continue;
         const vz = timingOpacity(layer);
+        const place = map.forLayer ? map.forLayer(layer) : map;
         if (vz <= 0) continue;
         let zt = this.wt;
         if (layer.poly || layer.round || layer.paint) {
@@ -3897,7 +3929,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           let q = 0;
           for (let j = 0; j <= N; j++)
             for (let i = 0; i <= N; i++) {
-              const [x, y] = project(i / N, j / N), e = map(x, y);
+              const [x, y] = project(i / N, j / N), e = place(x, y);
               v[q++] = e[0] * 2 - 1;
               v[q++] = 1 - e[1] * 2;
               v[q++] = i / N;
@@ -3948,7 +3980,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
             let q = 0;
             for (let j = 0; j <= N; j++)
               for (let i = 0; i <= N; i++) {
-                const [x, y] = project(i / N, j / N), e = map(x, y);
+                const [x, y] = project(i / N, j / N), e = place(x, y);
                 v[q++] = e[0] * 2 - 1;
                 v[q++] = 1 - e[1] * 2;
                 v[q++] = i / N;
@@ -4195,8 +4227,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       state.groups.push({
         ...src,
         id,
-        name: src.name + " 2"
+        name: src.name + " 2",
+        points: src.points?.map((point) => ({ ...point, groupId: id, o: null }))
       });
+    if (src) {
+      const own = state.points.filter((point) => point.groupId === src.id);
+      state.points.push(...own.map((point) => ({ ...point, groupId: id, o: null })));
+    }
     let at = state.layers.indexOf(selected[selected.length - 1]) + 1;
     for (const i of selected) {
       const layer = duplicateAt(i, at++, id);
@@ -4513,6 +4550,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     scheduleSave();
   }
   function init8() {
+    $("#gown").onchange = (event) => {
+      event.target.blur();
+      setOwnPoints(state.selectedGroup, event.target.checked);
+    };
     $("#lup1").onclick = () => moveSelection(1);
     $("#ldn1").onclick = () => moveSelection(-1);
     {
@@ -4744,8 +4785,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     document.body.classList.toggle("s3", state.step === 3 && !!state.photo);
     $("#tools").hidden = state.step !== 3 || !state.photo;
     $("#next").hidden = state.step !== 3;
-    $("#next").dataset.go = state.freeform ? 5 : 4;
-    $("#next").textContent = state.freeform ? tr("Siguiente: funci\xF3n") : tr("Siguiente: alinear");
+    $("#next").dataset.go = steps.includes(4) ? 4 : 5;
+    $("#next").textContent = steps.includes(4) ? tr("Siguiente: alinear") : tr("Siguiente: funci\xF3n");
     $("#next").disabled = !state.layers.length;
     if (state.step !== 3) $("#ai").hidden = true;
   }
@@ -4788,6 +4829,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (group) {
       setValue("#gnm", group.name);
       setValue("#gopa", group.opacity == null ? 1 : group.opacity);
+      $("#gown").checked = hasOwnPoints(group.id);
+      $("#gownl").hidden = !hasOwnPoints(group.id) && !group.points?.length;
     }
     $("#grpb").disabled = !!group || !selectedLayers().length;
   }
@@ -4930,9 +4973,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#a0").hidden = open;
     $("#a1").hidden = !open;
     if (open && state.step === 4) {
-      const k = state.points.filter((point) => point.o).length, p = state.points[state.selectedPoint], intro = runtime.projectorWindow.document.getElementById("i");
+      const p = state.points[state.selectedPoint], intro = runtime.projectorWindow.document.getElementById("i");
       $("#crop").hidden = !p;
-      $("#ago").disabled = k < 4;
+      $("#ago").disabled = !canOpenStep(5);
       if (intro) {
         $("#atit").textContent = tr("Haz clic en la ventana del proyector");
         $("#atxt").textContent = tr("Antes, arr\xE1strala a la pantalla del proyector si no est\xE1 ah\xED.");
@@ -4941,6 +4984,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           i: state.selectedPoint + 1,
           n
         });
+        const group = state.groups.find((g) => g.id === p.groupId);
+        if (group) $("#atit").textContent = group.name + ": " + $("#atit").textContent;
         $("#atxt").innerHTML = tr(
           "Lleva el rat\xF3n hasta el proyector, pon la cruz amarilla <b>encima del objeto real</b> y haz clic. Pasar\xE1 solo al siguiente."
         );
@@ -4967,6 +5012,23 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           640,
           300
         );
+        if (p.groupId) {
+          const z = 300 / (2 * r);
+          ctx.save();
+          ctx.setTransform(z, 0, 0, z, 320 - p.x * z, 150 - p.y * z);
+          ctx.strokeStyle = "#8a8a8a";
+          for (const layer of groupMembers(p.groupId)) {
+            if (layer.kind !== "trazo") continue;
+            ctx.lineWidth = placedLineWidth(layer);
+            for (const line of placedLines(layer)) {
+              ctx.beginPath();
+              line.p.forEach((q) => ctx.lineTo(q[0], q[1]));
+              if (line.c) ctx.closePath();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
         drawCrosshair(ctx, 320, 150, 30, "#ffc845", state.selectedPoint + 1, 700);
       }
     }
@@ -4981,11 +5043,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       ["#dim", state.darkPreview]
     ])
       $(i).classList.toggle("on", v);
-    $("#stxt").textContent = isProjectorOpen() ? tr("Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.") + (hasTiming() ? " " + tr("La funci\xF3n dura {n} s y se repite.", {
+    $("#stxt").textContent = isProjectorOpen() ? tr("Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.") + (hasTiming() && showLoops() ? " " + tr("La funci\xF3n dura {n} s y se repite.", {
       n: Math.round(showLength())
     }) : "") : tr("Abre la ventana del proyector, arr\xE1strala a su pantalla y haz clic dentro.");
     $("#open2").hidden = isProjectorOpen();
-    $("#marks").hidden = state.freeform;
+    $("#marks").hidden = !state.points.length;
   }
   function renderStageButtons() {
     $("#dim").hidden = state.step < 3 || isAligning();
@@ -5247,8 +5309,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/steps.js
-  var sceneSteps = () => state.freeform ? [1, 3, 5] : [1, 2, 3, 4, 5];
-  var canOpenStep = (n) => n === 1 || state.freeform && !!state.photo && (n === 3 || n === 5 && state.layers.length > 0) || !!state.photo && !state.freeform && (n === 2 || state.points.length >= 4 && (n === 3 || state.layers.length > 0 && (n === 4 || state.points.filter((point) => point.o).length >= 4)));
+  var sceneSteps = () => !state.freeform ? [1, 2, 3, 4, 5] : state.points.length ? [1, 3, 4, 5] : [1, 3, 5];
+  var canOpenStep = (n) => n === 1 || state.freeform && !!state.photo && (n === 3 || n === 4 && state.points.length > 0 && state.layers.length > 0 || n === 5 && state.layers.length > 0) || !!state.photo && !state.freeform && (n === 2 || state.points.length >= 4 && (n === 3 || state.layers.length > 0 && (n === 4 || state.points.filter((point) => point.o).length >= 4)));
   function goToStep(n) {
     if (state.brush) finishBrush(false);
     if (state.lineTool) finishLines("quiet");
@@ -5322,6 +5384,17 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     f.onload = () => r(f.result);
     f.readAsDataURL(b);
   });
+  function dataUrlToFile(url, name) {
+    const [header, data] = url.split(","), text = atob(data), bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
+    return new File([bytes], name, { type: header.slice(5).split(";")[0] });
+  }
+  async function readCopy(file) {
+    const data = JSON.parse(await file.text());
+    if (!data.lumbre) throw new Error("Not a Lumbre copy");
+    data.photo = dataUrlToFile(data.photo, "foto");
+    for (const i of data.media || data.items) if (i.blob) i.blob = dataUrlToFile(i.blob, i.name);
+    return migrateProject(data);
+  }
   var serializeProject = () => ({
     v: PROJECT_VERSION,
     photo: state.photoBlob,
@@ -5496,6 +5569,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     state.layers = o.reverse();
     state.selectedLayer = cur ? state.layers.indexOf(cur) : -1;
     state.groups = state.groups.filter((g) => seen.has(g.id));
+    if (state.points.some((point) => point.groupId && !seen.has(point.groupId)))
+      state.points = state.points.filter((point) => !point.groupId || seen.has(point.groupId));
     if (state.selectedLayer >= 0 || !state.groups.some((g) => g.id === state.selectedGroup))
       state.selectedGroup = null;
     for (const m of [...runtime.multiSelection])
@@ -5550,6 +5625,20 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     scheduleSave();
   }
+  function setOwnPoints(id, own) {
+    const group = state.groups.find((g) => g.id === id);
+    if (!group) return;
+    recordUndo();
+    if (own) {
+      state.points.push(...group.points || []);
+      group.points = void 0;
+    } else {
+      group.points = state.points.filter((point) => point.groupId === id);
+      state.points = state.points.filter((point) => point.groupId !== id);
+    }
+    render();
+    scheduleSave();
+  }
 
   // src/layers/transform.js
   var singleLayer = () => {
@@ -5580,10 +5669,17 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       lock: selected.every(isLocked)
     };
   }
-  var linePoints = (layer) => {
+  var placedLines = (layer) => {
     const project = homography(rectQuad(0, 0, state.photoWidth, state.photoHeight), layer.quad);
-    return layerPolylines(layer).flatMap((l) => l.p.map((p) => project(p[0], p[1])));
+    return layerPolylines(layer).map((l) => ({ c: l.c, p: l.p.map((p) => project(p[0], p[1])) }));
   };
+  var linePoints = (layer) => placedLines(layer).flatMap((l) => l.p);
+  var placedLineWidth = (layer) => (layer.lineWidth || 3e-3) * Math.max(state.photoWidth, state.photoHeight) * Math.sqrt(quadArea(layer.quad) / 2 / (state.photoWidth * state.photoHeight));
+  var groupPoints = () => state.selectedGroup ? [
+    ...state.points.filter((point) => point.groupId === state.selectedGroup),
+    ...state.groups.find((g) => g.id === state.selectedGroup)?.points || []
+  ] : [];
+  var movePoint = (point, [x, y]) => Object.assign(point, { x, y });
   var isNearLine = (i, p) => {
     const L = linePoints(i), d = 12 / view.s + (i.lineWidth || 3e-3) * state.photoWidth;
     for (let k = 0; k < L.length; k++) if (distance(L[k], p) < d) return true;
@@ -5603,6 +5699,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       layer.quad = layer.quad.map(T);
       resizeEffectCanvas(layer);
     });
+    groupPoints().forEach((point) => movePoint(point, T([point.x, point.y])));
     render();
     scheduleSave();
   }
@@ -5622,7 +5719,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       p,
       c,
       a: Math.atan2(p[1] - c[1], p[0] - c[0]),
-      M: transformableLayers().map((layer) => [layer, layer.quad.map((v) => [...v])])
+      M: transformableLayers().map((layer) => [layer, layer.quad.map((v) => [...v])]),
+      points: groupPoints().map((point) => [point, [point.x, point.y]])
     };
     return true;
   }
@@ -5648,6 +5746,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
     d.box = d.q.map(T);
     for (const [i, q] of d.M) i.quad = q.map(T);
+    for (const [point, from] of d.points) movePoint(point, T(from));
     renderOverlay();
   }
   function layerAt(p) {
@@ -5660,6 +5759,109 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   var selectionCenter = () => quadCenter(selectionBox().quad);
 
+  // src/project/import.js
+  var isCopyFile = (file) => /\.(json|lumbre)$/i.test(file.name);
+  function freeBox() {
+    const all = [0, state.photoWidth];
+    if (!state.freeform) return all;
+    const spans = state.layers.map((layer) => (layer.kind === "trazo" ? linePoints(layer) : layer.quad).map((p) => p[0])).filter((xs) => xs.length).map((xs) => [Math.min(...xs), Math.max(...xs)]).sort((a, b) => a[0] - b[0]);
+    let best = [0, 0], from = 0;
+    for (const [a, b] of [...spans, [state.photoWidth, state.photoWidth]]) {
+      if (a - from > best[1] - best[0]) best = [from, a];
+      from = Math.max(from, b);
+    }
+    return best[1] - best[0] >= state.photoWidth * 0.2 ? best : all;
+  }
+  async function importLibrary(media) {
+    const ids = /* @__PURE__ */ new Map();
+    const newId = (id) => ids.has(id) ? ids.get(id) : id;
+    for (const m of media) {
+      if (m.kind === "mix") continue;
+      const { id, ...rest } = m;
+      const added = m.blob ? await importMedia(m.blob, { name: m.name }) : addAnimation({ ...rest, id: void 0 });
+      ids.set(id, added ? added.id : null);
+    }
+    for (const m of media) {
+      if (m.kind !== "mix") continue;
+      const id = runtime.nextId++;
+      const added = {
+        ...m,
+        id,
+        parts: m.parts.map((part) => ({ ...part, mediaId: newId(part.mediaId) }))
+      };
+      ids.set(m.id, id);
+      state.media.push(added);
+      mediaRegistry.set(id, added);
+    }
+    return newId;
+  }
+  async function addDrawing(file) {
+    let copy;
+    try {
+      copy = await readCopy(file);
+      if (!copy.media) throw new Error("Copy from before the library existed");
+    } catch (e) {
+      return toast(tr("Ese archivo no es una copia de Lumbre."));
+    }
+    const image = await loadImage(URL.createObjectURL(copy.photo)), s = photoScale(image), width = Math.round(image.naturalWidth * s), height = Math.round(image.naturalHeight * s);
+    const newId = await importLibrary(copy.media);
+    recordUndo();
+    const [left, right] = freeBox(), k = Math.min((right - left) / width, state.photoHeight / height) * (state.freeform ? 1 : 0.7), dx = (left + right - width * k) / 2, dy = (state.photoHeight - height * k) / 2, place = (p) => [p[0] * k + dx, p[1] * k + dy], unplace = (p) => [(p[0] - dx) / k, (p[1] - dy) / k];
+    const group = {
+      id: runtime.nextId++,
+      name: copy.groups?.length === 1 ? copy.groups[0].name : file.name.replace(/\.[^.]+$/, ""),
+      on: true,
+      open: false,
+      opacity: 1
+    };
+    state.groups.push(group);
+    const oldGroups = new Map((copy.groups || []).map((g) => [g.id, g]));
+    for (const item of copy.items) {
+      const { kind, ...saved } = item;
+      delete saved.id;
+      const old = oldGroups.get(saved.groupId);
+      const layer = {
+        ...saved,
+        groupId: group.id,
+        on: saved.on && old?.on !== false,
+        opacity: saved.opacity * (old?.opacity ?? 1)
+      };
+      if (kind === "trazo") {
+        const own = homography(rectQuad(0, 0, width, height), saved.quad);
+        layer.quad = rectQuad(0, 0, state.photoWidth, state.photoHeight).map(
+          (p) => place(own(...unplace(p)))
+        );
+        layer.path = saved.path?.map(place);
+        layer.lines = saved.lines?.map((l) => ({
+          ...l,
+          n: l.n.map(place),
+          s: l.s?.map((segment) => segment.map(place))
+        }));
+        layer.lineWidth = (saved.lineWidth || 3e-3) * k * Math.max(width, height) / Math.max(state.photoWidth, state.photoHeight);
+      } else layer.quad = saved.quad.map(place);
+      addLayer(kind === "trazo" ? { id: null, kind } : mediaById(newId(saved.mediaId)), {
+        ...layer,
+        mediaId: void 0
+      });
+    }
+    const points = (copy.pts || []).map((p) => {
+      const [x, y] = place([p.x, p.y]);
+      return { x, y, o: p.o || null, groupId: group.id };
+    });
+    if (points.length) {
+      if (state.freeform) state.points.push(...points);
+      else group.points = points;
+    }
+    groupMembers(group.id).forEach(restartDrawing);
+    if (state.step !== 3 && state.step !== 5) goToStep(3);
+    selectGroup(group.id);
+    render();
+    scheduleSave();
+  }
+  async function addDrawings(files) {
+    for (const file of files) await addDrawing(file);
+  }
+
   // src/media/files.js
   var loadImage = (u) => new Promise((r, j) => {
     const i = new Image();
@@ -5667,6 +5869,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     i.onerror = j;
     i.src = u;
   });
+  var photoScale = (image) => Math.min(1, 2600 / Math.max(image.naturalWidth, image.naturalHeight));
   var FREEFORM_SIZE = [1920, 1080];
   async function startFreeform() {
     const canvas = document.createElement("canvas");
@@ -5687,7 +5890,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         9e3
       );
     }
-    const k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight)), canvas = document.createElement("canvas");
+    const k = photoScale(im), canvas = document.createElement("canvas");
     canvas.width = Math.round(im.naturalWidth * k);
     canvas.height = Math.round(im.naturalHeight * k);
     canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
@@ -5778,6 +5981,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       event.target.value = "";
       await addFiles(l);
     };
+    $("#fj").onchange = async (event) => {
+      const l = [...event.target.files];
+      event.target.value = "";
+      await addDrawings(l);
+    };
     addEventListener("dragover", (event) => {
       event.preventDefault();
       if (!state.photo) return $("#drop").classList.add("over");
@@ -5802,6 +6010,18 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         return;
       }
       let l = [...event.dataTransfer.files];
+      const copies = l.filter(isCopyFile);
+      l = l.filter((f) => !isCopyFile(f));
+      if (copies.length) {
+        if (!state.photo && copies.length === 1 && !l.length)
+          try {
+            return await restoreProject(await readCopy(copies[0]));
+          } catch (e) {
+            return toast(tr("Ese archivo no es una copia de Lumbre."));
+          }
+        if (!state.photo) await startFreeform();
+        await addDrawings(copies);
+      }
       if (!l.length) return;
       if (!state.photo || state.step === 1 && l[0].type.startsWith("image"))
         await setPhoto(l.shift());
@@ -7294,8 +7514,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       }
     const al = state.step === 4, done = state.points.length && state.points.every((point) => point.o);
     runtime.projectorRenderer.draw(
-      photoToProjector(),
-      state.blackout && !al ? 0 : state.brightness * (al && !done ? 0 : 1)
+      sceneToProjector(),
+      state.blackout && !al ? 0 : state.brightness,
+      // While aligning, only what is already in place.
+      al && !done ? state.layers.filter(layerIsAligned) : state.layers
     );
     const ctx = runtime.projectorOverlay.getContext("2d");
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -7924,18 +8146,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       event.target.value = "";
       if (!f) return;
       try {
-        const data = JSON.parse(await f.text());
-        if (!data.lumbre) throw 0;
-        const un = async (u, n) => {
-          const [h, d] = u.split(","), q = atob(d), a = new Uint8Array(q.length);
-          for (let i = 0; i < q.length; i++) a[i] = q.charCodeAt(i);
-          return new File([a], n, {
-            type: h.slice(5).split(";")[0]
-          });
-        };
-        data.photo = await un(data.photo, "foto");
-        for (const i of data.media || data.items) if (i.blob) i.blob = await un(i.blob, i.name);
-        await restoreProject(data);
+        await restoreProject(await readCopy(f));
       } catch (x) {
         toast(tr("Ese archivo no es una copia de Lumbre."));
       }
@@ -8401,7 +8612,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       else if (layer.on && layer.kind === "gen")
         requestFrame(
           layer,
-          state.step === 5 && hasTiming() ? Math.max(0, runtime.playhead % showLength() - (layer.a || 0)) : t
+          state.step === 5 && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t
         );
       else if (layer.on && isGenerated(layer)) {
         const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
@@ -8414,7 +8625,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       previewCanvas.style.visibility = state.step >= 3 ? "visible" : "hidden";
       if (state.step >= 3)
         runtime.mainRenderer.draw(
-          isAligning() ? photoToProjector() : (x, y) => [x / state.photoWidth, y / state.photoHeight],
+          isAligning() ? sceneToProjector() : (x, y) => [x / state.photoWidth, y / state.photoHeight],
           state.blackout && state.step === 5 ? 0 : state.brightness
         );
     }

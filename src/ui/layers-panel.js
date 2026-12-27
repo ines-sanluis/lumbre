@@ -21,6 +21,7 @@ import {
   isShown,
   selectGroup,
   selectedLayers,
+  setOwnPoints,
   ungroupSelection,
 } from '../layers/groups.js';
 import { layerName } from '../layers/kinds.js';
@@ -315,6 +316,11 @@ export function dropRow(P, t, up) {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#gown').onchange = (event) => {
+    // Keyboard shortcuts are ignored while a checkbox has the focus.
+    event.target.blur();
+    setOwnPoints(state.selectedGroup, event.target.checked);
+  };
   $('#lup1').onclick = () => moveSelection(1);
   $('#ldn1').onclick = () => moveSelection(-1);
   {

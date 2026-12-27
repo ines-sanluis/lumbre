@@ -11,6 +11,8 @@
  * @typedef {object} AlignmentPoint  A recognizable spot marked on the photo.
  * @property {number} x
  * @property {number} y
+ * @property {number} [groupId]  Set on the points of an added drawing, which only place
+ *   that group.
  * @property {?Point} o  Where it falls on the projector (0..1), once aligned.
  *
  * @typedef {object} Media  An entry of the library.
@@ -84,6 +86,7 @@
  * @property {string} name
  * @property {boolean} on
  * @property {boolean} open  Expanded in the layer list.
+ * @property {AlignmentPoint[]} [points]  Its own points, while they are not in use.
  * @property {boolean} [lock]
  * @property {number} opacity
  */

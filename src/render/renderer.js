@@ -122,6 +122,7 @@ export class Renderer {
     for (const layer of items) {
       if (!isShown(layer)) continue;
       const vz = timingOpacity(layer);
+      const place = map.forLayer ? map.forLayer(layer) : map;
       if (vz <= 0) continue;
       let zt = this.wt;
       if (layer.poly || layer.round || layer.paint) {
@@ -192,7 +193,7 @@ export class Renderer {
         for (let j = 0; j <= N; j++)
           for (let i = 0; i <= N; i++) {
             const [x, y] = project(i / N, j / N),
-              e = map(x, y);
+              e = place(x, y);
             v[q++] = e[0] * 2 - 1;
             v[q++] = 1 - e[1] * 2;
             v[q++] = i / N;
@@ -244,7 +245,7 @@ export class Renderer {
           for (let j = 0; j <= N; j++)
             for (let i = 0; i <= N; i++) {
               const [x, y] = project(i / N, j / N),
-                e = map(x, y);
+                e = place(x, y);
               v[q++] = e[0] * 2 - 1;
               v[q++] = 1 - e[1] * 2;
               v[q++] = i / N;

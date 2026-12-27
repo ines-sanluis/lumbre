@@ -31,6 +31,7 @@ Nothing to match? Press **Project without a photo**. You get a blank canvas that
 
 - **Zones** in any shape: rectangles, circles, stars, free corners, or painted with a brush.
 - **25 built-in effects** and text: fire, rain, northern lights, neon outlines and more. They adapt to the shape of the zone.
+- **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, and lines it up with its own points. Several drawings can go on different objects.
 - **Lines that draw themselves**, over and over or just once and then stay lit.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo between two points, which helps with rock art and reliefs.
 - **Layers** with order, groups, blending, tint, timing, and merging into a reusable piece.

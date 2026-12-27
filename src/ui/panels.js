@@ -9,14 +9,15 @@ import { state } from '../core/state.js';
 import { DEFAULT_EFFECT_COLOR } from '../effects/effects.js';
 import { tr } from '../i18n/index.js';
 import { fillContentSelect, isBulkSelection } from '../layers/bulk.js';
-import { groupOf, selectedLayers } from '../layers/groups.js';
+import { groupMembers, groupOf, selectedLayers } from '../layers/groups.js';
 import { EFFECT_KINDS, coversPhoto, hasOwnColor, isGenerated, layerName } from '../layers/kinds.js';
 import { layersToMerge } from '../layers/merge.js';
-import { selectionBox, singleLayer } from '../layers/transform.js';
+import { placedLineWidth, placedLines, selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
 import { drawCrosshair } from '../projector/window.js';
-import { hasTiming, showLength } from '../show/playback.js';
+import { hasOwnPoints } from '../projector/warp.js';
+import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { renderScenes } from '../show/scenes.js';
 import { isAligning } from '../stage/view.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
@@ -61,8 +62,8 @@ export function renderSteps() {
   document.body.classList.toggle('s3', state.step === 3 && !!state.photo);
   $('#tools').hidden = state.step !== 3 || !state.photo;
   $('#next').hidden = state.step !== 3;
-  $('#next').dataset.go = state.freeform ? 5 : 4;
-  $('#next').textContent = state.freeform ? tr('Siguiente: función') : tr('Siguiente: alinear');
+  $('#next').dataset.go = steps.includes(4) ? 4 : 5;
+  $('#next').textContent = steps.includes(4) ? tr('Siguiente: alinear') : tr('Siguiente: función');
   $('#next').disabled = !state.layers.length;
   if (state.step !== 3) $('#ai').hidden = true;
 }
@@ -127,6 +128,8 @@ export function renderGroup() {
   if (group) {
     setValue('#gnm', group.name);
     setValue('#gopa', group.opacity == null ? 1 : group.opacity);
+    $('#gown').checked = hasOwnPoints(group.id);
+    $('#gownl').hidden = !hasOwnPoints(group.id) && !group.points?.length;
   }
   $('#grpb').disabled = !!group || !selectedLayers().length;
 }
@@ -302,11 +305,10 @@ export function renderAlignment() {
   $('#a0').hidden = open;
   $('#a1').hidden = !open;
   if (open && state.step === 4) {
-    const k = state.points.filter((point) => point.o).length,
-      p = state.points[state.selectedPoint],
+    const p = state.points[state.selectedPoint],
       intro = runtime.projectorWindow.document.getElementById('i');
     $('#crop').hidden = !p;
-    $('#ago').disabled = k < 4;
+    $('#ago').disabled = !canOpenStep(5);
     if (intro) {
       $('#atit').textContent = tr('Haz clic en la ventana del proyector');
       $('#atxt').textContent = tr('Antes, arrástrala a la pantalla del proyector si no está ahí.');
@@ -315,6 +317,8 @@ export function renderAlignment() {
         i: state.selectedPoint + 1,
         n,
       });
+      const group = state.groups.find((g) => g.id === p.groupId);
+      if (group) $('#atit').textContent = group.name + ': ' + $('#atit').textContent;
       $('#atxt').innerHTML = tr(
         'Lleva el ratón hasta el proyector, pon la cruz amarilla <b>encima del objeto real</b> y haz clic. Pasará solo al siguiente.',
       );
@@ -342,6 +346,24 @@ export function renderAlignment() {
         640,
         300,
       );
+      if (p.groupId) {
+        // The drawing is not part of the photo, so it is added here.
+        const z = 300 / (2 * r);
+        ctx.save();
+        ctx.setTransform(z, 0, 0, z, 320 - p.x * z, 150 - p.y * z);
+        ctx.strokeStyle = '#8a8a8a';
+        for (const layer of groupMembers(p.groupId)) {
+          if (layer.kind !== 'trazo') continue;
+          ctx.lineWidth = placedLineWidth(layer);
+          for (const line of placedLines(layer)) {
+            ctx.beginPath();
+            line.p.forEach((q) => ctx.lineTo(q[0], q[1]));
+            if (line.c) ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
       drawCrosshair(ctx, 320, 150, 30, '#ffc845', state.selectedPoint + 1, 700);
     }
   }
@@ -360,7 +382,7 @@ export function renderShow() {
     $(i).classList.toggle('on', v);
   $('#stxt').textContent = isProjectorOpen()
     ? tr('Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.') +
-      (hasTiming()
+      (hasTiming() && showLoops()
         ? ' ' +
           tr('La función dura {n} s y se repite.', {
             n: Math.round(showLength()),
@@ -368,7 +390,7 @@ export function renderShow() {
         : '')
     : tr('Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.');
   $('#open2').hidden = isProjectorOpen();
-  $('#marks').hidden = state.freeform;
+  $('#marks').hidden = !state.points.length;
 }
 
 /** Buttons to the right of the help line. */

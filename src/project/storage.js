@@ -19,6 +19,23 @@ export const blobToDataUrl = (b) =>
     f.readAsDataURL(b);
   });
 
+/** Decodes a data URL into a file. */
+export function dataUrlToFile(url, name) {
+  const [header, data] = url.split(','),
+    text = atob(data),
+    bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
+  return new File([bytes], name, { type: header.slice(5).split(';')[0] });
+}
+
+/** Reads a saved copy, in the current format. Throws if the file is something else. */
+export async function readCopy(file) {
+  const data = JSON.parse(await file.text());
+  if (!data.lumbre) throw new Error('Not a Lumbre copy');
+  data.photo = dataUrlToFile(data.photo, 'foto');
+  for (const i of data.media || data.items) if (i.blob) i.blob = dataUrlToFile(i.blob, i.name);
+  return migrateProject(data);
+}
+
 /** Everything needed to rebuild the project. */
 export const serializeProject = () => ({
   v: PROJECT_VERSION,

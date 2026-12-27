@@ -11,13 +11,21 @@ import { finishBrush } from '../tools/brush.js';
 import { finishLines } from '../tools/lines.js';
 import { render } from './render.js';
 
-/** Steps of this scene. Without a photo there is nothing to mark or line up. */
-export const sceneSteps = () => (state.freeform ? [1, 3, 5] : [1, 2, 3, 4, 5]);
+/**
+ * Steps of this scene. Without a photo there is nothing to mark, and only drawings that
+ * bring their own points need lining up.
+ */
+export const sceneSteps = () =>
+  !state.freeform ? [1, 2, 3, 4, 5] : state.points.length ? [1, 3, 4, 5] : [1, 3, 5];
 
 /** True when a step has everything it needs. */
 export const canOpenStep = (n) =>
   n === 1 ||
-  (state.freeform && !!state.photo && (n === 3 || (n === 5 && state.layers.length > 0))) ||
+  (state.freeform &&
+    !!state.photo &&
+    (n === 3 ||
+      (n === 4 && state.points.length > 0 && state.layers.length > 0) ||
+      (n === 5 && state.layers.length > 0))) ||
   (!!state.photo &&
     !state.freeform &&
     (n === 2 ||

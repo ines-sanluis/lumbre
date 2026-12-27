@@ -418,4 +418,6 @@ export const EN = {
     'Open the projector window, drag it to its screen and click inside it.',
   Halo: 'Glow',
   'Puntas y esquinas rectas': 'Square ends and corners',
+  'Añadir dibujo (JSON)': 'Add drawing (JSON)',
+  'Alinear con sus propios puntos': 'Line up with its own points',
 };

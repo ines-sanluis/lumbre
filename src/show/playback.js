@@ -23,13 +23,22 @@ export function showLength() {
   );
 }
 
+/** False when something is drawn once and has to stay. */
+export const showLoops = () =>
+  !state.layers.some(
+    (layer) => layer.on && (layer.style === 'unavez' || layer.border?.s === 'unavez'),
+  );
+
+/** Second of the show, going back to 0 at the end if it loops. */
+export const showTime = () => (showLoops() ? runtime.playhead % showLength() : runtime.playhead);
+
 /**
  * Fade factor (0..1) from the layer's start and end times. Only applies in the Show
  * step.
  */
 export function timingOpacity(layer) {
   if (state.step !== 5 || !(layer.a || layer.b)) return 1;
-  const t = runtime.playhead % showLength(),
+  const t = showTime(),
     a = layer.a || 0,
     b = layer.b || 1e9;
   if (t < a || t >= b) return 0;

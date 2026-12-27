@@ -8,6 +8,7 @@ import {
   blobToDataUrl,
   loadAutosave,
   openDatabase,
+  readCopy,
   restoreProject,
   serializeProject,
 } from './storage.js';
@@ -39,20 +40,7 @@ export function init() {
     event.target.value = '';
     if (!f) return;
     try {
-      const data = JSON.parse(await f.text());
-      if (!data.lumbre) throw 0;
-      const un = async (u, n) => {
-        const [h, d] = u.split(','),
-          q = atob(d),
-          a = new Uint8Array(q.length);
-        for (let i = 0; i < q.length; i++) a[i] = q.charCodeAt(i);
-        return new File([a], n, {
-          type: h.slice(5).split(';')[0],
-        });
-      };
-      data.photo = await un(data.photo, 'foto');
-      for (const i of data.media || data.items) if (i.blob) i.blob = await un(i.blob, i.name);
-      await restoreProject(data);
+      await restoreProject(await readCopy(f));
     } catch (x) {
       toast(tr('Ese archivo no es una copia de Lumbre.'));
     }
