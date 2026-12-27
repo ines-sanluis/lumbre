@@ -420,4 +420,10 @@ export const EN = {
   'Puntas y esquinas rectas': 'Square ends and corners',
   'Añadir dibujo (JSON)': 'Add drawing (JSON)',
   'Alinear con sus propios puntos': 'Line up with its own points',
+  'Proyector {size}': 'Projector {size}',
+  'Proyector {size}: no llena la pantalla': 'Projector {size}: not filling the screen',
+  'La ventana del proyector ocupa toda su pantalla.':
+    'The projector window fills its whole screen.',
+  'Lleva la ventana del proyector a su pantalla y pulsa F dentro de ella para llenarla.':
+    'Move the projector window to its screen and press F inside it to fill it.',
 };

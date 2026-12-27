@@ -1116,11 +1116,15 @@ label.file.sm {
     display: none;
   }
 }
+#pinfo.warn {
+  color: #ffc845;
+  border-color: #ffc845;
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.5.0</small></h1>
+      <h1>Lumbre <small>1.5.1</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button data-n="1"><i>1</i><span>Foto</span></button
         ><button data-n="2"><i>2</i><span>Puntos</span></button
@@ -1129,6 +1133,7 @@ label.file.sm {
         ><button data-n="5"><i>5</i><span>Función</span></button>
       </nav>
       <span class="sp"></span>
+      <button class="sm" id="pinfo" hidden></button>
       <span class="row" id="file" style="margin: 0" hidden
         ><button class="sm" id="exp">Guardar copia</button
         ><button class="sm" id="new">Proyecto nuevo</button></span
@@ -2092,7 +2097,11 @@ label.file.sm {
     Halo: "Glow",
     "Puntas y esquinas rectas": "Square ends and corners",
     "A\xF1adir dibujo (JSON)": "Add drawing (JSON)",
-    "Alinear con sus propios puntos": "Line up with its own points"
+    "Alinear con sus propios puntos": "Line up with its own points",
+    "Proyector {size}": "Projector {size}",
+    "Proyector {size}: no llena la pantalla": "Projector {size}: not filling the screen",
+    "La ventana del proyector ocupa toda su pantalla.": "The projector window fills its whole screen.",
+    "Lleva la ventana del proyector a su pantalla y pulsa F dentro de ella para llenarla.": "Move the projector window to its screen and press F inside it to fill it."
   };
 
   // src/core/state.js
@@ -4772,6 +4781,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return "tsel";
   }
   function renderSteps() {
+    renderProjectorInfo();
     $$("#steps>li").forEach((l) => l.className = +l.dataset.s === state.step ? "cur" : "");
     const steps = sceneSteps();
     $$("#nav button").forEach((b) => {
@@ -7499,6 +7509,14 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   // src/projector/window.js
   var introHtml = () => `<div>${tr("1. Arrastra esta ventana al proyector")}<br>${tr("2. Haz clic aqu\xED para la pantalla completa")}<br><small>${tr("Si ya la ves en la pared, solo falta el clic.")}</small></div>`;
   var isProjectorFullscreen = () => runtime.projectorWindow && (runtime.projectorWindow.document.fullscreenElement || runtime.projectorWindow.innerWidth >= runtime.projectorWindow.screen.width - 2 && runtime.projectorWindow.innerHeight >= runtime.projectorWindow.screen.height - 2);
+  function renderProjectorInfo() {
+    const w = runtime.projectorWindow, open = !!w && !w.closed;
+    $("#pinfo").hidden = !open;
+    if (!open) return;
+    const full = isProjectorFullscreen(), scale = w.devicePixelRatio || 1, size = Math.round(w.innerWidth * scale) + "\xD7" + Math.round(w.innerHeight * scale);
+    $("#pinfo").classList.toggle("warn", !full);
+    $("#pinfo").textContent = full ? tr("Proyector {size}", { size }) : tr("Proyector {size}: no llena la pantalla", { size });
+  }
   var toggleFullscreen = () => {
     const d = runtime.projectorWindow.document;
     d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen().catch(
@@ -7598,7 +7616,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       scheduleSave();
     };
     runtime.projectorWindow.addEventListener("keydown", onKeyDown);
-    runtime.projectorWindow.addEventListener("resize", () => layoutStage());
+    d.addEventListener("fullscreenchange", renderProjectorInfo);
+    runtime.projectorWindow.addEventListener("resize", () => {
+      layoutStage();
+      renderProjectorInfo();
+    });
     const me = runtime.projectorWindow;
     const loop = () => {
       if (me.closed || runtime.projectorWindow !== me) return;
@@ -7646,6 +7668,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     ctx.fillText(n, x + r * 0.9, y - r * 0.8);
   }
   function init17() {
+    $("#pinfo").onclick = () => toast(
+      isProjectorFullscreen() ? tr("La ventana del proyector ocupa toda su pantalla.") : tr(
+        "Lleva la ventana del proyector a su pantalla y pulsa F dentro de ella para llenarla."
+      ),
+      8e3
+    );
     $("#open").onclick = $("#open2").onclick = openProjector;
     addEventListener(
       "beforeunload",

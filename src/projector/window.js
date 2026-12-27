@@ -27,6 +27,21 @@ export const isProjectorFullscreen = () =>
     (runtime.projectorWindow.innerWidth >= runtime.projectorWindow.screen.width - 2 &&
       runtime.projectorWindow.innerHeight >= runtime.projectorWindow.screen.height - 2));
 
+/** Shows the real size of the projected picture at the top, and whether it fills the screen. */
+export function renderProjectorInfo() {
+  const w = runtime.projectorWindow,
+    open = !!w && !w.closed;
+  $('#pinfo').hidden = !open;
+  if (!open) return;
+  const full = isProjectorFullscreen(),
+    scale = w.devicePixelRatio || 1,
+    size = Math.round(w.innerWidth * scale) + '×' + Math.round(w.innerHeight * scale);
+  $('#pinfo').classList.toggle('warn', !full);
+  $('#pinfo').textContent = full
+    ? tr('Proyector {size}', { size })
+    : tr('Proyector {size}: no llena la pantalla', { size });
+}
+
 /** Enters or leaves full screen in the projector window. */
 export const toggleFullscreen = () => {
   const d = runtime.projectorWindow.document;
@@ -151,7 +166,11 @@ export async function openProjector() {
     scheduleSave();
   };
   runtime.projectorWindow.addEventListener('keydown', onKeyDown);
-  runtime.projectorWindow.addEventListener('resize', () => layoutStage());
+  d.addEventListener('fullscreenchange', renderProjectorInfo);
+  runtime.projectorWindow.addEventListener('resize', () => {
+    layoutStage();
+    renderProjectorInfo();
+  });
   const me = runtime.projectorWindow;
   const loop = () => {
     if (me.closed || runtime.projectorWindow !== me) return;
@@ -203,6 +222,15 @@ export function drawCrosshair(ctx, x, y, r, q, n, h) {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#pinfo').onclick = () =>
+    toast(
+      isProjectorFullscreen()
+        ? tr('La ventana del proyector ocupa toda su pantalla.')
+        : tr(
+            'Lleva la ventana del proyector a su pantalla y pulsa F dentro de ella para llenarla.',
+          ),
+      8000,
+    );
   $('#open').onclick = $('#open2').onclick = openProjector;
   addEventListener(
     'beforeunload',

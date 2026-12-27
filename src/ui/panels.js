@@ -15,7 +15,7 @@ import { layersToMerge } from '../layers/merge.js';
 import { placedLineWidth, placedLines, selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
-import { drawCrosshair } from '../projector/window.js';
+import { drawCrosshair, renderProjectorInfo } from '../projector/window.js';
 import { hasOwnPoints } from '../projector/warp.js';
 import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { renderScenes } from '../show/scenes.js';
@@ -46,6 +46,7 @@ function activeTool() {
 
 /** Steps at the top, and the panels that belong to only one of them. */
 export function renderSteps() {
+  renderProjectorInfo();
   $$('#steps>li').forEach((l) => (l.className = +l.dataset.s === state.step ? 'cur' : ''));
   const steps = sceneSteps();
   $$('#nav button').forEach((b) => {

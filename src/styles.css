@@ -1118,3 +1118,7 @@ label.file.sm {
     display: none;
   }
 }
+#pinfo.warn {
+  color: #ffc845;
+  border-color: #ffc845;
+}
