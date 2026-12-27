@@ -417,4 +417,5 @@ export const EN = {
   'Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.':
     'Open the projector window, drag it to its screen and click inside it.',
   Halo: 'Glow',
+  'Puntas y esquinas rectas': 'Square ends and corners',
 };

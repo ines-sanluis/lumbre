@@ -11,7 +11,7 @@ const DRAWING_SECONDS = 5;
  * Draws glowing lines with one of the styles: still, running light, self-drawing,
  * self-drawing once, pulsing or dashed.
  */
-export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
+export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false) {
   const N = Ls.map((l) => {
       let L = 0;
       const a = l.p.map((p, i) => (L += i ? distance(p, l.p[i - 1]) : 0));
@@ -25,8 +25,8 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
     }),
     T = N.reduce((q, l) => q + l.L, 0) || 1;
   ctx.save();
-  ctx.lineCap = sty === 'raya' ? 'butt' : 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineCap = sty === 'raya' || sharp ? 'butt' : 'round';
+  ctx.lineJoin = sharp ? 'miter' : 'round';
   ctx.strokeStyle = col;
   const draws = sty === 'dibuja' || sty === 'unavez';
   let g = 1,
@@ -57,7 +57,8 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
         const v = Math.min(l.L, D - u);
         u += l.L;
         if (v <= 0) continue;
-        ctx.setLineDash([v, l.L * 2 + 9]);
+        // A finished line has no dashes, so that closed ones join up at the seam.
+        ctx.setLineDash(v < l.L ? [v, l.L * 2 + 9] : []);
       } else if (sty === 'raya') {
         ctx.setLineDash([lw * 5, lw * 4]);
         ctx.lineDashOffset = -t * lw * 7;

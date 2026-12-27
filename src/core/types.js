@@ -58,6 +58,7 @@
  * @property {'curva'|'recta'|'surco'} [join]  Curve, straight or follow the groove.
  * @property {string} [style]  Line style, as in LightStyle.s.
  * @property {number} [lineWidth]  Fraction of the long side of the photo.
+ * @property {boolean} [sharp]  Lines with square ends and pointed corners, not rounded.
  * @property {number} [glow]  Strength of the halo around lines, 0..1. Default 1; with 0, the
  *   light is exactly as wide as `lineWidth`.
  *

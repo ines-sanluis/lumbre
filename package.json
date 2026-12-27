@@ -1,6 +1,6 @@
 {
   "name": "lumbre",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Projection mapping in the browser: take a photo, draw zones, click on the real objects, and project.",
   "type": "module",
   "private": true,

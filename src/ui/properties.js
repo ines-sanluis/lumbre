@@ -86,6 +86,7 @@ export function init() {
         restartDrawing(other);
   };
   bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
+  bindLayerInput('#tsharp', 'change', (layer, input) => (layer.sharp = input.checked));
   bindLayerInput('#tg', 'input', (layer, input) => (layer.glow = +input.value));
   $('#bon').onchange = (event) => {
     const layer = state.layers[state.selectedLayer];

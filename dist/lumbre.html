@@ -1120,7 +1120,7 @@ label.file.sm {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.3.0</small></h1>
+      <h1>Lumbre <small>1.4.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button data-n="1"><i>1</i><span>Foto</span></button
         ><button data-n="2"><i>2</i><span>Puntos</span></button
@@ -1569,8 +1569,9 @@ label.file.sm {
             ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
               Dibujar otra vez</button
             ><label class="fl"
-              >Grosor<input type="range" id="tw" min=".0006" max=".02" step=".0001" /></label
-            ><label class="fl">Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label>
+              >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
+            ><label class="fl">Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label
+            ><label class="ck"><input type="checkbox" id="tsharp" />Puntas y esquinas rectas</label>
           </div>
           <label class="fl" id="spl2"
             >Velocidad<input type="range" id="sp" min="0" max="3" step=".05"
@@ -2082,7 +2083,8 @@ label.file.sm {
     "Empieza con un lienzo vac\xEDo: a\xF1ade im\xE1genes o v\xEDdeos y dibuja encima.": "Start with a blank canvas: add pictures or videos and draw on top.",
     "Siguiente: funci\xF3n": "Next: show",
     "Abre la ventana del proyector, arr\xE1strala a su pantalla y haz clic dentro.": "Open the projector window, drag it to its screen and click inside it.",
-    Halo: "Glow"
+    Halo: "Glow",
+    "Puntas y esquinas rectas": "Square ends and corners"
   };
 
   // src/core/state.js
@@ -4051,6 +4053,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           style: layer.style,
           lineWidth: layer.lineWidth,
           glow: layer.glow,
+          sharp: layer.sharp,
           text: layer.text,
           color: layer.color,
           quad: layer.quad.map((q) => [(q[0] - x) * k, (q[1] - y) * k])
@@ -4105,6 +4108,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         style: p.style,
         lineWidth: p.lineWidth,
         glow: p.glow,
+        sharp: p.sharp,
         text: p.text,
         color: p.color
       };
@@ -4859,6 +4863,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#tagain").hidden = layer.style !== "unavez";
       setValue("#tw", layer.lineWidth || 3e-3);
       setValue("#tg", layer.glow ?? 1);
+      $("#tsharp").checked = !!layer.sharp;
       $("#bdbox").hidden = coversPhoto(layer);
       $("#bon").checked = !!layer.border;
       $("#bdo").hidden = !layer.border;
@@ -6001,7 +6006,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/lines/draw.js
   var DRAWING_SECONDS = 5;
-  function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
+  function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false) {
     const N = Ls.map((l) => {
       let L = 0;
       const a = l.p.map((p, i) => L += i ? distance(p, l.p[i - 1]) : 0);
@@ -6014,8 +6019,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       };
     }), T = N.reduce((q, l) => q + l.L, 0) || 1;
     ctx.save();
-    ctx.lineCap = sty === "raya" ? "butt" : "round";
-    ctx.lineJoin = "round";
+    ctx.lineCap = sty === "raya" || sharp ? "butt" : "round";
+    ctx.lineJoin = sharp ? "miter" : "round";
     ctx.strokeStyle = col;
     const draws = sty === "dibuja" || sty === "unavez";
     let g = 1, D = T;
@@ -6045,7 +6050,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           const v = Math.min(l.L, D - u);
           u += l.L;
           if (v <= 0) continue;
-          ctx.setLineDash([v, l.L * 2 + 9]);
+          ctx.setLineDash(v < l.L ? [v, l.L * 2 + 9] : []);
         } else if (sty === "raya") {
           ctx.setLineDash([lw * 5, lw * 4]);
           ctx.lineDashOffset = -t * lw * 7;
@@ -6666,7 +6671,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         (layer.lineWidth || 3e-3) * Math.max(w, h),
         layer.style || "corre",
         t,
-        layer.glow ?? 1
+        layer.glow ?? 1,
+        layer.sharp
       );
     } else if (layer.fit || state.freeform) {
       ctx.globalCompositeOperation = "lighter";
@@ -6895,6 +6901,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     "style",
     "lineWidth",
     "glow",
+    "sharp",
     "name",
     "text",
     "color",
@@ -8134,6 +8141,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           restartDrawing(other);
     };
     bindLayerInput("#tw", "input", (layer, input) => layer.lineWidth = +input.value);
+    bindLayerInput("#tsharp", "change", (layer, input) => layer.sharp = input.checked);
     bindLayerInput("#tg", "input", (layer, input) => layer.glow = +input.value);
     $("#bon").onchange = (event) => {
       const layer = state.layers[state.selectedLayer];

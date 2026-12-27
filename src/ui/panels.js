@@ -226,6 +226,7 @@ export function renderLayer() {
     $('#tagain').hidden = layer.style !== 'unavez';
     setValue('#tw', layer.lineWidth || 0.003);
     setValue('#tg', layer.glow ?? 1);
+    $('#tsharp').checked = !!layer.sharp;
     $('#bdbox').hidden = coversPhoto(layer);
     $('#bon').checked = !!layer.border;
     $('#bdo').hidden = !layer.border;

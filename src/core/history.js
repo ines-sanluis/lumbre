@@ -31,6 +31,7 @@ export const LAYER_FIELDS = [
   'style',
   'lineWidth',
   'glow',
+  'sharp',
   'name',
   'text',
   'color',
