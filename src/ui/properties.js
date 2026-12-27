@@ -72,6 +72,7 @@ export function init() {
   bindLayerInput('#op', 'input', (layer, input) => (layer.opacity = +input.value));
   bindLayerInput('#tst', 'change', (layer, input) => (layer.style = input.value));
   bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
+  bindLayerInput('#tg', 'input', (layer, input) => (layer.glow = +input.value));
   $('#bon').onchange = (event) => {
     const layer = state.layers[state.selectedLayer];
     if (!layer) return;

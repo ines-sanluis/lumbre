@@ -200,3 +200,18 @@ test('selects every layer with the keyboard and changes their content together',
   await page.selectOption('#kcon', { label: 'Fire' });
   expect(await layers(page)).toMatchObject([{ kind: 'fuego' }, { kind: 'fuego' }]);
 });
+
+test('keeps the glow of the lines when saving a copy', async ({ page }) => {
+  await openCreateStep(page);
+  await page.click('#nodes');
+  await clickPhoto(page, 0.3, 0.3);
+  await clickPhoto(page, 0.6, 0.6);
+  await page.click('#ndok');
+  await page.locator('#tg').fill('0');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
+  const path = await download.path();
+  await page.reload();
+  await page.setInputFiles('#fp', path);
+  await expect.poll(async () => (await layers(page)).length).toBe(1);
+  expect(await page.evaluate(() => lumbre.state.layers[0].glow)).toBe(0);
+});

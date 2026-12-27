@@ -414,4 +414,5 @@ export const EN = {
   'Siguiente: función': 'Next: show',
   'Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.':
     'Open the projector window, drag it to its screen and click inside it.',
+  Halo: 'Glow',
 };

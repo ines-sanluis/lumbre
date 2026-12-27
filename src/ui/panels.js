@@ -224,6 +224,7 @@ export function renderLayer() {
     $('#nedit').hidden = !layer.lines;
     setValue('#tst', layer.style || 'corre');
     setValue('#tw', layer.lineWidth || 0.003);
+    setValue('#tg', layer.glow ?? 1);
     $('#bdbox').hidden = coversPhoto(layer);
     $('#bon').checked = !!layer.border;
     $('#bdo').hidden = !layer.border;

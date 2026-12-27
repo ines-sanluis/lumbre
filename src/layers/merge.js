@@ -120,6 +120,7 @@ export function mergeSelection() {
         join: layer.join,
         style: layer.style,
         lineWidth: layer.lineWidth,
+        glow: layer.glow,
         text: layer.text,
         color: layer.color,
         quad: layer.quad.map((q) => [(q[0] - x) * k, (q[1] - y) * k]),
@@ -180,6 +181,7 @@ export function splitMerged() {
       join: p.join,
       style: p.style,
       lineWidth: p.lineWidth,
+      glow: p.glow,
       text: p.text,
       color: p.color,
     };

@@ -30,6 +30,7 @@ export const LAYER_FIELDS = [
   'join',
   'style',
   'lineWidth',
+  'glow',
   'name',
   'text',
   'color',
