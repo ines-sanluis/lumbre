@@ -64,7 +64,8 @@
  * @typedef {object} LightStyle
  * @property {string} c  Color.
  * @property {number} w  Width, relative to the size of the zone.
- * @property {'fija'|'corre'|'dibuja'|'late'|'raya'} s  Still, running light, draws itself,
+ * @property {'fija'|'corre'|'dibuja'|'unavez'|'late'|'raya'} s  Still, running light, draws itself
+ *   over and over, draws itself once and stays,
  *   pulses or moving dashes.
  *
  * @typedef {object} NodeLine

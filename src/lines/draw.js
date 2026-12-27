@@ -4,9 +4,12 @@
 import { zoneOutlines } from './geometry.js';
 import { distance, modulo, quadAspect } from '../math/geometry.js';
 
+/** How long a self-drawing line takes at normal speed. */
+const DRAWING_SECONDS = 5;
+
 /**
  * Draws glowing lines with one of the styles: still, running light, self-drawing,
- * pulsing or dashed.
+ * self-drawing once, pulsing or dashed.
  */
 export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
   const N = Ls.map((l) => {
@@ -25,12 +28,14 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
   ctx.lineCap = sty === 'raya' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = col;
+  const draws = sty === 'dibuja' || sty === 'unavez';
   let g = 1,
     D = T;
+  if (sty === 'unavez') D = T * Math.min(1, t / DRAWING_SECONDS);
   if (sty === 'late') g = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4));
   if (sty === 'dibuja') {
     const f = modulo(t, 8);
-    D = T * Math.min(1, f / 5);
+    D = T * Math.min(1, f / DRAWING_SECONDS);
     if (f > 7.2) g = Math.max(0, 1 - (f - 7.2) / 0.8);
   }
   const path = (l) => {
@@ -48,7 +53,7 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
     ctx.globalAlpha = o * g;
     let u = 0;
     for (const l of N) {
-      if (sty === 'dibuja') {
+      if (draws) {
         const v = Math.min(l.L, D - u);
         u += l.L;
         if (v <= 0) continue;
@@ -126,7 +131,7 @@ export function drawZoneBorder(layer, t) {
     layer.border.c,
     layer.border.w * Math.sqrt(W * H) * 2,
     layer.border.s,
-    t,
+    t - (layer.borderStart || 0),
     0.5,
   );
   ctx.restore();

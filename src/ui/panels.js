@@ -223,6 +223,7 @@ export function renderLayer() {
     $('#lnbox').hidden = layer.kind !== 'trazo';
     $('#nedit').hidden = !layer.lines;
     setValue('#tst', layer.style || 'corre');
+    $('#tagain').hidden = layer.style !== 'unavez';
     setValue('#tw', layer.lineWidth || 0.003);
     setValue('#tg', layer.glow ?? 1);
     $('#bdbox').hidden = coversPhoto(layer);

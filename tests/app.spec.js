@@ -215,3 +215,28 @@ test('keeps the glow of the lines when saving a copy', async ({ page }) => {
   await expect.poll(async () => (await layers(page)).length).toBe(1);
   expect(await page.evaluate(() => lumbre.state.layers[0].glow)).toBe(0);
 });
+
+test('draws lines once, keeps them, and draws them again on request', async ({ page }) => {
+  await openCreateStep(page);
+  await page.click('#nodes');
+  await clickPhoto(page, 0.2, 0.5);
+  await clickPhoto(page, 0.8, 0.5);
+  await page.click('#ndok');
+  await page.selectOption('#tst', 'unavez');
+  // Brightness near the end of the line, which is the last part to be drawn.
+  const endIsLit = () =>
+    page.evaluate(() => {
+      const { el } = lumbre.state.layers[0];
+      const ctx = el.getContext('2d');
+      return ctx.getImageData(el.width * 0.78, el.height * 0.5, 1, 1).data[1] > 100;
+    });
+  expect(await endIsLit()).toBe(false);
+  await expect.poll(endIsLit, { timeout: 9000 }).toBe(true);
+  // The looping style would have faded out and started again by now.
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(1000);
+    expect(await endIsLit()).toBe(true);
+  }
+  await page.click('#tagain');
+  await expect.poll(endIsLit, { timeout: 1000 }).toBe(false);
+});

@@ -63,6 +63,13 @@ export function advanceClock() {
   return runtime.playhead;
 }
 
+/** Makes a self-drawing layer start again from its first line. */
+export function restartDrawing(layer) {
+  layer.effectTime = 0;
+  layer.lastEffectTick = null;
+  layer.borderStart = runtime.playhead;
+}
+
 /** Whether each timed layer was visible in the previous frame. */
 export const wasVisible = new Map();
 
@@ -73,6 +80,7 @@ export function init() {
   $('#start').onclick = () => {
     runtime.playhead = 0;
     wasVisible.clear();
+    layersAndParts().forEach(restartDrawing);
     allVideos().forEach((v) => (v.currentTime = 0));
     state.blackout = false;
     state.showPoints = false;

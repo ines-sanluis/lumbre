@@ -3,7 +3,9 @@
  */
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
+import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
+import { restartDrawing } from '../show/playback.js';
 import { contentFromValue } from '../layers/bulk.js';
 import { cycleContent, replaceContent } from '../layers/content.js';
 import { coversPhoto } from '../layers/kinds.js';
@@ -52,11 +54,13 @@ export const setBorder = (layer, o) => {
     ...layer.border,
     ...o,
   };
+  if (o.s) layer.borderStart = runtime.playhead;
   if (state.defaultBorder) state.defaultBorder = layer.border;
 };
 
 /** Changes part of a border, adding one if there was none. */
 export const setBorderOrCreate = (layer, o) => {
+  if (o.s) layer.borderStart = runtime.playhead;
   if (!coversPhoto(layer))
     layer.border = {
       c: '#ff4fd8',
@@ -70,7 +74,17 @@ export const setBorderOrCreate = (layer, o) => {
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   bindLayerInput('#op', 'input', (layer, input) => (layer.opacity = +input.value));
-  bindLayerInput('#tst', 'change', (layer, input) => (layer.style = input.value));
+  bindLayerInput('#tst', 'change', (layer, input) => {
+    layer.style = input.value;
+    restartDrawing(layer);
+  });
+  $('#tagain').onclick = () => {
+    const layer = state.layers[state.selectedLayer];
+    // Layers of the same group are usually one drawing.
+    for (const other of state.layers)
+      if (other === layer || (layer.groupId && other.groupId === layer.groupId))
+        restartDrawing(other);
+  };
   bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
   bindLayerInput('#tg', 'input', (layer, input) => (layer.glow = +input.value));
   $('#bon').onchange = (event) => {

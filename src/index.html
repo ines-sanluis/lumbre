@@ -372,7 +372,8 @@
               <option value="" hidden>Varios</option>
               <option value="fija">Fija</option>
               <option value="corre">Luz que corre</option>
-              <option value="dibuja">Se dibuja sola</option>
+              <option value="dibuja">Se dibuja sola, en bucle</option>
+              <option value="unavez">Se dibuja una vez y se queda</option>
               <option value="late">Late</option>
               <option value="raya">Discontinua en marcha</option>
             </select></label
@@ -448,10 +449,13 @@
               >Animación<select id="tst">
                 <option value="fija">Fija</option>
                 <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola</option>
+                <option value="dibuja">Se dibuja sola, en bucle</option>
+                <option value="unavez">Se dibuja una vez y se queda</option>
                 <option value="late">Late</option>
                 <option value="raya">Discontinua en marcha</option>
               </select></label
+            ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
+              Dibujar otra vez</button
             ><label class="fl"
               >Grosor<input type="range" id="tw" min=".0006" max=".02" step=".0001" /></label
             ><label class="fl">Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label>
@@ -502,7 +506,8 @@
               >Animación<select id="bst">
                 <option value="fija">Fija</option>
                 <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola</option>
+                <option value="dibuja">Se dibuja sola, en bucle</option>
+                <option value="unavez">Se dibuja una vez y se queda</option>
                 <option value="late">Late</option>
                 <option value="raya">Discontinua en marcha</option>
               </select></label

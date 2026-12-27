@@ -25,6 +25,10 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 
 ¿No necesitas que encaje con nada? Pulsa **Proyectar sin foto**. Tienes un lienzo vacío que llena el proyector, sin marcar puntos ni alinear: añade una imagen o un vídeo, dibuja encima zonas, líneas o texto y empieza la función.
 
+### Líneas que se dibujan
+
+En la animación de una línea puedes elegir que se dibuje en bucle o **una vez y se quede**. En la función, **Empezar desde el principio** la dibuja de nuevo.
+
 ## Consejos
 
 - Configura el proyector como pantalla ampliada, no duplicada.

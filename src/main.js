@@ -16,6 +16,7 @@ import {
   advanceClock,
   hasTiming,
   layersAndParts,
+  restartDrawing,
   showLength,
   timingOpacity,
   wasVisible,
@@ -58,8 +59,10 @@ export function frame() {
   if (state.step === 5 && hasTiming())
     for (const layer of state.layers) {
       const v = timingOpacity(layer) > 0;
-      if (v && wasVisible.get(layer.id) === false && layer.kind === 'video')
-        layer.el.currentTime = 0;
+      if (v && wasVisible.get(layer.id) === false) {
+        if (layer.kind === 'video') layer.el.currentTime = 0;
+        if (layer.kind === 'trazo' || layer.border) restartDrawing(layer);
+      }
       wasVisible.set(layer.id, v);
     }
   else wasVisible.clear();
@@ -83,7 +86,7 @@ export function frame() {
       const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
       layer.lastEffectTick = t;
       layer.effectTime =
-        (layer.effectTime == null ? t : layer.effectTime) +
+        (layer.effectTime == null ? (layer.kind === 'trazo' ? 0 : t) : layer.effectTime) +
         Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
       drawEffect(layer, layer.effectTime);
     }

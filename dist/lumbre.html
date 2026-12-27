@@ -1120,7 +1120,7 @@ label.file.sm {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.2.0</small></h1>
+      <h1>Lumbre <small>1.3.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button data-n="1"><i>1</i><span>Foto</span></button
         ><button data-n="2"><i>2</i><span>Puntos</span></button
@@ -1484,7 +1484,8 @@ label.file.sm {
               <option value="" hidden>Varios</option>
               <option value="fija">Fija</option>
               <option value="corre">Luz que corre</option>
-              <option value="dibuja">Se dibuja sola</option>
+              <option value="dibuja">Se dibuja sola, en bucle</option>
+              <option value="unavez">Se dibuja una vez y se queda</option>
               <option value="late">Late</option>
               <option value="raya">Discontinua en marcha</option>
             </select></label
@@ -1560,10 +1561,13 @@ label.file.sm {
               >Animación<select id="tst">
                 <option value="fija">Fija</option>
                 <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola</option>
+                <option value="dibuja">Se dibuja sola, en bucle</option>
+                <option value="unavez">Se dibuja una vez y se queda</option>
                 <option value="late">Late</option>
                 <option value="raya">Discontinua en marcha</option>
               </select></label
+            ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
+              Dibujar otra vez</button
             ><label class="fl"
               >Grosor<input type="range" id="tw" min=".0006" max=".02" step=".0001" /></label
             ><label class="fl">Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label>
@@ -1614,7 +1618,8 @@ label.file.sm {
               >Animación<select id="bst">
                 <option value="fija">Fija</option>
                 <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola</option>
+                <option value="dibuja">Se dibuja sola, en bucle</option>
+                <option value="unavez">Se dibuja una vez y se queda</option>
                 <option value="late">Late</option>
                 <option value="raya">Discontinua en marcha</option>
               </select></label
@@ -1981,7 +1986,9 @@ label.file.sm {
     Animaci\u00F3n: "Animation",
     Fija: "Still",
     "Luz que corre": "Running light",
-    "Se dibuja sola": "Draws itself",
+    "Se dibuja sola, en bucle": "Draws itself, on a loop",
+    "Se dibuja una vez y se queda": "Draws itself once and stays",
+    "Dibujar otra vez": "Draw it again",
     Late: "Pulses",
     "Discontinua en marcha": "Moving dashes",
     "Poner borde": "Add a border",
@@ -3685,6 +3692,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     lastTick = now;
     return runtime.playhead;
   }
+  function restartDrawing(layer) {
+    layer.effectTime = 0;
+    layer.lastEffectTick = null;
+    layer.borderStart = runtime.playhead;
+  }
   var wasVisible = /* @__PURE__ */ new Map();
   function init6() {
     $("#gop").oninput = (event) => state.brightness = +event.target.value;
@@ -3692,6 +3704,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#start").onclick = () => {
       runtime.playhead = 0;
       wasVisible.clear();
+      layersAndParts().forEach(restartDrawing);
       allVideos().forEach((v) => v.currentTime = 0);
       state.blackout = false;
       state.showPoints = false;
@@ -4843,6 +4856,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#lnbox").hidden = layer.kind !== "trazo";
       $("#nedit").hidden = !layer.lines;
       setValue("#tst", layer.style || "corre");
+      $("#tagain").hidden = layer.style !== "unavez";
       setValue("#tw", layer.lineWidth || 3e-3);
       setValue("#tg", layer.glow ?? 1);
       $("#bdbox").hidden = coversPhoto(layer);
@@ -5986,6 +6000,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   };
 
   // src/lines/draw.js
+  var DRAWING_SECONDS = 5;
   function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1) {
     const N = Ls.map((l) => {
       let L = 0;
@@ -6002,11 +6017,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     ctx.lineCap = sty === "raya" ? "butt" : "round";
     ctx.lineJoin = "round";
     ctx.strokeStyle = col;
+    const draws = sty === "dibuja" || sty === "unavez";
     let g = 1, D = T;
+    if (sty === "unavez") D = T * Math.min(1, t / DRAWING_SECONDS);
     if (sty === "late") g = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4));
     if (sty === "dibuja") {
       const f = modulo(t, 8);
-      D = T * Math.min(1, f / 5);
+      D = T * Math.min(1, f / DRAWING_SECONDS);
       if (f > 7.2) g = Math.max(0, 1 - (f - 7.2) / 0.8);
     }
     const path = (l) => {
@@ -6024,7 +6041,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       ctx.globalAlpha = o * g;
       let u = 0;
       for (const l of N) {
-        if (sty === "dibuja") {
+        if (draws) {
           const v = Math.min(l.L, D - u);
           u += l.L;
           if (v <= 0) continue;
@@ -6093,7 +6110,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       layer.border.c,
       layer.border.w * Math.sqrt(W * H) * 2,
       layer.border.s,
-      t,
+      t - (layer.borderStart || 0),
       0.5
     );
     ctx.restore();
@@ -8090,9 +8107,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       ...layer.border,
       ...o
     };
+    if (o.s) layer.borderStart = runtime.playhead;
     if (state.defaultBorder) state.defaultBorder = layer.border;
   };
   var setBorderOrCreate = (layer, o) => {
+    if (o.s) layer.borderStart = runtime.playhead;
     if (!coversPhoto(layer))
       layer.border = {
         c: "#ff4fd8",
@@ -8104,7 +8123,16 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   };
   function init25() {
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
-    bindLayerInput("#tst", "change", (layer, input) => layer.style = input.value);
+    bindLayerInput("#tst", "change", (layer, input) => {
+      layer.style = input.value;
+      restartDrawing(layer);
+    });
+    $("#tagain").onclick = () => {
+      const layer = state.layers[state.selectedLayer];
+      for (const other of state.layers)
+        if (other === layer || layer.groupId && other.groupId === layer.groupId)
+          restartDrawing(other);
+    };
     bindLayerInput("#tw", "input", (layer, input) => layer.lineWidth = +input.value);
     bindLayerInput("#tg", "input", (layer, input) => layer.glow = +input.value);
     $("#bon").onchange = (event) => {
@@ -8346,8 +8374,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.step === 5 && hasTiming())
       for (const layer of state.layers) {
         const v = timingOpacity(layer) > 0;
-        if (v && wasVisible.get(layer.id) === false && layer.kind === "video")
-          layer.el.currentTime = 0;
+        if (v && wasVisible.get(layer.id) === false) {
+          if (layer.kind === "video") layer.el.currentTime = 0;
+          if (layer.kind === "trazo" || layer.border) restartDrawing(layer);
+        }
         wasVisible.set(layer.id, v);
       }
     else wasVisible.clear();
@@ -8368,7 +8398,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       else if (layer.on && isGenerated(layer)) {
         const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
         layer.lastEffectTick = t;
-        layer.effectTime = (layer.effectTime == null ? t : layer.effectTime) + Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
+        layer.effectTime = (layer.effectTime == null ? layer.kind === "trazo" ? 0 : t : layer.effectTime) + Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
         drawEffect(layer, layer.effectTime);
       }
     for (const layer of state.layers) if (layer.parts && layer.on) drawMergedLayer(layer);
