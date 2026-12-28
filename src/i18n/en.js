@@ -524,4 +524,5 @@ export const EN = {
   'Se apaga': 'Fades out',
   Desaparece: 'Disappears',
   'Haz clic para cambiar el nombre': 'Click to change the name',
+  'Cambiar el nombre': 'Rename',
 };

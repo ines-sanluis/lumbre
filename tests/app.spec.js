@@ -528,6 +528,42 @@ test('renames uploaded content, also in the layers that use it', async ({ page }
   expect(copy.media[0].name).toBe('Rueda');
 });
 
+test('renames layers and groups in the list and on the timeline', async ({ page }) => {
+  const errors = await openApp(page);
+  await drawShape(page, 'rect', [0.1, 0.3], [0.3, 0.6]);
+  await drawShape(page, 'rect', [0.6, 0.3], [0.8, 0.6]);
+  await openTab(page, 'layers');
+  const names = () =>
+    page.evaluate(() =>
+      [lumbre.state.layers, lumbre.state.groups].map((q) => q.map((o) => o.name)),
+    );
+  const [before] = await names();
+  await page.locator('#items .it span').first().dblclick();
+  await page.keyboard.type('Rueda');
+  await page.keyboard.press('Enter');
+  expect((await names())[0]).toEqual([before[0], 'Rueda']);
+  // Escape leaves it as it was.
+  await page.locator('#items .it').nth(1).click();
+  await page.click('#items [aria-label^="Rename"]');
+  await page.keyboard.type('No');
+  await page.keyboard.press('Escape');
+  expect((await names())[0]).toEqual([before[0], 'Rueda']);
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+g');
+  await page.locator('#items .it.g span').dblclick();
+  await page.keyboard.type('Petroglifo');
+  await page.keyboard.press('Enter');
+  expect((await names())[1]).toEqual(['Petroglifo']);
+  await openStep(page, 'animate');
+  await page.locator('.tlrow button', { hasText: 'Petroglifo' }).dblclick();
+  await page.keyboard.type('Piedra');
+  await page.keyboard.press('Enter');
+  expect((await names())[1]).toEqual(['Piedra']);
+  await page.keyboard.press('Control+z');
+  expect((await names())[1]).toEqual(['Petroglifo']);
+  expect(errors).toEqual([]);
+});
+
 test('switches the light pointer off when changing step', async ({ page }) => {
   await openApp(page);
   await openStep(page, 'show');

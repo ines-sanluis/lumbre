@@ -39,7 +39,7 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Zones** in any shape: rectangles, circles, stars, free corners, or painted with a brush.
 - **25 built-in effects** and text: fire, rain, northern lights, neon outlines and more. They adapt to the shape of the zone.
 - **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, which can be fitted on its own.
-- **Names of your own** for everything you upload, in the library.
+- **Names of your own** for uploads, layers and groups: double-click a name to change it.
 - **Animations per layer** with a timeline: fade, draw, uncover, grow, slide in, pulse and float.
 - **Lines that draw themselves**, over and over or just once and then stay lit.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.

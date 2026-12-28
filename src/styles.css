@@ -1870,3 +1870,26 @@ body[data-step='fit'] #stage {
     animation: none !important;
   }
 }
+/* Names being changed */
+.rn {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  height: 30px;
+  margin: 0;
+  padding: 2px 8px;
+  font: inherit;
+  color: var(--tx);
+  background: var(--bg);
+  border: 1.5px solid var(--ok);
+  border-radius: 7px;
+}
+.tlrow .rn {
+  width: calc(100% - 10px);
+  font-size: 14px;
+}
+.tgl + .rn {
+  margin-left: 18px;
+  width: calc(100% - 28px);
+}

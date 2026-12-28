@@ -28,6 +28,7 @@ import { mergeSelection, splitMerged } from '../layers/merge.js';
 import { mediaById, mediaName } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
 import { ICON_HIDDEN, ICON_LOCKED, ICON_UNLOCKED, ICON_VISIBLE } from './icons.js';
+import { isDoubleClick, isTypingName, renameField, startRename } from './rename.js';
 import { render } from './render.js';
 
 export let thumbsDrawnAt = 0;
@@ -56,6 +57,7 @@ export let draggedRow = null;
 
 /** Renders the list of layers and groups. */
 export function renderLayerList(lv) {
+  if (isTypingName()) return;
   thumbsDrawnAt = 0;
   const box = $('#items'),
     sc = box.scrollTop;
@@ -127,7 +129,24 @@ export function renderLayerList(lv) {
     box.append(d);
     return d;
   };
-  const pickRow = (ids, go) => (event) => {
+  /** Name of a row, or the field to change it. */
+  const nameOrField = (d, target, label) => {
+    const field = renameField(target, 'list');
+    if (field) d.draggable = false;
+    d.append(field || label);
+  };
+  const pencil = (target, name) =>
+    ib(
+      '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+      tr('Cambiar el nombre'),
+      name,
+      true,
+      () => startRename(target, 'list'),
+      true,
+    );
+  const pickRow = (ids, go, target) => (event) => {
+    const isPlain = !(event.shiftKey || event.metaKey || event.ctrlKey);
+    if (isPlain && isDoubleClick(target)) return startRename(target, 'list');
     if ((event.shiftKey || event.metaKey || event.ctrlKey) && !lv) {
       if (!runtime.multiSelection.size)
         selectedLayers().forEach((layer) => runtime.multiSelection.add(layer.id));
@@ -159,6 +178,7 @@ export function renderLayerList(lv) {
           pickRow(
             M.map((q) => q.id),
             () => selectGroup(g.id),
+            g,
           ),
         ),
         s = document.createElement('span'),
@@ -179,8 +199,9 @@ export function renderLayerList(lv) {
           },
           true,
         ),
-        s,
       );
+      nameOrField(d, g, s);
+      if (!lv && state.selectedGroup === g.id) d.append(pencil(g, g.name));
       if (!lv)
         d.append(
           ib(
@@ -215,10 +236,14 @@ export function renderLayerList(lv) {
       {
         i: layer.id,
       },
-      pickRow([layer.id], () => {
-        state.selectedGroup = null;
-        state.selectedLayer = state.layers.indexOf(layer);
-      }),
+      pickRow(
+        [layer.id],
+        () => {
+          state.selectedGroup = null;
+          state.selectedLayer = state.layers.indexOf(layer);
+        },
+        layer,
+      ),
     );
     d.dataset.i = i;
     const canvas = document.createElement('canvas');
@@ -236,7 +261,10 @@ export function renderLayerList(lv) {
       m.textContent = mediaName(mediaById(layer.mediaId));
       sp.append(m);
     }
-    d.append(canvas, sp);
+    d.append(canvas);
+    nameOrField(d, layer, sp);
+    if (!lv && i === state.selectedLayer && runtime.multiSelection.size < 2)
+      d.append(pencil(layer, layerName(layer)));
     if (lv && i === state.selectedLayer && layer.kind !== 'trazo' && !isLocked(layer))
       d.append(
         ib(

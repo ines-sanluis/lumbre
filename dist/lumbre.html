@@ -1875,11 +1875,33 @@ body[data-step=fit] #stage {
     animation: none !important;
   }
 }
+.rn {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  height: 30px;
+  margin: 0;
+  padding: 2px 8px;
+  font: inherit;
+  color: var(--tx);
+  background: var(--bg);
+  border: 1.5px solid var(--ok);
+  border-radius: 7px;
+}
+.tlrow .rn {
+  width: calc(100% - 10px);
+  font-size: 14px;
+}
+.tgl + .rn {
+  margin-left: 18px;
+  width: calc(100% - 28px);
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>2.4.0</small></h1>
+      <h1>Lumbre <small>2.4.1</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Animar</span></button
@@ -3045,7 +3067,8 @@ body[data-step=fit] #stage {
     "Se queda": "Stays",
     "Se apaga": "Fades out",
     Desaparece: "Disappears",
-    "Haz clic para cambiar el nombre": "Click to change the name"
+    "Haz clic para cambiar el nombre": "Click to change the name",
+    "Cambiar el nombre": "Rename"
   };
 
   // src/core/state.js
@@ -8689,6 +8712,54 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     scheduleSave();
   }
 
+  // src/ui/rename.js
+  var DOUBLE_CLICK_MS2 = 450;
+  var renaming = null;
+  var lastClick = { target: null, at: 0 };
+  function isDoubleClick2(target) {
+    const at = performance.now(), double = lastClick.target === target && at - lastClick.at < DOUBLE_CLICK_MS2;
+    lastClick = { target: double ? null : target, at };
+    return double;
+  }
+  var isTypingName = () => !!document.activeElement?.closest(".rn");
+  function startRename(target, place) {
+    renaming = { target, place };
+    render();
+    const field = document.querySelector(".rn");
+    field?.focus();
+    field?.select();
+  }
+  function renameField(target, place) {
+    if (renaming?.target !== target || renaming.place !== place) return null;
+    const field = document.createElement("input"), isGroup = state.groups.includes(target), old = isGroup ? target.name : layerName(target);
+    let done = false;
+    const finish = (keep) => {
+      if (done) return;
+      done = true;
+      renaming = null;
+      const name = field.value.trim();
+      if (keep && name !== old && (name || !isGroup)) {
+        recordUndo();
+        target.name = name;
+        scheduleSave();
+      }
+      field.blur();
+      render();
+    };
+    field.className = "rn";
+    field.type = "text";
+    field.maxLength = 60;
+    field.value = old;
+    field.setAttribute("aria-label", tr("Nombre"));
+    field.onclick = field.onpointerdown = (event) => event.stopPropagation();
+    field.onkeydown = (event) => {
+      event.stopPropagation();
+      if (event.key === "Enter" || event.key === "Escape") finish(event.key === "Enter");
+    };
+    field.onblur = () => finish(true);
+    return field;
+  }
+
   // src/ui/timeline.js
   var SNAP_PX = 7;
   var MIN_SECONDS = 0.2;
@@ -8727,6 +8798,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   var clock = (t) => `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, "0")}.${Math.floor(t * 10 % 10)}`;
   var drag = null;
   var visibleLength = () => drag?.length ?? showLength();
+  var renameTarget = ({ groupId, layers }) => groupId ? state.groups.find((g) => g.id === groupId) : layers[0];
   function rulerStep(length, width) {
     const least = length * 46 / Math.max(200, width);
     return [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find((s) => s >= least) ?? 600;
@@ -8780,12 +8852,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     add("edge l", "start", {}, tr("Cu\xE1ndo aparece"));
     add("edge r", "end", {}, tr("Cu\xE1ndo se va"));
     track.append(bar);
-    row.append(label, track);
+    row.append(renameField(renameTarget(unit), "timeline") || label, track);
     return row;
   }
   function renderTimeline() {
     $("#tl").hidden = state.step !== "animate";
     if (state.step !== "animate") return;
+    if (isTypingName()) return;
     const length = visibleLength();
     showPlayButton();
     $("#tlloop").checked = state.show.loop;
@@ -8843,7 +8916,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         state.selectedLayer = state.layers.indexOf(unit.layers[0]);
       }
       runtime.multiSelection = /* @__PURE__ */ new Set();
-      if (!h) return render();
+      if (!h) {
+        if (isDoubleClick2(renameTarget(unit)))
+          addEventListener("pointerup", () => startRename(renameTarget(unit), "timeline"), {
+            once: true
+          });
+        return render();
+      }
       drag = {
         handle: h,
         unit: +u,
@@ -9309,6 +9388,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   var draggedRow = null;
   function renderLayerList(lv) {
+    if (isTypingName()) return;
     thumbsDrawnAt = 0;
     const box = $("#items"), sc = box.scrollTop;
     box.textContent = "";
@@ -9376,7 +9456,22 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       box.append(d);
       return d;
     };
-    const pickRow = (ids, go) => (event) => {
+    const nameOrField = (d, target, label) => {
+      const field = renameField(target, "list");
+      if (field) d.draggable = false;
+      d.append(field || label);
+    };
+    const pencil = (target, name) => ib(
+      '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+      tr("Cambiar el nombre"),
+      name,
+      true,
+      () => startRename(target, "list"),
+      true
+    );
+    const pickRow = (ids, go, target) => (event) => {
+      const isPlain = !(event.shiftKey || event.metaKey || event.ctrlKey);
+      if (isPlain && isDoubleClick2(target)) return startRename(target, "list");
       if ((event.shiftKey || event.metaKey || event.ctrlKey) && !lv) {
         if (!runtime.multiSelection.size)
           selectedLayers().forEach((layer) => runtime.multiSelection.add(layer.id));
@@ -9405,7 +9500,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
           },
           pickRow(
             M.map((q) => q.id),
-            () => selectGroup(g.id)
+            () => selectGroup(g.id),
+            g
           )
         ), s = document.createElement("span"), c = document.createElement("small");
         d2.dataset.g = g.id;
@@ -9423,9 +9519,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
               scheduleSave();
             },
             true
-          ),
-          s
+          )
         );
+        nameOrField(d2, g, s);
+        if (!lv && state.selectedGroup === g.id) d2.append(pencil(g, g.name));
         if (!lv)
           d2.append(
             ib(
@@ -9455,10 +9552,14 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         {
           i: layer.id
         },
-        pickRow([layer.id], () => {
-          state.selectedGroup = null;
-          state.selectedLayer = state.layers.indexOf(layer);
-        })
+        pickRow(
+          [layer.id],
+          () => {
+            state.selectedGroup = null;
+            state.selectedLayer = state.layers.indexOf(layer);
+          },
+          layer
+        )
       );
       d.dataset.i = i;
       const canvas = document.createElement("canvas");
@@ -9472,7 +9573,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         m.textContent = mediaName(mediaById(layer.mediaId));
         sp.append(m);
       }
-      d.append(canvas, sp);
+      d.append(canvas);
+      nameOrField(d, layer, sp);
+      if (!lv && i === state.selectedLayer && runtime.multiSelection.size < 2)
+        d.append(pencil(layer, layerName(layer)));
       if (lv && i === state.selectedLayer && layer.kind !== "trazo" && !isLocked(layer))
         d.append(
           ib(

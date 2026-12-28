@@ -14,6 +14,7 @@ import { scheduleSave } from '../project/storage.js';
 import { endOf, partOf, rampsOf, startOf } from '../show/animation.js';
 import { seek, setPlaying, showLength, showTime } from '../show/playback.js';
 import { animationName } from './animate-panel.js';
+import { isDoubleClick, isTypingName, renameField, startRename } from './rename.js';
 import { render } from './render.js';
 
 const SNAP_PX = 7;
@@ -85,6 +86,10 @@ let drag = null;
 
 /** Seconds that the timeline covers. It does not change in the middle of a drag. */
 const visibleLength = () => drag?.length ?? showLength();
+
+/** What changes its name with a row: the group, or its only layer. */
+const renameTarget = ({ groupId, layers }) =>
+  groupId ? state.groups.find((g) => g.id === groupId) : layers[0];
 
 /** Space between the marks of the ruler, so that they are never too close. */
 function rulerStep(length, width) {
@@ -166,7 +171,7 @@ function buildRow(unit, index, length) {
   add('edge l', 'start', {}, tr('Cuándo aparece'));
   add('edge r', 'end', {}, tr('Cuándo se va'));
   track.append(bar);
-  row.append(label, track);
+  row.append(renameField(renameTarget(unit), 'timeline') || label, track);
   return row;
 }
 
@@ -174,6 +179,7 @@ function buildRow(unit, index, length) {
 export function renderTimeline() {
   $('#tl').hidden = state.step !== 'animate';
   if (state.step !== 'animate') return;
+  if (isTypingName()) return;
   const length = visibleLength();
   showPlayButton();
   $('#tlloop').checked = state.show.loop;
@@ -243,7 +249,14 @@ function startDrag(event) {
       state.selectedLayer = state.layers.indexOf(unit.layers[0]);
     }
     runtime.multiSelection = new Set();
-    if (!h) return render();
+    if (!h) {
+      // The field is opened on release, so that the click does not take the focus from it.
+      if (isDoubleClick(renameTarget(unit)))
+        addEventListener('pointerup', () => startRename(renameTarget(unit), 'timeline'), {
+          once: true,
+        });
+      return render();
+    }
     drag = {
       handle: h,
       unit: +u,
