@@ -1,6 +1,6 @@
 # Lumbre
 
-**Projection mapping in the browser.** The canvas is what your projector sees. Put videos, drawings and effects on it, then drag their corners and meshes until they fit the wall, a Christmas tree or a carved stone.
+**Free projection mapping software that runs in your browser**, with corner pinning, mesh warping and animated light drawings. The canvas is what your projector sees. Put videos, drawings and effects on it, then drag their corners and meshes until they fit the wall, a Christmas tree or a carved stone.
 
 [Versión en español](README.es.md)
 

@@ -1,6 +1,6 @@
 # Lumbre
 
-**Projection mapping en el navegador.** El lienzo es lo que ve tu proyector. Pon vídeos, dibujos y efectos, y arrastra sus esquinas y mallas hasta que encajen en la pared, el árbol de Navidad o una piedra grabada.
+**Programa gratis de projection mapping (videomapping) que funciona en el navegador.** El lienzo es lo que ve tu proyector. Pon vídeos, dibujos y efectos, y arrastra sus esquinas y mallas hasta que encajen en la pared, el árbol de Navidad o una piedra grabada.
 
 [English version](README.md)
 

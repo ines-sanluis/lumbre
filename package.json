@@ -1,7 +1,7 @@
 {
   "name": "lumbre",
   "version": "2.6.0",
-  "description": "Projection mapping in the browser: take a photo, draw zones, click on the real objects, and project.",
+  "description": "Free projection mapping in your browser. Fit videos, images, effects and light drawings to walls, objects and stones with corner pinning and meshes. One HTML file, nothing to install.",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -12,10 +12,16 @@
   "keywords": [
     "projection-mapping",
     "video-mapping",
-    "webgl",
     "projector",
-    "vj",
-    "creative-coding"
+    "corner-pinning",
+    "mesh-warping",
+    "vjing",
+    "light-art",
+    "installation-art",
+    "interactive-art",
+    "creative-coding",
+    "webgl",
+    "browser"
   ],
   "engines": {
     "node": ">=20"
