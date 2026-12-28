@@ -110,7 +110,7 @@ function toggleInSelection(index, wholeGroup) {
   state.selectedLayer = index;
 }
 
-/** With the Move or the Fit tool. */
+/** With the Move tool or in the Fit step. */
 function pressOnLayers(event, point) {
   const { c: corner, e: side, r: rotate } = event.target.dataset;
   const onHandle = corner != null || side != null || rotate;
@@ -182,6 +182,7 @@ function pressOnLayers(event, point) {
 
 /** Decides what a press does. Tools go first. */
 function press(event) {
+  if (state.step === 'projector') return false;
   const point = eventToCanvas(event);
   if (state.shapeTool) {
     runtime.drag = { kind: 'shape', from: point, to: point };

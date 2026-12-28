@@ -11,18 +11,20 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 ## Pruébalo
 
 1. Descarga [`dist/lumbre.html`](dist/lumbre.html) y ábrelo con Chrome o Edge.
-2. Pulsa **Abrir proyector**, arrastra la ventana nueva al proyector y haz clic dentro.
+2. La primera vez se abre una guía corta. Puedes volver a verla con **Guía**, e incluye los problemas más comunes.
 
 ## Cómo funciona
 
-1. **Añade algo**: un vídeo, una imagen, un efecto, un dibujo o una zona. Sale en la pared al momento, en el mismo sitio que en el lienzo.
-2. **Muévelo** más o menos a su sitio.
-3. **Ajústalo**: arrastra las cuatro esquinas mirando la pared y pasa a **Malla** para relieves y curvas. Puedes arrastrar los puntos en tu pantalla o directamente en la pared, y afinar con las flechas.
-4. Pasa a **Función** para reproducirlo, cambiar de escena con las teclas numéricas o señalar algo con el puntero de luz (tecla `L`).
+Los cuatro pasos de arriba enseñan solo lo que hace falta en cada momento. Puedes ir y volver cuando quieras.
+
+1. **Proyector**: abre su ventana, arrástrala al proyector y haz clic dentro. La pared muestra una rejilla: su borde es todo lo que puedes iluminar.
+2. **Añadir**: vídeos, imágenes, efectos y dibujos guardados. Hay dos tipos de herramientas: **Zonas**, huecos que rellenas, y **Dibujo**, trazos de luz.
+3. **Ajustar**: arrastra las cuatro esquinas mirando la pared y usa la **Malla** para relieves y curvas. Puedes mover los puntos en tu pantalla o directamente en la pared, y afinar con las flechas.
+4. **Función**: empieza la proyección, cambia de escena con las teclas numéricas o señala algo con el puntero de luz (tecla `L`).
 
 ### Ver la pared en tu pantalla
 
-**Foto de la pared** proyecta una rejilla numerada. Haz una foto que la contenga, aunque salga más pared, y arrastra cuatro números a sus esquinas. Lumbre recorta y endereza la foto a lo que cubre el proyector: lo que dibujes encima cae en su sitio. En superficies planas es exacto. En relieves, termina con la malla.
+En el primer paso, **Usar una foto de la pared** proyecta una rejilla numerada. Haz una foto que la contenga, aunque salga más pared, y arrastra cuatro números a sus esquinas. Lumbre recorta y endereza la foto a lo que cubre el proyector: lo que dibujes encima cae en su sitio. En superficies planas es exacto. En relieves, termina con la malla.
 
 ### Dibujar en la pared
 

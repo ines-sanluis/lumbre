@@ -38,7 +38,8 @@ import { init as initProjectControls } from './project/controls.js';
 import { init as initMediaFiles } from './media/files.js';
 import { init as initProjectorWindow } from './projector/window.js';
 import { init as initShowPointer } from './show/pointer.js';
-import { init as initUiMode } from './ui/mode.js';
+import { init as initUiSteps, showWorkspace } from './ui/steps.js';
+import { init as initUiGuide, openGuideOnFirstVisit } from './ui/guide.js';
 import { init as initToolsWarp } from './tools/warp.js';
 import { init as initGuidePhoto } from './projector/guide-photo.js';
 import { init as initShowScenes } from './show/scenes.js';
@@ -110,7 +111,8 @@ async function start() {
   initMediaFiles();
   initProjectorWindow();
   initShowPointer();
-  initUiMode();
+  initUiSteps();
+  initUiGuide();
   initToolsWarp();
   initGuidePhoto();
   initShowScenes();
@@ -138,11 +140,14 @@ async function start() {
   setLanguage(language);
   requestAnimationFrame(frame);
 
+  openGuideOnFirstVisit();
+
   // Back to where the last visit ended.
   const saved = await loadAutosave();
   if (saved && !state.layers.length)
     try {
       await restoreProject(saved);
+      if (state.layers.length) showWorkspace();
     } catch (e) {
       console.error(e);
       toast(tr('No he podido recuperar el proyecto anterior.'));

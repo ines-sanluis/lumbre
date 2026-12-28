@@ -1,5 +1,5 @@
 /**
- * Fit tool: drags the corners or the mesh of the selection while looking at the wall.
+ * Fit step: drags the corners or the mesh of the selection while looking at the wall.
  *
  * A picture or a zone keeps its own mesh. Lines and groups are fitted with a cage around
  * them: the cage bends, and every layer inside is recalculated from how it was before.
@@ -12,6 +12,7 @@ import { tr } from '../i18n/index.js';
 import { bakeLines } from '../layers/bake.js';
 import { resizeEffectCanvas } from '../layers/content.js';
 import { isLocked, selectedLayers } from '../layers/groups.js';
+import { layerName } from '../layers/kinds.js';
 import { UNIT_SQUARE, flatMesh, layerMap, resampleMesh } from '../layers/mesh.js';
 import { selectionBox, singleLayer, transformableLayers } from '../layers/transform.js';
 import { quadArea } from '../math/geometry.js';
@@ -117,6 +118,7 @@ const isConvex = (q) =>
 export function moveHandle(index, point) {
   const target = warpTarget();
   if (!target) return;
+  runtime.fitted = true;
   if (state.meshMode) {
     const back = homography(target.quad, UNIT_SQUARE);
     if (!back) return;
@@ -195,15 +197,23 @@ export function warpOverlay() {
 
 /** Options of the tool. */
 export function renderWarp() {
-  $('#wrp').hidden = !state.warping;
   if (!state.warping) return;
   const target = warpTarget(),
+    group = state.groups.find((g) => g.id === state.selectedGroup),
+    names = selectedLayers(),
     mesh = target?.mesh,
     n = mesh?.n || state.meshSize;
+  $('#fwho').textContent = !target
+    ? tr('Haz clic en lo que quieras ajustar.')
+    : tr('Ajustando: {n}', {
+        n:
+          group?.name ||
+          (names.length > 1 ? tr('{n} capas', { n: names.length }) : layerName(names[0])),
+      });
   $$('#wrp [data-mesh]').forEach((b) =>
     b.classList.toggle('on', !!+b.dataset.mesh === state.meshMode),
   );
-  $('#mshn').hidden = $('#mshl').hidden = !state.meshMode;
+  $('#mshn').hidden = !state.meshMode;
   $('#msh').textContent = n + ' × ' + n;
   $('#msh0').disabled = n <= MESH_SIZES[0];
   $('#msh1').disabled = n >= MESH_SIZES.at(-1);
@@ -214,7 +224,7 @@ export function renderWarp() {
 /** One line of help. */
 export const warpHint = () =>
   !warpTarget()
-    ? tr('Elige qué quieres ajustar: haz clic en ello.')
+    ? tr('Haz clic en lo que quieras ajustar.')
     : tr('Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.');
 
 /** Connects the controls of this module. Called once at start-up. */

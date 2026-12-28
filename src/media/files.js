@@ -17,6 +17,7 @@ import { scheduleSave } from '../project/storage.js';
 import { renderOverlay } from '../stage/overlay.js';
 import { eventToCanvas } from '../stage/view.js';
 import { render } from '../ui/render.js';
+import { showWorkspace } from '../ui/steps.js';
 
 /** Loads an image from a URL. */
 export const loadImage = (u) =>
@@ -45,6 +46,7 @@ export async function addFiles(files, target) {
     if (media) added.push(media);
   }
   if (!added.length) return;
+  showWorkspace();
   recordUndo();
   const selected = state.layers[state.selectedLayer];
   if (added.length === 1) {

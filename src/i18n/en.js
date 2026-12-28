@@ -288,8 +288,6 @@ export const EN = {
   'Puntas y esquinas rectas': 'Square ends and corners',
   'Añadir dibujo (JSON)': 'Add drawing (JSON)',
   'Proyector {size}': 'Projector {size}',
-  Montar: 'Set up',
-  Rejilla: 'Grid',
   'Luz blanca': 'White light',
   'Foto de la pared': 'Photo of the wall',
   'Abrir copia': 'Open a copy',
@@ -299,9 +297,6 @@ export const EN = {
   Malla: 'Mesh',
   'Curva suave': 'Smooth curve',
   Enderezar: 'Straighten',
-  'Esto es la pantalla de tu proyector': "This is your projector's screen",
-  'Lo que pongas aquí sale en la pared, en el mismo sitio y al momento.':
-    'Whatever you put here shows up on the wall, in the same place and right away.',
   'Abrir proyector': 'Open projector',
   'También puedes elegir un efecto de abajo o dibujar con las herramientas.':
     'You can also pick an effect below or draw with the tools.',
@@ -324,7 +319,6 @@ export const EN = {
   'Quitar la foto': 'Remove the photo',
   'La foto es solo una guía en esta pantalla. Nunca se proyecta.':
     'The photo is only a guide on this screen. It is never projected.',
-  Modo: 'Mode',
   'En la pared': 'On the wall',
   'Menos puntos': 'Fewer points',
   'Más puntos': 'More points',
@@ -334,22 +328,137 @@ export const EN = {
   'Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.':
     'Done: what you see is exactly what the projector covers. Draw on top.',
   'Falta la pantalla completa': 'Not full screen yet',
-  'El proyector ya está listo.': 'The projector is ready.',
-  'Lleva la ventana del proyector a su pantalla y haz clic dentro, o pulsa F.':
-    'Move the projector window to its screen and click inside it, or press F.',
-  'Elige qué quieres ajustar: haz clic en ello.': 'Click on what you want to fit.',
   'Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.':
     'Look at the wall and drag the points. Use the arrow keys for small steps.',
   'Aquí aparecerá todo lo que añadas. Lo de arriba tapa lo de abajo.':
     'Everything you add will appear here. Layers on top cover the ones below.',
-  'Abre el proyector con el botón de arriba.': 'Open the projector with the button at the top.',
   'Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.':
     'Drag to draw the shape. Hold Shift to keep its proportions.',
   'Pinta la forma que quieras iluminar.': 'Paint the shape you want to light up.',
   'Mantén pulsado y dibuja.': 'Hold down and draw.',
   'Así se ve en la pared.': 'This is how it looks on the wall.',
   'Este rectángulo es la pantalla del proyector.': "This rectangle is the projector's screen.",
-  'Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, usa Ajustar.':
-    'Drag to move. Corners: size. To match it to the wall, use Fit.',
   'Luces de colores': 'Colored lights',
+  Añadir: 'Add',
+  Guía: 'Guide',
+  Proyecto: 'Project',
+  Español: 'Español',
+  English: 'English',
+  'Prepara el proyector': 'Get the projector ready',
+  'Conéctalo como pantalla ampliada': 'Connect it as an extended display',
+  'Ahora mismo tu ordenador solo ve una pantalla. En Mac: Ajustes del Sistema, Pantallas, y usa el proyector como «Pantalla ampliada», no duplicada.':
+    'Right now your computer only sees one display. On a Mac: System Settings, Displays, and use the projector as an “Extended display”, not mirrored.',
+  'Abre la ventana del proyector': 'Open the projector window',
+  'Cerrar la ventana': 'Close the window',
+  'Llévala al proyector y haz clic dentro': 'Move it to the projector and click inside it',
+  'Arrástrala por un lado de tu pantalla hasta que salga en la pared.':
+    'Drag it past the edge of your screen until it shows up on the wall.',
+  'Listo. El borde de la rejilla en la pared es': 'Ready. The border of the grid on the wall is',
+  'todo lo que puedes iluminar': 'everything you can light up',
+  '. Si no lo ves entero, mueve el proyector ahora: después no se puede tocar.':
+    '. If you cannot see all of it, move the projector now: after this it has to stay put.',
+  'Opcional: ver la pared aquí': 'Optional: see the wall here',
+  'Con una foto de la rejilla proyectada, podrás dibujar encima de tu pared real.':
+    'With a photo of the projected grid, you can draw on top of your real wall.',
+  'Ajústalo a la pared': 'Fit it to the wall',
+  'Empieza por aquí: lleva cada esquina a su sitio.': 'Start here: take each corner to its place.',
+  'Para relieves y curvas: mueve los puntos de dentro.':
+    'For reliefs and curves: move the points inside.',
+  Consejos: 'Tips',
+  'Mira la pared, no la pantalla.': 'Look at the wall, not at the screen.',
+  'También puedes llevar el ratón a la pared y arrastrar los puntos allí.':
+    'You can also take the mouse to the wall and drag the points there.',
+  'Elige un punto y muévelo poco a poco con las flechas.':
+    'Pick a point and nudge it with the arrow keys.',
+  'Ver cómo se hace': 'Show me how',
+  '¿Qué quieres proyectar?': 'What do you want to project?',
+  'Este rectángulo es la pantalla de tu proyector. Lo que pongas aquí sale en la pared.':
+    "This rectangle is your projector's screen. Whatever you put here shows up on the wall.",
+  Atrás: 'Back',
+  'Tengo un problema': 'I have a problem',
+  Pasos: 'Steps',
+  'Estado del proyector': 'Projector status',
+  'Mover, cambiar de tamaño y girar': 'Move, resize and rotate',
+  'Crear una zona con una forma: rectángulo, círculo, estrella…':
+    'Create a zone with a shape: rectangle, circle, star…',
+  'Crear una zona marcando sus esquinas': 'Create a zone by clicking its corners',
+  'Pintar una zona a mano': 'Paint a zone by hand',
+  'Marcar puntos que se unen en una línea': 'Click points that join into a line',
+  'Dibujar una línea de luz a pulso': 'Draw a line of light freehand',
+  'Marcar un sitio donde no debe caer luz': 'Mark a place where no light should fall',
+  'La pared muestra tu proyección': 'The wall shows your projection',
+  'La pared se ilumina en blanco, para verla bien y dibujar encima':
+    'The wall is lit in white, to see it well and draw on it',
+  'Proyector cerrado': 'Projector closed',
+  'Cambiar la foto': 'Change the photo',
+  'Usar una foto de la pared': 'Use a photo of the wall',
+  'Haz clic en lo que quieras ajustar.': 'Click on what you want to fit.',
+  'Ajustando: {n}': 'Fitting: {n}',
+  '{n} capas': '{n} layers',
+  'Lo que ves aquí es lo que sale en la pared': 'What you see here is what shows up on the wall',
+  'El rectángulo del centro es la pantalla de tu proyector. Mueves algo en el ordenador y se mueve en la pared.':
+    "The rectangle in the middle is your projector's screen. Move something on the computer and it moves on the wall.",
+  '1. Prepara el proyector': '1. Get the projector ready',
+  'Lumbre abre una ventana aparte. Llévala al proyector y haz clic dentro para que llene la pantalla. Verás una rejilla: su borde es todo lo que puedes iluminar.':
+    'Lumbre opens a separate window. Move it to the projector and click inside it to fill the screen. You will see a grid: its border is everything you can light up.',
+  '2. Añade lo que quieras proyectar': '2. Add what you want to project',
+  '3. Ajústalo a la pared': '3. Fit it to the wall',
+  'Mira la pared, no la pantalla. Arrastra las cuatro esquinas hasta que coincidan con el objeto real. Puedes hacerlo en el ordenador o llevar el ratón a la pared.':
+    'Look at the wall, not at the screen. Drag the four corners until they match the real object. Do it on the computer, or take the mouse to the wall.',
+  'Si tiene relieve, usa la malla': 'If it is not flat, use the mesh',
+  'La malla añade puntos por dentro. Mueve solo los que no encajen. Empieza con pocos y añade más si hacen falta.':
+    'The mesh adds points inside. Move only the ones that are off. Start with a few and add more if you need them.',
+  '4. Función': '4. Show',
+  'Desaparecen los puntos y las líneas de ayuda, y queda solo tu proyección. Desde ahí la empiezas de cero, apagas la luz o cambias de escena.':
+    'The points and helper lines go away, and only your projection is left. From there you start it over, turn the light off or change scenes.',
+  'Si algo no va': 'If something is not working',
+  'No sale nada en la pared': 'Nothing shows up on the wall',
+  'Comprueba en el paso 1 que las tres casillas están marcadas. En Función, mira que la luz no esté apagada (tecla B). El negro no proyecta luz.':
+    'Check that all three items in step 1 are ticked. In Show, make sure the light is not off (B key). Black projects no light.',
+  'En la pared veo mi escritorio': 'I see my desktop on the wall',
+  'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arrástrala hasta que salga por el lado del proyector y haz clic dentro.':
+    "The projector works, but Lumbre's window is still on your computer. Drag it until it comes out on the projector's side and click inside it.",
+  'No encuentro la ventana del proyector': 'I cannot find the projector window',
+  'Puede estar detrás de otra. Ciérrala con el botón del paso 1 y ábrela de nuevo: tu trabajo no se pierde.':
+    'It may be behind another one. Close it with the button in step 1 and open it again: your work is not lost.',
+  'Se ve más pequeño que la pantalla del proyector': "It looks smaller than the projector's screen",
+  'Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.':
+    'It is not full screen: click the projector window and press F. If the edges are cut off, look for “overscan” in the projector menu and set it to 0.',
+  'Se ha movido el proyector y ya no encaja nada': 'The projector moved and nothing fits any more',
+  'En Ajustar, pulsa Cmd + A (Ctrl + A en Windows) para elegirlo todo y recoloca las cuatro esquinas a la vez.':
+    'In Fit, press Cmd + A (Ctrl + A on Windows) to select everything and move the four corners at once.',
+  'Mis líneas negras no se ven': 'My black lines do not show',
+  'Un proyector no puede proyectar negro. Usa blanco o un color vivo.':
+    'A projector cannot project black. Use white or a bright color.',
+  'Lo he estropeado': 'I messed it up',
+  'Cmd + Z deshace paso a paso. En Ajustar, Enderezar quita la deformación.':
+    'Cmd + Z undoes step by step. In Fit, Straighten removes the distortion.',
+  Siguiente: 'Next',
+  'El proyector está cerrado. Ábrelo en el paso 1.': 'The projector is closed. Open it in step 1.',
+  'Esto es lo que cubre el proyector.': 'This is what the projector covers.',
+  'Así se ve la rejilla. En la pared tiene que verse entera.':
+    'This is the grid. You should see all of it on the wall.',
+  'Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, pasa a Ajustar.':
+    'Drag to move. Corners: size. To match it to the wall, go to Fit.',
+  'Siguiente: añadir': 'Next: add',
+  'Siguiente: ajustar': 'Next: fit',
+  'Siguiente: función': 'Next: show',
+  Zonas: 'Zones',
+  'Huecos que rellenas con un vídeo, una imagen o un efecto.':
+    'Areas you fill with a video, a picture or an effect.',
+  Dibujo: 'Drawing',
+  'Trazos de luz. No se rellenan.': 'Strokes of light. They are not filled.',
+  Sombra: 'Shadow',
+  'Deja un sitio siempre a oscuras.': 'Keeps a place always dark.',
+  'Rectángulo, círculo, estrella…': 'Rectangle, circle, star…',
+  'Clic en cada esquina': 'Click each corner',
+  'Pinta la zona a mano': 'Paint the zone by hand',
+  'Clic a clic, se unen solas': 'Click by click, they join up',
+  'Dibuja a pulso': 'Draw freely',
+  'Donde no debe caer luz': 'Where no light should fall',
+  'Elegir, mover y girar': 'Select, move and rotate',
+  'Un vídeo, una imagen, un dibujo guardado o un efecto. A la izquierda tienes dos tipos de herramientas: Zonas, huecos que rellenas, y Dibujo, trazos de luz.':
+    'A video, a picture, a saved drawing or an effect. On the left there are two kinds of tools: Zones, areas you fill, and Drawing, strokes of light.',
+  'La zona está vacía: elige abajo con qué rellenarla.':
+    'This zone is empty: choose what to fill it with below.',
 };

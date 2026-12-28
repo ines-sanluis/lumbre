@@ -11,18 +11,20 @@ Lumbre is a single HTML file. There is nothing to install and no account, and yo
 ## Try it
 
 1. Download [`dist/lumbre.html`](dist/lumbre.html) and open it with Chrome or Edge.
-2. Press **Open projector**, drag the new window to the projector and click inside it.
+2. A short guide opens the first time. You can always open it again with **Guide**, and it includes a list of common problems.
 
 ## How it works
 
-1. **Add something**: a video, a picture, an effect, a drawing, or a zone of any shape. It shows up on the wall right away, in the same place as on the canvas.
-2. **Move it** roughly to where it goes.
-3. **Fit** it: drag its four corners while you look at the wall, then switch to **Mesh** for reliefs and curves. You can drag the points on your screen or directly on the wall, and nudge them with the arrow keys.
-4. Switch to **Show** to play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).
+The four steps at the top show only what each moment needs. You can go back and forth at any time.
+
+1. **Projector**: open its window, drag it to the projector and click inside. The wall shows a grid whose border is everything you can light up.
+2. **Add**: videos, pictures, effects and saved drawings. The tools come in two kinds: **Zones**, areas you fill, and **Drawing**, strokes of light.
+3. **Fit**: drag the four corners while you look at the wall, then use the **Mesh** for reliefs and curves. You can drag the points on your screen or directly on the wall, and nudge them with the arrow keys.
+4. **Show**: play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).
 
 ### See the wall on your screen
 
-**Photo of the wall** projects a numbered grid. Take a photo that contains it, however large, and drag four numbers to the corners of the grid. Lumbre crops and straightens the photo to exactly what the projector covers, so you can draw on top of it and it lands in place.
+In the first step, **Use a photo of the wall** projects a numbered grid. Take a photo that contains it, however large, and drag four numbers to the corners of the grid. Lumbre crops and straightens the photo to exactly what the projector covers, so you can draw on top of it and it lands in place.
 
 It is exact on flat surfaces. On reliefs, finish with the mesh.
 

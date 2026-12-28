@@ -23,25 +23,43 @@ export async function dragCanvas(page, from, to) {
   await page.mouse.up();
 }
 
-/** Opens the app. Returns the list where page errors are collected. */
+const STEPS = ['projector', 'add', 'fit', 'show'];
+
+/** Opens one of the four steps. */
+export const openStep = (page, step) =>
+  page.locator('#nav button').nth(STEPS.indexOf(step)).click();
+
+/** Saves a copy from the project menu and returns its path. */
+export async function saveCopy(page) {
+  await page.click('#menu summary');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
+  return download.path();
+}
+
+/** Opens the app in the Add step. Returns the list where page errors are collected. */
 export async function openApp(page) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // The guide opens by itself only on the first visit.
+  await page.addInitScript(() => localStorage.setItem('lumbre-guide', '1'));
   await page.goto(APP_URL);
+  await openStep(page, 'add');
   await expect(page.locator('#empty')).toBeVisible();
   return errors;
 }
 
 /** Opens the projector window at a given size, as if it were full screen. */
 export async function openProjector(page, context, width, height) {
+  await openStep(page, 'projector');
   const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
   await projector.setViewportSize({ width, height });
   await projector.click('#i');
-  await expect(page.locator('#open')).toHaveText(`Projector ${width}×${height}`);
+  await expect(page.locator('#pchip')).toHaveText(`Projector ${width}×${height}`);
+  await openStep(page, 'add');
   return projector;
 }
 
-/** Center of a handle of the Fit tool: '#ov' is the stage and '#s' the wall. */
+/** Center of a handle of the Fit step: '#ov' is the stage and '#s' the wall. */
 export const handle = (page, svg, index) =>
   page.evaluate(
     ([svg, index]) => {

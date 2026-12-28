@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import {
+  APP_URL,
   clickCanvas,
   colorPicture,
   dragCanvas,
@@ -10,7 +11,9 @@ import {
   layers,
   openApp,
   openProjector,
+  openStep,
   pixels,
+  saveCopy,
 } from './helpers.js';
 
 const row = (page, name) => page.locator('#items .it', { hasText: name }).first();
@@ -105,7 +108,7 @@ test('the wall shows the canvas, and layers can be dragged on it', async ({ page
   await page.setInputFiles('#e3', await colorPicture(page, '#0000ff'));
   await expect.poll(async () => (await layers(page)).length).toBe(1);
   const projector = await openProjector(page, context, 1280, 720);
-  await page.click('#mlive');
+  await openStep(page, 'show');
   await projector.waitForTimeout(300);
   // The picture reaches every corner.
   for (const [r, , b] of await pixels(projector, [
@@ -117,10 +120,10 @@ test('the wall shows the canvas, and layers can be dragged on it', async ({ page
     expect(b).toBeGreaterThan(200);
     expect(r).toBeLessThan(40);
   }
-  await page.click('#medit');
+  await openStep(page, 'add');
 
   // Corner by corner, on the wall itself.
-  await page.click('#twarp');
+  await openStep(page, 'fit');
   const corners = [
     [200, 100],
     [1000, 60],
@@ -133,7 +136,7 @@ test('the wall shows the canvas, and layers can be dragged on it', async ({ page
     expect(x).toBeCloseTo(corners[i][0] * 1.5, 0);
     expect(y).toBeCloseTo(corners[i][1] * 1.5, 0);
   });
-  await page.click('#mlive');
+  await openStep(page, 'show');
   await projector.waitForTimeout(300);
   const [inside, outside] = await pixels(projector, [
     [230, 130],
@@ -160,7 +163,7 @@ test('bends a picture with a mesh, and the corners carry it along', async ({ pag
   await openApp(page);
   await page.setInputFiles('#e3', await colorPicture(page, '#00ff00', 800, 800));
   await expect.poll(async () => (await layers(page)).length).toBe(1);
-  await page.click('#twarp');
+  await openStep(page, 'fit');
   await page.click('[data-mesh="1"]');
   const [x, y] = await handle(page, '#ov', 5);
   await dragHandle(page, '#ov', 5, [x + 30, y + 20]);
@@ -194,7 +197,7 @@ test('fits lines without losing their thickness or their nodes', async ({ page }
   ])
     await clickCanvas(page, x, y);
   await page.click('#ndok');
-  await page.click('#twarp');
+  await openStep(page, 'fit');
   const [x, y] = await handle(page, '#ov', 0);
   await dragHandle(page, '#ov', 0, [x - 40, y - 40]);
   const [layer] = await layers(page);
@@ -209,6 +212,7 @@ test('fits lines without losing their thickness or their nodes', async ({ page }
 test('crops a larger photo of the wall to what the projector covers', async ({ page, context }) => {
   const errors = await openApp(page);
   await openProjector(page, context, 1280, 720);
+  await openStep(page, 'projector');
   await page.click('#gph');
   // A photo with a red wall and the blue area of the projector somewhere in it.
   const data = await page.evaluate(() => {
@@ -272,8 +276,7 @@ test('saves a copy and opens it again', async ({ page }) => {
   await drawShape(page, 'heart', [0.2, 0.2], [0.4, 0.5]);
   await page.click('[data-fx="olas"]');
   const before = await layers(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
-  const path = await download.path();
+  const path = await saveCopy(page);
   await page.keyboard.press('Delete');
   expect(await layers(page)).toHaveLength(0);
   await page.setInputFiles('#fp', path);
@@ -300,8 +303,7 @@ test('keeps the glow of the lines when saving a copy', async ({ page }) => {
   await clickCanvas(page, 0.6, 0.6);
   await page.click('#ndok');
   await page.locator('#tg').fill('0');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
-  const path = await download.path();
+  const path = await saveCopy(page);
   await page.keyboard.press('Delete');
   await page.setInputFiles('#fp', path);
   await expect.poll(async () => (await layers(page)).length).toBe(1);
@@ -339,8 +341,7 @@ test('adds saved drawings as layers of the open project', async ({ page }) => {
   await clickCanvas(page, 0.1, 0.5);
   await clickCanvas(page, 0.9, 0.5);
   await page.click('#ndok');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
-  const buffer = await readFile(await download.path());
+  const buffer = await readFile(await saveCopy(page));
   const file = (name) => ({ name, mimeType: 'application/json', buffer });
   await page.setInputFiles('#fj', [file('one.json'), file('two.json')]);
   await expect.poll(async () => (await layers(page)).length).toBe(3);
@@ -413,4 +414,48 @@ test('opens projects from when layers were laid out on a photo', async ({ page }
   expect(fire.quad[2][0]).toBeCloseTo(480, 0);
   expect(fire.quad[2][1]).toBeCloseTo(540, 0);
   expect(await page.evaluate(() => !!lumbre.state.guide)).toBe(true);
+});
+
+test('explains itself on the first visit, and only then', async ({ page }) => {
+  await page.goto(APP_URL);
+  await expect(page.locator('#help')).toBeVisible();
+  await expect(page.locator('#ha svg')).toBeVisible();
+  await page.click('#hnext');
+  await expect(page.locator('#ht')).toHaveText('1. Get the projector ready');
+  await page.click('#hfix');
+  await expect(page.locator('#hq details').first()).toBeVisible();
+  await page.click('#hnext');
+  await expect(page.locator('#help')).toBeHidden();
+  await expect(page.locator('#pproj')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#pproj')).toBeVisible();
+  await expect(page.locator('#help')).toBeHidden();
+  // The guide opens on the page of the current step.
+  await openStep(page, 'fit');
+  await page.click('#pfit [data-guide]');
+  await expect(page.locator('#ht')).toHaveText('3. Fit it to the wall');
+});
+
+test('walks through the four steps', async ({ page, context }) => {
+  const errors = await openApp(page);
+  await openStep(page, 'projector');
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
+  await expect(page.locator('#pk2')).toHaveClass(/ok/);
+  await projector.setViewportSize({ width: 1280, height: 720 });
+  await projector.click('#i');
+  await expect(page.locator('#pk3')).toHaveClass(/ok/);
+  // The wall shows the numbered grid: its first corner is pink.
+  const [[r, , b]] = await pixels(projector, [[20, 20]]);
+  expect(r).toBeGreaterThan(200);
+  expect(b).toBeLessThan(160);
+  await page.click('#next');
+  await page.click('[data-fx="nieve"]');
+  await page.click('#next');
+  await expect(page.locator('#pfit')).toBeVisible();
+  // The only layer is already chosen, and its handles are also on the wall.
+  await expect(projector.locator('#s [data-w]').first()).toBeAttached();
+  await page.click('#next');
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(projector.locator('#s [data-w]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

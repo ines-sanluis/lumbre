@@ -4,6 +4,7 @@
 import { $, download } from '../core/dom.js';
 import { toast } from '../core/toast.js';
 import { language, tr } from '../i18n/index.js';
+import { showWorkspace } from '../ui/steps.js';
 import {
   blobToDataUrl,
   openDatabase,
@@ -40,6 +41,7 @@ export function init() {
     if (!f) return;
     try {
       await restoreProject(await readCopy(f));
+      showWorkspace();
     } catch (x) {
       toast(tr('Ese archivo no es una copia de Lumbre.'));
     }

@@ -9,79 +9,147 @@
   <body>
     <header id="top">
       <h1>Lumbre <small>%VERSION%</small></h1>
-      <span class="seg" role="group" aria-label="Modo"
-        ><button class="sm" id="medit">Montar</button
-        ><button class="sm" id="mlive">Función</button></span
-      >
-      <button class="sm" id="open"></button>
-      <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
-        ><button class="sm" data-wall="show">Contenido</button
-        ><button class="sm" data-wall="grid">Rejilla</button
-        ><button class="sm" data-wall="white">Luz blanca</button></span
-      >
-      <button class="sm" id="gph">Foto de la pared</button>
+      <nav id="nav" aria-label="Pasos">
+        <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
+        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
+      </nav>
       <span class="sp"></span>
-      <label class="file sm"><input type="file" accept=".json,.lumbre" id="fp" />Abrir copia</label
-      ><button class="sm" id="exp">Guardar copia</button
-      ><button class="sm" id="new">Proyecto nuevo</button>
-      <span id="lang" role="group" aria-label="Idioma / Language"
-        ><button class="sm" data-l="es" lang="es">ES</button
-        ><button class="sm" data-l="en" lang="en">EN</button></span
-      >
+      <button class="sm" id="pchip" title="Estado del proyector"></button>
+      <button class="sm" id="hopen">Guía</button>
+      <details id="menu">
+        <summary class="file sm">Proyecto</summary>
+        <div>
+          <button id="exp">Guardar copia</button
+          ><label class="file"
+            ><input type="file" accept=".json,.lumbre" id="fp" />Abrir copia</label
+          ><button id="new">Proyecto nuevo</button>
+          <span id="lang" role="group" aria-label="Idioma / Language"
+            ><button class="sm" data-l="es" lang="es">Español</button
+            ><button class="sm" data-l="en" lang="en">English</button></span
+          >
+        </div>
+      </details>
+      <button class="pri" id="next"></button>
     </header>
     <aside>
       <div id="tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical">
-        <button id="tsel">
-          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg><span>Mover</span>
+        <button id="tsel" title="Mover, cambiar de tamaño y girar">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg
+          ><span><b>Mover</b><small>Elegir, mover y girar</small></span>
         </button>
-        <button id="twarp">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M4 5c5 2 11-2 16 0-1.500 5 1 9 0 14-5-2-11 2-16 0 1.500-5-1-9 0-14zM4.500 12c5 1.500 10-1.500 15 0M12 5c-1 5 1 9 0 14"
-            /></svg
-          ><span>Ajustar</span>
-        </button>
-        <hr />
-        <button id="tshape">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="9" width="11" height="11" rx="1" />
-            <circle cx="15.5" cy="8.5" r="5" /></svg
-          ><span>Forma</span>
-        </button>
-        <button id="zone">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 6l14-2-2 15-12-3z" />
-            <circle cx="5" cy="6" r="1.800" />
-            <circle cx="19" cy="4" r="1.800" />
-            <circle cx="17" cy="19" r="1.800" />
-            <circle cx="5" cy="16" r="1.800" /></svg
-          ><span>Polígono</span>
-        </button>
-        <button id="zpaint">
-          <svg viewBox="0 0 24 24">
-            <path d="M20 4L10 14M8 13c-3 0-4 2-4 4 0 1.5-1 2-1 2 4 1 8 0 8-3 0-2-1-3-3-3z" /></svg
-          ><span>Pincel</span>
-        </button>
-        <hr />
-        <button id="nodes">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 18C6 8 12 16 13 9s5-3 6-4" />
-            <circle cx="5" cy="18" r="2" />
-            <circle cx="13" cy="10" r="2" />
-            <circle cx="19" cy="5" r="2" /></svg
-          ><span>Líneas</span>
-        </button>
-        <button id="pen">
-          <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" /></svg
-          ><span>A mano</span>
-        </button>
-        <hr />
-        <button id="mask">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <path d="M6.5 6.5l11 11" /></svg
-          ><span>Tapar</span>
-        </button>
+        <div class="tg tz" role="group" aria-label="Zonas">
+          <h3>Zonas</h3>
+          <p>Huecos que rellenas con un vídeo, una imagen o un efecto.</p>
+          <button id="tshape" title="Crear una zona con una forma: rectángulo, círculo, estrella…">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="9" width="11" height="11" rx="1" />
+              <circle cx="15.5" cy="8.5" r="5" /></svg
+            ><span><b>Forma</b><small>Rectángulo, círculo, estrella…</small></span></button
+          ><button id="zone" title="Crear una zona marcando sus esquinas">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 6l14-2-2 15-12-3z" />
+              <circle cx="5" cy="6" r="1.800" />
+              <circle cx="19" cy="4" r="1.800" />
+              <circle cx="17" cy="19" r="1.800" />
+              <circle cx="5" cy="16" r="1.800" /></svg
+            ><span><b>Polígono</b><small>Clic en cada esquina</small></span></button
+          ><button id="zpaint" title="Pintar una zona a mano">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 4L10 14M8 13c-3 0-4 2-4 4 0 1.5-1 2-1 2 4 1 8 0 8-3 0-2-1-3-3-3z" /></svg
+            ><span><b>Pincel</b><small>Pinta la zona a mano</small></span>
+          </button>
+        </div>
+        <div class="tg td" role="group" aria-label="Dibujo">
+          <h3>Dibujo</h3>
+          <p>Trazos de luz. No se rellenan.</p>
+          <button id="nodes" title="Marcar puntos que se unen en una línea">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 18C6 8 12 16 13 9s5-3 6-4" />
+              <circle cx="5" cy="18" r="2" />
+              <circle cx="13" cy="10" r="2" />
+              <circle cx="19" cy="5" r="2" /></svg
+            ><span><b>Líneas</b><small>Clic a clic, se unen solas</small></span></button
+          ><button id="pen" title="Dibujar una línea de luz a pulso">
+            <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" /></svg
+            ><span><b>A mano</b><small>Dibuja a pulso</small></span>
+          </button>
+        </div>
+        <div class="tg tb" role="group" aria-label="Sombra">
+          <h3>Sombra</h3>
+          <p>Deja un sitio siempre a oscuras.</p>
+          <button id="mask" title="Marcar un sitio donde no debe caer luz">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M6.5 6.5l11 11" /></svg
+            ><span><b>Tapar</b><small>Donde no debe caer luz</small></span>
+          </button>
+        </div>
+      </div>
+      <div id="pproj" class="panel" hidden>
+        <h2>Prepara el proyector</h2>
+        <ol class="ck3">
+          <li id="pk1">
+            <b>Conéctalo como pantalla ampliada</b>
+            <p id="pone">
+              Ahora mismo tu ordenador solo ve una pantalla. En Mac: Ajustes del Sistema, Pantallas,
+              y usa el proyector como «Pantalla ampliada», no duplicada.
+            </p>
+          </li>
+          <li id="pk2">
+            <b>Abre la ventana del proyector</b>
+            <button class="pri full" id="open">Abrir proyector</button
+            ><button class="sm" id="pclose">Cerrar la ventana</button>
+          </li>
+          <li id="pk3">
+            <b>Llévala al proyector y haz clic dentro</b>
+            <p>Arrástrala por un lado de tu pantalla hasta que salga en la pared.</p>
+          </li>
+        </ol>
+        <p id="pok" class="note">
+          Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
+          ves entero, mueve el proyector ahora: después no se puede tocar.
+        </p>
+        <h3>Opcional: ver la pared aquí</h3>
+        <p>Con una foto de la rejilla proyectada, podrás dibujar encima de tu pared real.</p>
+        <button class="full" id="gph"></button>
+      </div>
+      <div id="pfit" class="panel" hidden>
+        <h2>Ajústalo a la pared</h2>
+        <p id="fwho" class="note"></p>
+        <div id="wrp">
+          <button class="card" data-mesh="0">
+            <svg viewBox="0 0 48 36">
+              <path d="M8 6l34 4-4 22-32-4z" />
+              <circle cx="8" cy="6" r="3.500" />
+              <circle cx="42" cy="10" r="3.500" />
+              <circle cx="38" cy="32" r="3.500" />
+              <circle cx="6" cy="28" r="3.500" /></svg
+            ><span><b>4 esquinas</b>Empieza por aquí: lleva cada esquina a su sitio.</span></button
+          ><button class="card" data-mesh="1">
+            <svg viewBox="0 0 48 36">
+              <path
+                d="M6 6q18-5 36 0v24q-18 5-36 0zM18 4q3 14 0 28M30 4q-3 14 0 28M6 14q18 4 36 0M6 22q18-3 36 0"
+              />
+              <circle cx="19" cy="15.500" r="3" />
+              <circle cx="29" cy="21" r="3" /></svg
+            ><span><b>Malla</b>Para relieves y curvas: mueve los puntos de dentro.</span>
+          </button>
+          <div id="mshn">
+            <span class="seg"
+              ><button class="sm" id="msh0" aria-label="Menos puntos">−</button
+              ><span id="msh"></span
+              ><button class="sm" id="msh1" aria-label="Más puntos">+</button></span
+            ><label class="ck"><input type="checkbox" id="mshs" />Curva suave</label>
+          </div>
+          <button class="sm" id="mshr">Enderezar</button>
+        </div>
+        <h3>Consejos</h3>
+        <ul>
+          <li>Mira la pared, no la pantalla.</li>
+          <li>También puedes llevar el ratón a la pared y arrastrar los puntos allí.</li>
+          <li>Elige un punto y muévelo poco a poco con las flechas.</li>
+        </ul>
+        <button class="sm" data-guide>Ver cómo se hace</button>
       </div>
       <div id="showp" hidden>
         <h2>¡Función!</h2>
@@ -125,17 +193,6 @@
     <main>
       <div id="bar">
         <div id="opts">
-          <div id="wrp" class="opt" hidden>
-            <span class="seg"
-              ><button class="sm" data-mesh="0">4 esquinas</button
-              ><button class="sm" data-mesh="1">Malla</button></span
-            ><span class="seg" id="mshn"
-              ><button class="sm" id="msh0" aria-label="Menos puntos">−</button
-              ><span id="msh"></span
-              ><button class="sm" id="msh1" aria-label="Más puntos">+</button></span
-            ><label class="ck" id="mshl"><input type="checkbox" id="mshs" />Curva suave</label
-            ><button class="sm" id="mshr">Enderezar</button>
-          </div>
           <div id="shs" role="group" aria-label="Forma" hidden></div>
           <div id="brush" hidden>
             <span class="seg"
@@ -166,6 +223,17 @@
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
+        <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
+          ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
+            Contenido</button
+          ><button
+            class="sm"
+            data-wall="white"
+            title="La pared se ilumina en blanco, para verla bien y dibujar encima"
+          >
+            Luz blanca
+          </button></span
+        >
         <span id="view"
           ><span class="seg" id="zm"
             ><button class="sm" id="z0" aria-label="Alejar">−</button
@@ -198,11 +266,12 @@
         ><canvas id="lup" width="340" height="340" hidden></canvas>
         <div id="empty">
           <div>
-            <h2>Esto es la pantalla de tu proyector</h2>
-            <p>Lo que pongas aquí sale en la pared, en el mismo sitio y al momento.</p>
+            <h2>¿Qué quieres proyectar?</h2>
+            <p>
+              Este rectángulo es la pantalla de tu proyector. Lo que pongas aquí sale en la pared.
+            </p>
             <div class="row">
-              <button id="eopn">Abrir proyector</button
-              ><label class="file pri"
+              <label class="file pri"
                 ><input type="file" accept="video/*,image/*" multiple id="e3" />Añadir vídeos o
                 imágenes</label
               ><label class="file"
@@ -509,6 +578,20 @@
         </details>
       </div>
     </section>
+    <dialog id="help" aria-labelledby="ht">
+      <button class="ic" id="hx" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div id="ha"></div>
+      <h2 id="ht"></h2>
+      <p id="hp"></p>
+      <div id="hq"></div>
+      <div class="hf">
+        <button id="hback">Atrás</button><span id="hd"></span
+        ><button class="pri" id="hnext"></button>
+      </div>
+      <button class="lnk" id="hfix">Tengo un problema</button>
+    </dialog>
     <dialog id="gdlg" aria-labelledby="gtit">
       <div class="gs">
         <h2 id="gtit">Foto de la pared</h2>

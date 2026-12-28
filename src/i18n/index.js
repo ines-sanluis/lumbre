@@ -70,8 +70,8 @@ export function init() {
       if (/\p{L}{2}/u.test(k) && !n.parentElement.closest('script,style,#lang,h1'))
         translatable.push([n, k, n.data.replace(/\s+/g, ' ').replace(k, '\u0001')]);
     }
-    $$('[placeholder],[aria-label]').forEach((event) =>
-      ['placeholder', 'aria-label'].forEach((a) => {
+    $$('[placeholder],[aria-label],[title]').forEach((event) =>
+      ['placeholder', 'aria-label', 'title'].forEach((a) => {
         const k = event.getAttribute(a);
         if (k && /\p{L}{2}/u.test(k) && event.id !== 'lang') translatable.push([event, k, a]);
       }),

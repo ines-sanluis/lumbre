@@ -19,6 +19,10 @@ scheduleSave(); // 4. autosave
 
 The data model is described in [core/types.js](../src/core/types.js).
 
+## Steps
+
+`state.step` is `projector`, `add`, `fit` or `show`. [ui/steps.js](../src/ui/steps.js) changes it with `setStep()`, which also sets `state.live` and `state.warping`. The step is written to `data-step` on the body, and the styles use it to lay out the columns. The guide is in [ui/guide.js](../src/ui/guide.js).
+
 ## Coordinates
 
 The canvas **is** the projector's screen. A position on it is a fixed position on the wall, so nothing has to be converted between the two windows except the scale.
@@ -37,7 +41,7 @@ When the projector goes full screen, the canvas takes its shape ([projector/canv
 
 Each layer has four corners (`quad`) and may have a `mesh` ([layers/mesh.js](../src/layers/mesh.js)), a grid of points in 0..1 of the quad. `layerMap(layer)` combines both into one function from the layer to the canvas. The renderer, the outlines and the hit tests all use it.
 
-[tools/warp.js](../src/tools/warp.js) is the Fit tool. A picture or a zone keeps its own mesh. Lines and groups are bent with a temporary cage: the nodes themselves move ([layers/bake.js](../src/layers/bake.js)), so lines stay sharp and editable. While nothing else touches them, every drag is recalculated from the state before the cage, so nothing degrades.
+[tools/warp.js](../src/tools/warp.js) is the Fit step. A picture or a zone keeps its own mesh. Lines and groups are bent with a temporary cage: the nodes themselves move ([layers/bake.js](../src/layers/bake.js)), so lines stay sharp and editable. While nothing else touches them, every drag is recalculated from the state before the cage, so nothing degrades.
 
 ## Photo of the wall
 

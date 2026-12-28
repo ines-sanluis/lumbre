@@ -16,7 +16,8 @@ test('every string used in the code has an English translation', async () => {
 
 test('switches between English and Spanish', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('#open')).toHaveText('Open projector');
+  await expect(page.locator('#next')).toHaveText('Next: fit');
+  await page.click('#menu summary');
   await page.click('[data-l="es"]');
-  await expect(page.locator('#open')).toHaveText('Abrir proyector');
+  await expect(page.locator('#next')).toHaveText('Siguiente: ajustar');
 });

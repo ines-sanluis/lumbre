@@ -233,7 +233,7 @@ body {
 .sc button.on {
   color: var(--ok);
 }
-body.live .ed {
+body:not([data-step=add]) .ed {
   display: none;
 }
 #iopt {
@@ -523,7 +523,7 @@ kbd {
   color: var(--tx);
 }
 body {
-  grid-template-columns: 86px minmax(0, 1fr) 316px;
+  grid-template-columns: 218px minmax(0, 1fr) 316px;
   grid-template-rows: 60px minmax(0, 1fr);
 }
 #top {
@@ -570,7 +570,6 @@ body {
 }
 input,
 textarea,
-#showp p,
 aside {
   background: var(--s1);
   border-right: 1px solid var(--ln);
@@ -605,45 +604,6 @@ aside {
   color: var(--tx);
   margin: 0 0 6px !important;
   line-height: 1.3;
-}
-#tools {
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-#tools button {
-  flex-direction: column;
-  gap: 3px;
-  border-color: transparent;
-  padding: 8px 2px 6px;
-  min-height: 58px;
-  font-size: 12px;
-  color: var(--mut);
-  border-radius: 12px;
-}
-#tools button:hover {
-  color: var(--tx);
-  background: var(--s2);
-}
-#tools button.on {
-  background: var(--btn);
-  color: var(--ink);
-}
-#tools svg {
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#tools hr {
-  width: 44px;
-  border: 0;
-  border-top: 1px solid var(--ln);
-  margin: 5px auto;
 }
 #bar,
 #bar {
@@ -968,7 +928,7 @@ label.file.sm {
 }
 @media (max-width: 820px) {
   body,
-  body.live {
+  body[data-step] {
     display: block;
     overflow: auto;
   }
@@ -979,16 +939,19 @@ label.file.sm {
   main {
     height: 78vh;
   }
-  #tools {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  #tools hr {
-    display: none;
-  }
 }
-body.live {
+body[data-step=show] {
   grid-template-columns: 330px minmax(0, 1fr) 316px;
+}
+body[data-step=fit] {
+  grid-template-columns: 330px minmax(0, 1fr) 270px;
+}
+body[data-step=projector] {
+  grid-template-columns: 380px minmax(0, 1fr);
+}
+body[data-step=projector] #stage,
+body[data-step=fit] #stage {
+  bottom: 18px;
 }
 .warn {
   color: #ffc845;
@@ -999,19 +962,6 @@ body.live {
 }
 #ndp,
 #brush,
-#wrp {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-#wrp {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-#wrp .ck {
-  margin: 0;
-}
 #msh {
   min-width: 52px;
   display: grid;
@@ -1097,84 +1047,596 @@ body.live {
   cursor: crosshair;
   min-height: 0;
 }
+#nav {
+  display: flex;
+  gap: 2px;
+}
+#nav button {
+  border-color: transparent;
+  padding: 4px 13px 4px 8px;
+  min-height: 38px;
+  color: var(--mut);
+}
+#nav i {
+  font-style: normal;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+#nav .cur {
+  background: var(--s2);
+  color: var(--tx);
+}
+#nav .cur i {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--ink);
+}
+#nav .done i {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--ink);
+}
+#menu {
+  position: relative;
+}
+#menu summary {
+  list-style: none;
+}
+#menu summary::-webkit-details-marker {
+  display: none;
+}
+#menu summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+#menu > div {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  z-index: 20;
+  width: 210px;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  background: var(--s2);
+  border: 1px solid var(--ln);
+  border-radius: 13px;
+  box-shadow: 0 12px 30px #0008;
+}
+#menu > div > button,
+#menu > div > label {
+  border-color: transparent;
+  justify-content: flex-start;
+}
+#menu #lang {
+  border-top: 1px solid var(--ln);
+  padding-top: 8px;
+}
+#menu #lang button {
+  flex: 1;
+}
+.panel {
+  padding: 20px;
+}
+.panel h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+.panel h3 {
+  font-size: 15px;
+  margin: 24px 0 6px;
+}
+.panel p,
+.panel ul {
+  margin: 0 0 10px;
+  color: var(--mut);
+  text-wrap: pretty;
+}
+.panel ul {
+  padding-left: 18px;
+}
+.panel li {
+  margin-bottom: 6px;
+}
+.panel p b {
+  color: var(--tx);
+}
+.note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--s2);
+}
+.panel .note {
+  color: var(--tx);
+}
+.ck3 {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: n;
+}
+.ck3 li {
+  counter-increment: n;
+  position: relative;
+  padding: 2px 0 12px 38px;
+}
+.ck3 li::before {
+  content: counter(n);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ln);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ck3 li.ok::before {
+  content: "\2713";
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--ink);
+}
+.ck3 li.bad::before {
+  content: "!";
+  background: #ffc845;
+  border-color: #ffc845;
+  color: var(--ink);
+}
+.ck3 p {
+  margin: 4px 0 0;
+}
+.ck3 button {
+  margin-top: 8px;
+}
+.card {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 13px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+.card span {
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.card b {
+  display: block;
+  color: var(--tx);
+  font-size: 15px;
+}
+.card svg {
+  width: 48px;
+  flex: none;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: 1.6;
+}
+.card circle {
+  fill: var(--s1);
+}
+.card.on {
+  background: var(--s2);
+}
+.card.on svg {
+  stroke: var(--ok);
+}
+#mshn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+#mshn .ck {
+  margin: 0;
+}
+#help {
+  width: min(640px, 94vw);
+  max-height: 94vh;
+  padding: 26px 30px 18px;
+  border: 1.5px solid var(--ln);
+  border-radius: 20px;
+  background: var(--s1);
+  color: var(--tx);
+  text-align: center;
+}
+#help::backdrop {
+  background: #000a;
+}
+#hx {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+#ha svg {
+  width: 100%;
+  display: block;
+  margin: 8px 0 18px;
+}
+#ha .w {
+  fill: #2a3a3e;
+}
+#ha .d {
+  fill: #4a6066;
+}
+#ha .sc,
+#ha .lit {
+  fill: #0a1012;
+}
+#ha .beam {
+  fill: #ffe9a81c;
+}
+#ha .k {
+  fill: #fff3cf;
+}
+#ha .s {
+  fill: #ffc845;
+}
+#ha .v {
+  fill: #ff6b86;
+}
+#ha .g,
+#ha .m {
+  fill: none;
+  stroke: #74e0b4;
+  stroke-width: 2;
+}
+#ha .rock {
+  fill: #6b5d55;
+}
+#ha .t {
+  fill: #6b5d55;
+}
+#ha .q {
+  fill: #74e0b440;
+  stroke: #74e0b4;
+  stroke-width: 2;
+}
+#ha .h {
+  fill: #0f1719;
+  stroke: #74e0b4;
+  stroke-width: 2.5;
+}
+#ha .n {
+  fill: none;
+  stroke: #38e0d0;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+#help h2 {
+  font-size: 23px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+#hp {
+  min-height: 72px;
+  margin: 0 auto;
+  max-width: 50ch;
+  color: var(--mut);
+  text-wrap: pretty;
+}
+#hq {
+  text-align: left;
+  margin-top: 14px;
+  max-height: 56vh;
+  overflow: auto;
+}
+#hq details {
+  border-top: 1px solid var(--ln);
+}
+#hq summary {
+  padding: 11px 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#hq p {
+  margin: 0 0 12px;
+  color: var(--mut);
+}
+.hf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+#hd {
+  display: flex;
+  gap: 7px;
+}
+#hd i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ln);
+}
+#hd .on {
+  background: var(--ok);
+}
+.lnk {
+  border: 0;
+  color: var(--mut);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: 6px;
+}
+@media (max-width: 1200px) {
+  #nav button:not(.cur) span {
+    display: none;
+  }
+}
+#wall {
+  flex: none;
+}
+#wall button {
+  white-space: nowrap;
+}
+#tools {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#tools button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 11px;
+  padding: 5px 9px;
+  min-height: 46px;
+  border-color: transparent;
+  font-weight: 400;
+}
+#tools button:hover {
+  background: #ffffff0d;
+}
+#tools button.on {
+  background: var(--btn);
+  color: var(--ink);
+}
+#tools span,
+#tools b,
+#tools small {
+  display: block;
+}
+#tools b {
+  line-height: 1.25;
+}
+#tools small {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--mut);
+}
+#tools .on small {
+  color: #4b5a5b;
+}
+#tools svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tg {
+  margin-top: 8px;
+  padding: 10px 4px 4px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 26%, transparent);
+}
+.tg h3 {
+  margin: 0 9px;
+  font-size: 15px;
+  color: var(--c);
+}
+.tg p {
+  margin: 1px 9px 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+#tools .tg button:not(.on) svg {
+  color: var(--c);
+}
+.tz {
+  --c: #74e0b4;
+}
+.td {
+  --c: #ffc845;
+}
+.tb {
+  --c: #a3b5b4;
+}
+#tools .tz svg {
+  fill: color-mix(in srgb, currentColor 28%, transparent);
+}
+#zpaint path {
+  fill: none;
+}
+@media (max-width: 1200px) {
+  body {
+    grid-template-columns: 190px minmax(0, 1fr) 290px;
+  }
+  .tg p {
+    display: none;
+  }
+}
+@media (max-width: 1300px) {
+  .th h2,
+  #trh {
+    display: none;
+  }
+  .th {
+    gap: 8px;
+  }
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>2.0.0</small></h1>
-      <span class="seg" role="group" aria-label="Modo"
-        ><button class="sm" id="medit">Montar</button
-        ><button class="sm" id="mlive">Función</button></span
-      >
-      <button class="sm" id="open"></button>
-      <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
-        ><button class="sm" data-wall="show">Contenido</button
-        ><button class="sm" data-wall="grid">Rejilla</button
-        ><button class="sm" data-wall="white">Luz blanca</button></span
-      >
-      <button class="sm" id="gph">Foto de la pared</button>
+      <h1>Lumbre <small>2.1.0</small></h1>
+      <nav id="nav" aria-label="Pasos">
+        <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
+        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
+      </nav>
       <span class="sp"></span>
-      <label class="file sm"><input type="file" accept=".json,.lumbre" id="fp" />Abrir copia</label
-      ><button class="sm" id="exp">Guardar copia</button
-      ><button class="sm" id="new">Proyecto nuevo</button>
-      <span id="lang" role="group" aria-label="Idioma / Language"
-        ><button class="sm" data-l="es" lang="es">ES</button
-        ><button class="sm" data-l="en" lang="en">EN</button></span
-      >
+      <button class="sm" id="pchip" title="Estado del proyector"></button>
+      <button class="sm" id="hopen">Guía</button>
+      <details id="menu">
+        <summary class="file sm">Proyecto</summary>
+        <div>
+          <button id="exp">Guardar copia</button
+          ><label class="file"
+            ><input type="file" accept=".json,.lumbre" id="fp" />Abrir copia</label
+          ><button id="new">Proyecto nuevo</button>
+          <span id="lang" role="group" aria-label="Idioma / Language"
+            ><button class="sm" data-l="es" lang="es">Español</button
+            ><button class="sm" data-l="en" lang="en">English</button></span
+          >
+        </div>
+      </details>
+      <button class="pri" id="next"></button>
     </header>
     <aside>
       <div id="tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical">
-        <button id="tsel">
-          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg><span>Mover</span>
+        <button id="tsel" title="Mover, cambiar de tamaño y girar">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg
+          ><span><b>Mover</b><small>Elegir, mover y girar</small></span>
         </button>
-        <button id="twarp">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M4 5c5 2 11-2 16 0-1.500 5 1 9 0 14-5-2-11 2-16 0 1.500-5-1-9 0-14zM4.500 12c5 1.500 10-1.500 15 0M12 5c-1 5 1 9 0 14"
-            /></svg
-          ><span>Ajustar</span>
-        </button>
-        <hr />
-        <button id="tshape">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="9" width="11" height="11" rx="1" />
-            <circle cx="15.5" cy="8.5" r="5" /></svg
-          ><span>Forma</span>
-        </button>
-        <button id="zone">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 6l14-2-2 15-12-3z" />
-            <circle cx="5" cy="6" r="1.800" />
-            <circle cx="19" cy="4" r="1.800" />
-            <circle cx="17" cy="19" r="1.800" />
-            <circle cx="5" cy="16" r="1.800" /></svg
-          ><span>Polígono</span>
-        </button>
-        <button id="zpaint">
-          <svg viewBox="0 0 24 24">
-            <path d="M20 4L10 14M8 13c-3 0-4 2-4 4 0 1.5-1 2-1 2 4 1 8 0 8-3 0-2-1-3-3-3z" /></svg
-          ><span>Pincel</span>
-        </button>
-        <hr />
-        <button id="nodes">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 18C6 8 12 16 13 9s5-3 6-4" />
-            <circle cx="5" cy="18" r="2" />
-            <circle cx="13" cy="10" r="2" />
-            <circle cx="19" cy="5" r="2" /></svg
-          ><span>Líneas</span>
-        </button>
-        <button id="pen">
-          <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" /></svg
-          ><span>A mano</span>
-        </button>
-        <hr />
-        <button id="mask">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <path d="M6.5 6.5l11 11" /></svg
-          ><span>Tapar</span>
-        </button>
+        <div class="tg tz" role="group" aria-label="Zonas">
+          <h3>Zonas</h3>
+          <p>Huecos que rellenas con un vídeo, una imagen o un efecto.</p>
+          <button id="tshape" title="Crear una zona con una forma: rectángulo, círculo, estrella…">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="9" width="11" height="11" rx="1" />
+              <circle cx="15.5" cy="8.5" r="5" /></svg
+            ><span><b>Forma</b><small>Rectángulo, círculo, estrella…</small></span></button
+          ><button id="zone" title="Crear una zona marcando sus esquinas">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 6l14-2-2 15-12-3z" />
+              <circle cx="5" cy="6" r="1.800" />
+              <circle cx="19" cy="4" r="1.800" />
+              <circle cx="17" cy="19" r="1.800" />
+              <circle cx="5" cy="16" r="1.800" /></svg
+            ><span><b>Polígono</b><small>Clic en cada esquina</small></span></button
+          ><button id="zpaint" title="Pintar una zona a mano">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 4L10 14M8 13c-3 0-4 2-4 4 0 1.5-1 2-1 2 4 1 8 0 8-3 0-2-1-3-3-3z" /></svg
+            ><span><b>Pincel</b><small>Pinta la zona a mano</small></span>
+          </button>
+        </div>
+        <div class="tg td" role="group" aria-label="Dibujo">
+          <h3>Dibujo</h3>
+          <p>Trazos de luz. No se rellenan.</p>
+          <button id="nodes" title="Marcar puntos que se unen en una línea">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 18C6 8 12 16 13 9s5-3 6-4" />
+              <circle cx="5" cy="18" r="2" />
+              <circle cx="13" cy="10" r="2" />
+              <circle cx="19" cy="5" r="2" /></svg
+            ><span><b>Líneas</b><small>Clic a clic, se unen solas</small></span></button
+          ><button id="pen" title="Dibujar una línea de luz a pulso">
+            <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" /></svg
+            ><span><b>A mano</b><small>Dibuja a pulso</small></span>
+          </button>
+        </div>
+        <div class="tg tb" role="group" aria-label="Sombra">
+          <h3>Sombra</h3>
+          <p>Deja un sitio siempre a oscuras.</p>
+          <button id="mask" title="Marcar un sitio donde no debe caer luz">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M6.5 6.5l11 11" /></svg
+            ><span><b>Tapar</b><small>Donde no debe caer luz</small></span>
+          </button>
+        </div>
+      </div>
+      <div id="pproj" class="panel" hidden>
+        <h2>Prepara el proyector</h2>
+        <ol class="ck3">
+          <li id="pk1">
+            <b>Conéctalo como pantalla ampliada</b>
+            <p id="pone">
+              Ahora mismo tu ordenador solo ve una pantalla. En Mac: Ajustes del Sistema, Pantallas,
+              y usa el proyector como «Pantalla ampliada», no duplicada.
+            </p>
+          </li>
+          <li id="pk2">
+            <b>Abre la ventana del proyector</b>
+            <button class="pri full" id="open">Abrir proyector</button
+            ><button class="sm" id="pclose">Cerrar la ventana</button>
+          </li>
+          <li id="pk3">
+            <b>Llévala al proyector y haz clic dentro</b>
+            <p>Arrástrala por un lado de tu pantalla hasta que salga en la pared.</p>
+          </li>
+        </ol>
+        <p id="pok" class="note">
+          Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
+          ves entero, mueve el proyector ahora: después no se puede tocar.
+        </p>
+        <h3>Opcional: ver la pared aquí</h3>
+        <p>Con una foto de la rejilla proyectada, podrás dibujar encima de tu pared real.</p>
+        <button class="full" id="gph"></button>
+      </div>
+      <div id="pfit" class="panel" hidden>
+        <h2>Ajústalo a la pared</h2>
+        <p id="fwho" class="note"></p>
+        <div id="wrp">
+          <button class="card" data-mesh="0">
+            <svg viewBox="0 0 48 36">
+              <path d="M8 6l34 4-4 22-32-4z" />
+              <circle cx="8" cy="6" r="3.500" />
+              <circle cx="42" cy="10" r="3.500" />
+              <circle cx="38" cy="32" r="3.500" />
+              <circle cx="6" cy="28" r="3.500" /></svg
+            ><span><b>4 esquinas</b>Empieza por aquí: lleva cada esquina a su sitio.</span></button
+          ><button class="card" data-mesh="1">
+            <svg viewBox="0 0 48 36">
+              <path
+                d="M6 6q18-5 36 0v24q-18 5-36 0zM18 4q3 14 0 28M30 4q-3 14 0 28M6 14q18 4 36 0M6 22q18-3 36 0"
+              />
+              <circle cx="19" cy="15.500" r="3" />
+              <circle cx="29" cy="21" r="3" /></svg
+            ><span><b>Malla</b>Para relieves y curvas: mueve los puntos de dentro.</span>
+          </button>
+          <div id="mshn">
+            <span class="seg"
+              ><button class="sm" id="msh0" aria-label="Menos puntos">−</button
+              ><span id="msh"></span
+              ><button class="sm" id="msh1" aria-label="Más puntos">+</button></span
+            ><label class="ck"><input type="checkbox" id="mshs" />Curva suave</label>
+          </div>
+          <button class="sm" id="mshr">Enderezar</button>
+        </div>
+        <h3>Consejos</h3>
+        <ul>
+          <li>Mira la pared, no la pantalla.</li>
+          <li>También puedes llevar el ratón a la pared y arrastrar los puntos allí.</li>
+          <li>Elige un punto y muévelo poco a poco con las flechas.</li>
+        </ul>
+        <button class="sm" data-guide>Ver cómo se hace</button>
       </div>
       <div id="showp" hidden>
         <h2>¡Función!</h2>
@@ -1218,17 +1680,6 @@ body.live {
     <main>
       <div id="bar">
         <div id="opts">
-          <div id="wrp" class="opt" hidden>
-            <span class="seg"
-              ><button class="sm" data-mesh="0">4 esquinas</button
-              ><button class="sm" data-mesh="1">Malla</button></span
-            ><span class="seg" id="mshn"
-              ><button class="sm" id="msh0" aria-label="Menos puntos">−</button
-              ><span id="msh"></span
-              ><button class="sm" id="msh1" aria-label="Más puntos">+</button></span
-            ><label class="ck" id="mshl"><input type="checkbox" id="mshs" />Curva suave</label
-            ><button class="sm" id="mshr">Enderezar</button>
-          </div>
           <div id="shs" role="group" aria-label="Forma" hidden></div>
           <div id="brush" hidden>
             <span class="seg"
@@ -1259,6 +1710,17 @@ body.live {
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
+        <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
+          ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
+            Contenido</button
+          ><button
+            class="sm"
+            data-wall="white"
+            title="La pared se ilumina en blanco, para verla bien y dibujar encima"
+          >
+            Luz blanca
+          </button></span
+        >
         <span id="view"
           ><span class="seg" id="zm"
             ><button class="sm" id="z0" aria-label="Alejar">−</button
@@ -1291,11 +1753,12 @@ body.live {
         ><canvas id="lup" width="340" height="340" hidden></canvas>
         <div id="empty">
           <div>
-            <h2>Esto es la pantalla de tu proyector</h2>
-            <p>Lo que pongas aquí sale en la pared, en el mismo sitio y al momento.</p>
+            <h2>¿Qué quieres proyectar?</h2>
+            <p>
+              Este rectángulo es la pantalla de tu proyector. Lo que pongas aquí sale en la pared.
+            </p>
             <div class="row">
-              <button id="eopn">Abrir proyector</button
-              ><label class="file pri"
+              <label class="file pri"
                 ><input type="file" accept="video/*,image/*" multiple id="e3" />Añadir vídeos o
                 imágenes</label
               ><label class="file"
@@ -1602,6 +2065,20 @@ body.live {
         </details>
       </div>
     </section>
+    <dialog id="help" aria-labelledby="ht">
+      <button class="ic" id="hx" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div id="ha"></div>
+      <h2 id="ht"></h2>
+      <p id="hp"></p>
+      <div id="hq"></div>
+      <div class="hf">
+        <button id="hback">Atrás</button><span id="hd"></span
+        ><button class="pri" id="hnext"></button>
+      </div>
+      <button class="lnk" id="hfix">Tengo un problema</button>
+    </dialog>
     <dialog id="gdlg" aria-labelledby="gtit">
       <div class="gs">
         <h2 id="gtit">Foto de la pared</h2>
@@ -1661,6 +2138,8 @@ body.live {
     projectorSvg: null,
     /** Cage around the lines or the group being fitted, or null. */
     cage: null,
+    /** True once something has been fitted to the wall. */
+    fitted: false,
     /** Next id for layers, media and groups. */
     nextId: 1,
     /** What is being dragged on the stage, or null. */
@@ -1954,8 +2433,6 @@ body.live {
     "Puntas y esquinas rectas": "Square ends and corners",
     "A\xF1adir dibujo (JSON)": "Add drawing (JSON)",
     "Proyector {size}": "Projector {size}",
-    Montar: "Set up",
-    Rejilla: "Grid",
     "Luz blanca": "White light",
     "Foto de la pared": "Photo of the wall",
     "Abrir copia": "Open a copy",
@@ -1965,8 +2442,6 @@ body.live {
     Malla: "Mesh",
     "Curva suave": "Smooth curve",
     Enderezar: "Straighten",
-    "Esto es la pantalla de tu proyector": "This is your projector's screen",
-    "Lo que pongas aqu\xED sale en la pared, en el mismo sitio y al momento.": "Whatever you put here shows up on the wall, in the same place and right away.",
     "Abrir proyector": "Open projector",
     "Tambi\xE9n puedes elegir un efecto de abajo o dibujar con las herramientas.": "You can also pick an effect below or draw with the tools.",
     "Enviar a Claude una imagen del lienzo para que sepa d\xF3nde est\xE1 cada cosa": "Send Claude a picture of the canvas so it knows where everything is",
@@ -1983,7 +2458,6 @@ body.live {
     "en la foto. Lo que quede fuera se recorta.": "in the photo. Whatever is outside gets cropped.",
     "Quitar la foto": "Remove the photo",
     "La foto es solo una gu\xEDa en esta pantalla. Nunca se proyecta.": "The photo is only a guide on this screen. It is never projected.",
-    Modo: "Mode",
     "En la pared": "On the wall",
     "Menos puntos": "Fewer points",
     "M\xE1s puntos": "More points",
@@ -1991,19 +2465,109 @@ body.live {
     "Se borrar\xE1 todo lo de este proyecto. \xBFEmpezar de nuevo?": "Everything in this project will be deleted. Start over?",
     "Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.": "Done: what you see is exactly what the projector covers. Draw on top.",
     "Falta la pantalla completa": "Not full screen yet",
-    "El proyector ya est\xE1 listo.": "The projector is ready.",
-    "Lleva la ventana del proyector a su pantalla y haz clic dentro, o pulsa F.": "Move the projector window to its screen and click inside it, or press F.",
-    "Elige qu\xE9 quieres ajustar: haz clic en ello.": "Click on what you want to fit.",
     "Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.": "Look at the wall and drag the points. Use the arrow keys for small steps.",
     "Aqu\xED aparecer\xE1 todo lo que a\xF1adas. Lo de arriba tapa lo de abajo.": "Everything you add will appear here. Layers on top cover the ones below.",
-    "Abre el proyector con el bot\xF3n de arriba.": "Open the projector with the button at the top.",
     "Arrastra para dibujar la forma. Con May\xFAsculas, sale proporcionada.": "Drag to draw the shape. Hold Shift to keep its proportions.",
     "Pinta la forma que quieras iluminar.": "Paint the shape you want to light up.",
     "Mant\xE9n pulsado y dibuja.": "Hold down and draw.",
     "As\xED se ve en la pared.": "This is how it looks on the wall.",
     "Este rect\xE1ngulo es la pantalla del proyector.": "This rectangle is the projector's screen.",
-    "Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, usa Ajustar.": "Drag to move. Corners: size. To match it to the wall, use Fit.",
-    "Luces de colores": "Colored lights"
+    "Luces de colores": "Colored lights",
+    A\u00F1adir: "Add",
+    Gu\u00EDa: "Guide",
+    Proyecto: "Project",
+    Espa\u00F1ol: "Espa\xF1ol",
+    English: "English",
+    "Prepara el proyector": "Get the projector ready",
+    "Con\xE9ctalo como pantalla ampliada": "Connect it as an extended display",
+    "Ahora mismo tu ordenador solo ve una pantalla. En Mac: Ajustes del Sistema, Pantallas, y usa el proyector como \xABPantalla ampliada\xBB, no duplicada.": "Right now your computer only sees one display. On a Mac: System Settings, Displays, and use the projector as an \u201CExtended display\u201D, not mirrored.",
+    "Abre la ventana del proyector": "Open the projector window",
+    "Cerrar la ventana": "Close the window",
+    "Ll\xE9vala al proyector y haz clic dentro": "Move it to the projector and click inside it",
+    "Arr\xE1strala por un lado de tu pantalla hasta que salga en la pared.": "Drag it past the edge of your screen until it shows up on the wall.",
+    "Listo. El borde de la rejilla en la pared es": "Ready. The border of the grid on the wall is",
+    "todo lo que puedes iluminar": "everything you can light up",
+    ". Si no lo ves entero, mueve el proyector ahora: despu\xE9s no se puede tocar.": ". If you cannot see all of it, move the projector now: after this it has to stay put.",
+    "Opcional: ver la pared aqu\xED": "Optional: see the wall here",
+    "Con una foto de la rejilla proyectada, podr\xE1s dibujar encima de tu pared real.": "With a photo of the projected grid, you can draw on top of your real wall.",
+    "Aj\xFAstalo a la pared": "Fit it to the wall",
+    "Empieza por aqu\xED: lleva cada esquina a su sitio.": "Start here: take each corner to its place.",
+    "Para relieves y curvas: mueve los puntos de dentro.": "For reliefs and curves: move the points inside.",
+    Consejos: "Tips",
+    "Mira la pared, no la pantalla.": "Look at the wall, not at the screen.",
+    "Tambi\xE9n puedes llevar el rat\xF3n a la pared y arrastrar los puntos all\xED.": "You can also take the mouse to the wall and drag the points there.",
+    "Elige un punto y mu\xE9velo poco a poco con las flechas.": "Pick a point and nudge it with the arrow keys.",
+    "Ver c\xF3mo se hace": "Show me how",
+    "\xBFQu\xE9 quieres proyectar?": "What do you want to project?",
+    "Este rect\xE1ngulo es la pantalla de tu proyector. Lo que pongas aqu\xED sale en la pared.": "This rectangle is your projector's screen. Whatever you put here shows up on the wall.",
+    Atr\u00E1s: "Back",
+    "Tengo un problema": "I have a problem",
+    Pasos: "Steps",
+    "Estado del proyector": "Projector status",
+    "Mover, cambiar de tama\xF1o y girar": "Move, resize and rotate",
+    "Crear una zona con una forma: rect\xE1ngulo, c\xEDrculo, estrella\u2026": "Create a zone with a shape: rectangle, circle, star\u2026",
+    "Crear una zona marcando sus esquinas": "Create a zone by clicking its corners",
+    "Pintar una zona a mano": "Paint a zone by hand",
+    "Marcar puntos que se unen en una l\xEDnea": "Click points that join into a line",
+    "Dibujar una l\xEDnea de luz a pulso": "Draw a line of light freehand",
+    "Marcar un sitio donde no debe caer luz": "Mark a place where no light should fall",
+    "La pared muestra tu proyecci\xF3n": "The wall shows your projection",
+    "La pared se ilumina en blanco, para verla bien y dibujar encima": "The wall is lit in white, to see it well and draw on it",
+    "Proyector cerrado": "Projector closed",
+    "Cambiar la foto": "Change the photo",
+    "Usar una foto de la pared": "Use a photo of the wall",
+    "Haz clic en lo que quieras ajustar.": "Click on what you want to fit.",
+    "Ajustando: {n}": "Fitting: {n}",
+    "{n} capas": "{n} layers",
+    "Lo que ves aqu\xED es lo que sale en la pared": "What you see here is what shows up on the wall",
+    "El rect\xE1ngulo del centro es la pantalla de tu proyector. Mueves algo en el ordenador y se mueve en la pared.": "The rectangle in the middle is your projector's screen. Move something on the computer and it moves on the wall.",
+    "1. Prepara el proyector": "1. Get the projector ready",
+    "Lumbre abre una ventana aparte. Ll\xE9vala al proyector y haz clic dentro para que llene la pantalla. Ver\xE1s una rejilla: su borde es todo lo que puedes iluminar.": "Lumbre opens a separate window. Move it to the projector and click inside it to fill the screen. You will see a grid: its border is everything you can light up.",
+    "2. A\xF1ade lo que quieras proyectar": "2. Add what you want to project",
+    "3. Aj\xFAstalo a la pared": "3. Fit it to the wall",
+    "Mira la pared, no la pantalla. Arrastra las cuatro esquinas hasta que coincidan con el objeto real. Puedes hacerlo en el ordenador o llevar el rat\xF3n a la pared.": "Look at the wall, not at the screen. Drag the four corners until they match the real object. Do it on the computer, or take the mouse to the wall.",
+    "Si tiene relieve, usa la malla": "If it is not flat, use the mesh",
+    "La malla a\xF1ade puntos por dentro. Mueve solo los que no encajen. Empieza con pocos y a\xF1ade m\xE1s si hacen falta.": "The mesh adds points inside. Move only the ones that are off. Start with a few and add more if you need them.",
+    "4. Funci\xF3n": "4. Show",
+    "Desaparecen los puntos y las l\xEDneas de ayuda, y queda solo tu proyecci\xF3n. Desde ah\xED la empiezas de cero, apagas la luz o cambias de escena.": "The points and helper lines go away, and only your projection is left. From there you start it over, turn the light off or change scenes.",
+    "Si algo no va": "If something is not working",
+    "No sale nada en la pared": "Nothing shows up on the wall",
+    "Comprueba en el paso 1 que las tres casillas est\xE1n marcadas. En Funci\xF3n, mira que la luz no est\xE9 apagada (tecla B). El negro no proyecta luz.": "Check that all three items in step 1 are ticked. In Show, make sure the light is not off (B key). Black projects no light.",
+    "En la pared veo mi escritorio": "I see my desktop on the wall",
+    "El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arr\xE1strala hasta que salga por el lado del proyector y haz clic dentro.": "The projector works, but Lumbre's window is still on your computer. Drag it until it comes out on the projector's side and click inside it.",
+    "No encuentro la ventana del proyector": "I cannot find the projector window",
+    "Puede estar detr\xE1s de otra. Ci\xE9rrala con el bot\xF3n del paso 1 y \xE1brela de nuevo: tu trabajo no se pierde.": "It may be behind another one. Close it with the button in step 1 and open it again: your work is not lost.",
+    "Se ve m\xE1s peque\xF1o que la pantalla del proyector": "It looks smaller than the projector's screen",
+    "Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca \xABoverscan\xBB en el men\xFA del proyector y ponlo a 0.": "It is not full screen: click the projector window and press F. If the edges are cut off, look for \u201Coverscan\u201D in the projector menu and set it to 0.",
+    "Se ha movido el proyector y ya no encaja nada": "The projector moved and nothing fits any more",
+    "En Ajustar, pulsa Cmd + A (Ctrl + A en Windows) para elegirlo todo y recoloca las cuatro esquinas a la vez.": "In Fit, press Cmd + A (Ctrl + A on Windows) to select everything and move the four corners at once.",
+    "Mis l\xEDneas negras no se ven": "My black lines do not show",
+    "Un proyector no puede proyectar negro. Usa blanco o un color vivo.": "A projector cannot project black. Use white or a bright color.",
+    "Lo he estropeado": "I messed it up",
+    "Cmd + Z deshace paso a paso. En Ajustar, Enderezar quita la deformaci\xF3n.": "Cmd + Z undoes step by step. In Fit, Straighten removes the distortion.",
+    Siguiente: "Next",
+    "El proyector est\xE1 cerrado. \xC1brelo en el paso 1.": "The projector is closed. Open it in step 1.",
+    "Esto es lo que cubre el proyector.": "This is what the projector covers.",
+    "As\xED se ve la rejilla. En la pared tiene que verse entera.": "This is the grid. You should see all of it on the wall.",
+    "Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, pasa a Ajustar.": "Drag to move. Corners: size. To match it to the wall, go to Fit.",
+    "Siguiente: a\xF1adir": "Next: add",
+    "Siguiente: ajustar": "Next: fit",
+    "Siguiente: funci\xF3n": "Next: show",
+    Zonas: "Zones",
+    "Huecos que rellenas con un v\xEDdeo, una imagen o un efecto.": "Areas you fill with a video, a picture or an effect.",
+    Dibujo: "Drawing",
+    "Trazos de luz. No se rellenan.": "Strokes of light. They are not filled.",
+    Sombra: "Shadow",
+    "Deja un sitio siempre a oscuras.": "Keeps a place always dark.",
+    "Rect\xE1ngulo, c\xEDrculo, estrella\u2026": "Rectangle, circle, star\u2026",
+    "Clic en cada esquina": "Click each corner",
+    "Pinta la zona a mano": "Paint the zone by hand",
+    "Clic a clic, se unen solas": "Click by click, they join up",
+    "Dibuja a pulso": "Draw freely",
+    "Donde no debe caer luz": "Where no light should fall",
+    "Elegir, mover y girar": "Select, move and rotate",
+    "Un v\xEDdeo, una imagen, un dibujo guardado o un efecto. A la izquierda tienes dos tipos de herramientas: Zonas, huecos que rellenas, y Dibujo, trazos de luz.": "A video, a picture, a saved drawing or an effect. On the left there are two kinds of tools: Zones, areas you fill, and Drawing, strokes of light.",
+    "La zona est\xE1 vac\xEDa: elige abajo con qu\xE9 rellenarla.": "This zone is empty: choose what to fill it with below."
   };
 
   // src/core/state.js
@@ -2015,13 +2579,15 @@ body.live {
     guide: null,
     layers: [],
     blockedAreas: [],
-    /** False while setting up, true during the show. */
+    /** 'projector', 'add', 'fit' or 'show'. Change it with setStep(). */
+    step: "projector",
+    /** True in the show step. */
     live: false,
     /** What the projector shows while setting up: 'show', 'grid' or 'white'. */
     wall: "show",
     selectedLayer: -1,
     darkPreview: false,
-    /** Fit tool: on, corners or mesh, selected handle and size for new meshes. */
+    /** Fit step: on, corners or mesh, selected handle and size for new meshes. */
     warping: false,
     meshMode: false,
     warpHandle: -1,
@@ -2144,8 +2710,8 @@ body.live {
       (t3 - t2) / 2
     ];
   }
-  function meshPoint(mesh, u, v) {
-    const { n, p, smooth } = mesh, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))), j = Math.max(0, Math.min(n - 1, Math.floor(v * n))), a = weights(u * n - i, smooth && u >= 0 && u <= 1), b = weights(v * n - j, smooth && v >= 0 && v <= 1);
+  function meshPoint(mesh2, u, v) {
+    const { n, p, smooth } = mesh2, i = Math.max(0, Math.min(n - 1, Math.floor(u * n))), j = Math.max(0, Math.min(n - 1, Math.floor(v * n))), a = weights(u * n - i, smooth && u >= 0 && u <= 1), b = weights(v * n - j, smooth && v >= 0 && v <= 1);
     const at = (x, y, k) => {
       if (x < 0) return 2 * at(0, y, k) - at(1, y, k);
       if (x > n) return 2 * at(n, y, k) - at(n - 1, y, k);
@@ -2163,15 +2729,15 @@ body.live {
       }
     return out;
   }
-  var resampleMesh = (mesh, n) => ({
-    ...mesh,
+  var resampleMesh = (mesh2, n) => ({
+    ...mesh2,
     n,
-    p: flatMesh(n).p.map(([u, v]) => meshPoint(mesh, u, v))
+    p: flatMesh(n).p.map(([u, v]) => meshPoint(mesh2, u, v))
   });
-  function layerMap({ quad, mesh }) {
+  function layerMap({ quad, mesh: mesh2 }) {
     const project = homography(UNIT_SQUARE, quad);
     if (!project) return null;
-    return mesh ? (u, v) => project(...meshPoint(mesh, u, v)).slice(0, 2) : (u, v) => project(u, v).slice(0, 2);
+    return mesh2 ? (u, v) => project(...meshPoint(mesh2, u, v)).slice(0, 2) : (u, v) => project(u, v).slice(0, 2);
   }
   function layerOutline(layer) {
     if (!layer.mesh) return layer.quad;
@@ -2339,9 +2905,9 @@ body.live {
       quad: box.quad,
       mesh: void 0,
       box: { x, y, w: right - x, h: bottom - y, area: quadArea(box.quad) },
-      before: layers.map(({ quad, mesh, lines, path, lineWidth }) => ({
+      before: layers.map(({ quad, mesh: mesh2, lines, path, lineWidth }) => ({
         quad,
-        mesh,
+        mesh: mesh2,
         lines,
         path,
         lineWidth
@@ -2397,14 +2963,15 @@ body.live {
   function moveHandle(index, point) {
     const target = warpTarget();
     if (!target) return;
+    runtime.fitted = true;
     if (state.meshMode) {
       const back = homography(target.quad, UNIT_SQUARE);
       if (!back) return;
-      const mesh = meshOf(target);
-      if (!mesh.p[index]) return;
+      const mesh2 = meshOf(target);
+      if (!mesh2.p[index]) return;
       target.mesh = {
-        ...mesh,
-        p: mesh.p.map((p, i) => i === index ? back(...point).slice(0, 2) : p)
+        ...mesh2,
+        p: mesh2.p.map((p, i) => i === index ? back(...point).slice(0, 2) : p)
       };
     } else {
       if (!target.quad[index]) return;
@@ -2439,7 +3006,7 @@ body.live {
     if (!target) return "";
     const map = layerMap(target);
     if (!map) return "";
-    const mesh = state.meshMode ? meshOf(target) : target.mesh, n = state.meshMode ? mesh.n : 1, steps = target.mesh ? 24 : 1, line = (f) => Array.from(
+    const mesh2 = state.meshMode ? meshOf(target) : target.mesh, n = state.meshMode ? mesh2.n : 1, steps = target.mesh ? 24 : 1, line = (f) => Array.from(
       { length: steps + 1 },
       (_, i) => canvasToStage(...map(...f(i / steps))).map((v) => v.toFixed(1))
     ).join(" ");
@@ -2460,20 +3027,22 @@ body.live {
     return h;
   }
   function renderWarp() {
-    $("#wrp").hidden = !state.warping;
     if (!state.warping) return;
-    const target = warpTarget(), mesh = target?.mesh, n = mesh?.n || state.meshSize;
+    const target = warpTarget(), group = state.groups.find((g) => g.id === state.selectedGroup), names = selectedLayers(), mesh2 = target?.mesh, n = mesh2?.n || state.meshSize;
+    $("#fwho").textContent = !target ? tr("Haz clic en lo que quieras ajustar.") : tr("Ajustando: {n}", {
+      n: group?.name || (names.length > 1 ? tr("{n} capas", { n: names.length }) : layerName(names[0]))
+    });
     $$("#wrp [data-mesh]").forEach(
       (b) => b.classList.toggle("on", !!+b.dataset.mesh === state.meshMode)
     );
-    $("#mshn").hidden = $("#mshl").hidden = !state.meshMode;
+    $("#mshn").hidden = !state.meshMode;
     $("#msh").textContent = n + " \xD7 " + n;
     $("#msh0").disabled = n <= MESH_SIZES[0];
     $("#msh1").disabled = n >= MESH_SIZES.at(-1);
-    $("#mshs").checked = mesh ? mesh.smooth : state.meshSmooth;
+    $("#mshs").checked = mesh2 ? mesh2.smooth : state.meshSmooth;
     $("#mshr").disabled = !target;
   }
-  var warpHint = () => !warpTarget() ? tr("Elige qu\xE9 quieres ajustar: haz clic en ello.") : tr("Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.");
+  var warpHint = () => !warpTarget() ? tr("Haz clic en lo que quieras ajustar.") : tr("Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.");
   function init2() {
     $$("#wrp [data-mesh]").forEach(
       (b) => b.onclick = () => {
@@ -2486,14 +3055,14 @@ body.live {
       const n = warpTarget()?.mesh?.n || state.meshSize, sizes = d > 0 ? MESH_SIZES.filter((s) => s > n) : MESH_SIZES.filter((s) => s < n).reverse();
       if (!sizes.length) return;
       state.meshSize = sizes[0];
-      changeMesh((mesh) => resampleMesh(mesh, state.meshSize));
+      changeMesh((mesh2) => resampleMesh(mesh2, state.meshSize));
     };
     $("#msh0").onclick = () => resize(-1);
     $("#msh1").onclick = () => resize(1);
     $("#mshs").onchange = (event) => {
       event.target.blur();
       state.meshSmooth = event.target.checked;
-      changeMesh((mesh) => ({ ...mesh, smooth: state.meshSmooth }));
+      changeMesh((mesh2) => ({ ...mesh2, smooth: state.meshSmooth }));
     };
     $("#mshr").onclick = () => {
       const target = warpTarget();
@@ -2746,44 +3315,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     };
   }
 
-  // src/layers/bulk.js
-  var isBulkSelection = () => selectedLayers().length > 1 || !!state.selectedGroup;
-  function editSelected(fn, cont) {
-    const selected = selectedLayers().filter((layer) => !layer.lock);
-    if (!selected.length) return;
-    if (!cont || !runtime.bulkUndoRecorded) recordUndo();
-    runtime.bulkUndoRecorded = !!cont;
-    selected.forEach(fn);
-    if (!cont) render();
-    scheduleSave();
-  }
-  function fillContentSelect(sel, mixed) {
-    const k = language + mixed + allContent().map((media) => media.id + mediaName(media)).join();
-    if (sel.dataset.k === k) return;
-    sel.dataset.k = k;
-    sel.textContent = "";
-    const op = (p, v, t) => {
-      const o = document.createElement("option");
-      o.value = v;
-      o.textContent = t;
-      p.append(o);
-      return o;
-    };
-    if (mixed) op(sel, "?", tr("Varios")).hidden = true;
-    op(sel, "", tr("Vac\xEDa"));
-    for (const [t, l] of [
-      [tr("Lo m\xEDo"), state.media],
-      [tr("Efectos"), EFFECT_KINDS.map((q) => mediaById("fx:" + q))]
-    ])
-      if (l.length) {
-        const g = document.createElement("optgroup");
-        g.label = t;
-        l.forEach((m) => op(g, m.id, mediaName(m)));
-        sel.append(g);
-      }
-  }
-  var contentFromValue = (v) => v === "" ? mediaById(null) : allContent().find((media) => String(media.id) === v);
-
   // src/render/masks.js
   function drawZoneMask(layer, n = 512) {
     const canvas = document.createElement("canvas");
@@ -2862,6 +3393,883 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return blockMask;
   }
 
+  // src/tools/zones.js
+  function closeArea() {
+    if (state.drawingZone) {
+      const q = state.areaPoints;
+      state.areaPoints = null;
+      state.drawingZone = false;
+      if (q && q.length > 2) addZoneFromPoints(q);
+      render();
+      return scheduleSave();
+    }
+    if (state.areaPoints && state.areaPoints.length > 2) {
+      recordUndo();
+      state.blockedAreas.push(state.areaPoints);
+      state.maskVersion++;
+    }
+    state.areaPoints = null;
+    render();
+    scheduleSave();
+  }
+  var nextZoneName = () => {
+    let n = 1;
+    while (state.layers.some(
+      (layer) => layer.name === tr("Zona {n}", {
+        n
+      })
+    ))
+      n++;
+    return tr("Zona {n}", {
+      n
+    });
+  };
+  function addZoneFromPoints(p) {
+    recordUndo();
+    const o = {
+      fit: "cover",
+      name: nextZoneName()
+    };
+    let q = null;
+    if (p.length === 4) {
+      const c = [0, 1].map((a) => p.reduce((t, v) => t + v[a], 0) / 4);
+      q = [...p].sort(
+        (a, b) => Math.atan2(a[1] - c[1], a[0] - c[0]) - Math.atan2(b[1] - c[1], b[0] - c[0])
+      );
+      let k = 0;
+      q.forEach((v, i) => {
+        if (v[0] + v[1] < q[k][0] + q[k][1]) k = i;
+      });
+      q = [...q.slice(k), ...q.slice(0, k)];
+      if (!q.every((a, i) => {
+        const b = q[(i + 1) % 4], d = q[(i + 2) % 4];
+        return (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]) > 0;
+      }))
+        q = null;
+    }
+    if (q) o.quad = q;
+    else {
+      const X = p.map((v) => v[0]), Y = p.map((v) => v[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x || 1, h = Math.max(...Y) - y || 1;
+      o.quad = rectQuad(x, y, w, h);
+      o.poly = p.map((v) => [(v[0] - x) / w, (v[1] - y) / h]);
+    }
+    addLayer(mediaById(null), o);
+  }
+  function init4() {
+    $("#pen").onclick = () => {
+      state.freehandPath = state.freehandPath ? null : [];
+      state.areaPoints = null;
+      render();
+    };
+    $("#zone").onclick = () => {
+      state.freehandPath = null;
+      const w = state.areaPoints && state.drawingZone;
+      state.areaPoints = w ? null : [];
+      state.drawingZone = !w;
+      render();
+    };
+    $("#mask").onclick = () => {
+      state.freehandPath = null;
+      const w = state.areaPoints && !state.drawingZone;
+      state.drawingZone = false;
+      state.areaPoints = w ? null : [];
+      render();
+    };
+    $("#unmask").onclick = () => {
+      recordUndo();
+      state.blockedAreas = [];
+      state.maskVersion++;
+      render();
+      scheduleSave();
+    };
+  }
+
+  // src/tools/brush.js
+  var brushRadius = () => +$("#bs").value * Math.max(state.canvasWidth, state.canvasHeight);
+  function startBrush(edit) {
+    state.areaPoints = state.freehandPath = null;
+    state.drawingZone = false;
+    state.brush = {
+      s: [],
+      e: false,
+      edit
+    };
+    if (edit) {
+      const P = edit.paint, project = homography(
+        [
+          [0, 0],
+          [P.w, 0],
+          [P.w, P.h],
+          [0, P.h]
+        ],
+        edit.quad
+      ), z = Math.sqrt(quadArea(edit.quad) / 2 / (P.w * P.h));
+      state.brush.s = P.s.map((q) => ({
+        e: q.e,
+        r: q.r * z,
+        p: q.p.map((p) => project(p[0], p[1]).slice(0, 2))
+      }));
+      edit.wasVisible = edit.on;
+      edit.on = false;
+    }
+    render();
+  }
+  function finishBrush(ok) {
+    const tool = state.brush;
+    if (!tool) return;
+    if (ok) {
+      const k = Math.min(1, 900 / Math.max(state.canvasWidth, state.canvasHeight)), canvas = document.createElement("canvas");
+      canvas.width = Math.round(state.canvasWidth * k);
+      canvas.height = Math.round(state.canvasHeight * k);
+      const ctx = canvas.getContext("2d", {
+        willReadFrequently: true
+      });
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(k, k);
+      drawBrushStrokes(ctx, tool.s);
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let a = 1e9, b = 1e9, m = -1, n = -1;
+      for (let j = 0; j < canvas.height; j++)
+        for (let i = 0; i < canvas.width; i++)
+          if (d[(j * canvas.width + i) * 4] > 127) {
+            a = Math.min(a, i);
+            m = Math.max(m, i);
+            b = Math.min(b, j);
+            n = Math.max(n, j);
+          }
+      if (m < 0) return toast(tr("Pinta algo antes de terminar."));
+      const x0 = a / k, y0 = b / k, w = (m + 1) / k - x0, h = (n + 1) / k - y0, paint = {
+        w,
+        h,
+        s: tool.s.map((q) => ({
+          e: q.e,
+          r: q.r,
+          p: q.p.map((p) => [+(p[0] - x0).toFixed(1), +(p[1] - y0).toFixed(1)])
+        }))
+      }, quad = rectQuad(x0, y0, w, h);
+      state.brush = null;
+      if (tool.edit) {
+        const e = tool.edit;
+        e.on = e.wasVisible;
+        recordUndo();
+        e.paint = paint;
+        e.quad = quad;
+        e.paintVersion = runtime.nextId++;
+        e.edge = null;
+        resizeEffectCanvas(e);
+      } else {
+        recordUndo();
+        addLayer(mediaById(null), {
+          quad,
+          paint,
+          fit: "cover",
+          name: nextZoneName()
+        });
+        toast(tr("Zona lista. Elige un efecto o un v\xEDdeo de la biblioteca."));
+      }
+      scheduleSave();
+    } else {
+      if (tool.edit) tool.edit.on = tool.edit.wasVisible;
+      state.brush = null;
+    }
+    render();
+  }
+  function init5() {
+    $("#zpaint").onclick = () => state.brush ? finishBrush(false) : startBrush();
+    $("#repaint").onclick = () => {
+      const layer = state.layers[state.selectedLayer];
+      if (layer && layer.paint) startBrush(layer);
+    };
+    $("#bok").onclick = () => finishBrush(true);
+    $("#bno").onclick = () => finishBrush(false);
+    $("#bp").onclick = () => {
+      state.brush.e = false;
+      render();
+    };
+    $("#be").onclick = () => {
+      state.brush.e = true;
+      render();
+    };
+  }
+
+  // src/tools/shapes.js
+  var SHAPE_NAMES = {
+    rect: "Rect\xE1ngulo",
+    round: "C\xEDrculo",
+    tri: "Tri\xE1ngulo",
+    rr: "Esquinas redondas",
+    arch: "Arco",
+    star: "Estrella",
+    heart: "Coraz\xF3n",
+    hex: "Hex\xE1gono"
+  };
+  var arcPoints = (x, y, a, b, c, d, n = 14) => Array.from(
+    {
+      length: n + 1
+    },
+    (_, i) => {
+      const t = c + (d - c) * i / n;
+      return [x + a * Math.cos(t), y + b * Math.sin(t)];
+    }
+  );
+  var normalizePoints = (P) => {
+    const X = P.map((p) => p[0]), Y = P.map((p) => p[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x, h = Math.max(...Y) - y;
+    return P.map((p) => [(p[0] - x) / w, (p[1] - y) / h]);
+  };
+  function shapeOutline(k, asp = 1) {
+    const H = Math.PI / 2;
+    if (k === "tri")
+      return [
+        [0.5, 0],
+        [1, 1],
+        [0, 1]
+      ];
+    if (k === "hex") return normalizePoints(arcPoints(0, 0, 1, 1, 0, Math.PI * 2, 6).slice(0, 6));
+    if (k === "star")
+      return normalizePoints(
+        Array.from(
+          {
+            length: 10
+          },
+          (_, i) => {
+            const q = i % 2 ? 0.42 : 1, t = -H + i * Math.PI / 5;
+            return [q * Math.cos(t), q * Math.sin(t)];
+          }
+        )
+      );
+    if (k === "heart")
+      return normalizePoints(
+        Array.from(
+          {
+            length: 70
+          },
+          (_, i) => {
+            const t = i / 70 * Math.PI * 2;
+            return [
+              16 * Math.sin(t) ** 3,
+              -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+            ];
+          }
+        )
+      );
+    if (k === "arch") {
+      const b = Math.min(0.95, 0.5 * asp);
+      return [...arcPoints(0.5, b, 0.5, b, Math.PI, Math.PI * 2, 40), [1, 1], [0, 1]];
+    }
+    if (k === "rr") {
+      const q = 0.18, a = asp > 1 ? q / asp : q, b = asp > 1 ? q : q * asp;
+      return [
+        ...arcPoints(a, b, a, b, 2 * H, 3 * H),
+        ...arcPoints(1 - a, b, a, b, 3 * H, 4 * H),
+        ...arcPoints(1 - a, 1 - b, a, b, 0, H),
+        ...arcPoints(a, 1 - b, a, b, H, 2 * H)
+      ];
+    }
+    return k === "round" ? arcPoints(0.5, 0.5, 0.5, 0.5, 0, Math.PI * 2, 72).slice(0, 72) : [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1]
+    ];
+  }
+  function shapeBox(k, a, b, even) {
+    let x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]);
+    if (even) {
+      w = h = Math.max(w, h);
+      if (b[0] < a[0]) x = a[0] - w;
+      if (b[1] < a[1]) y = a[1] - h;
+    }
+    return {
+      x,
+      y,
+      w,
+      h,
+      k
+    };
+  }
+  function addShapeZone(k, q) {
+    recordUndo();
+    const o = {
+      quad: rectQuad(q.x, q.y, q.w, q.h),
+      fit: "cover",
+      name: nextZoneName()
+    };
+    if (k === "round") o.round = true;
+    else if (k !== "rect") o.poly = shapeOutline(k, q.w / q.h);
+    state.shapeTool = null;
+    addLayer(mediaById(null), o);
+    scheduleSave();
+  }
+  function init6() {
+    for (const k in SHAPE_NAMES) {
+      const button = document.createElement("button");
+      button.dataset.sh = k;
+      button.innerHTML = '<svg viewBox="-2 -2 28 28" aria-hidden="true"><polygon points="' + shapeOutline(k, k === "arch" ? 0.8 : 1).map((p) => {
+        const X = k === "arch" ? 0.1 + p[0] * 0.8 : p[0];
+        return (X * 24).toFixed(1) + "," + (p[1] * (k === "rect" ? 17 : 24) + (k === "rect" ? 3.5 : 0)).toFixed(1);
+      }).join(" ") + '"/></svg>';
+      button.onclick = () => {
+        if (state.lineTool) finishLines("quiet");
+        if (state.brush) finishBrush(state.brush.s.length > 0);
+        state.areaPoints = state.freehandPath = null;
+        state.drawingZone = false;
+        state.shapeTool = runtime.lastShape = k;
+        render();
+      };
+      $("#shs").append(button);
+    }
+  }
+
+  // src/stage/overlay.js
+  function renderOverlay() {
+    if (state.step === "projector") {
+      overlaySvg.innerHTML = "";
+      overlaySvg.style.cursor = "default";
+      return;
+    }
+    let h = "";
+    const out = (layer, c) => {
+      let P = layerOutline(layer);
+      if (layer.poly || layer.round) {
+        const project = layerMap(layer);
+        if (project)
+          P = (layer.poly || Array.from(
+            {
+              length: 40
+            },
+            (_, i) => [
+              0.5 + 0.5 * Math.cos(i / 40 * 6.2832),
+              0.5 + 0.5 * Math.sin(i / 40 * 6.2832)
+            ]
+          )).map((q) => project(q[0], q[1]));
+      }
+      return `<polygon points="${P.map((p) => canvasToStage(p[0], p[1])).join(" ")}" fill="none" stroke="${c}" stroke-width="2" pointer-events="none"/>`;
+    };
+    if (!state.warping || state.live)
+      state.layers.forEach((layer, k) => {
+        if (layer.on && !coversCanvas(layer) && (state.live || layer.poly || layer.round))
+          h += out(layer, k === state.selectedLayer ? "#74e0b4" : "#a3b5b480");
+      });
+    if (runtime.dropTarget)
+      h += out(runtime.dropTarget, "#ffc845").replace('stroke-width="2"', 'stroke-width="6"');
+    if (!state.live) {
+      h += warpOverlay();
+      state.blockedAreas.forEach(
+        (m) => h += `<polygon points="${m.map((p) => canvasToStage(...p)).join(" ")}" fill="#0008" stroke="#a3b5b4" stroke-dasharray="6 5"/>`
+      );
+      if (state.shapeTool && runtime.drag && runtime.drag.kind === "shape") {
+        const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
+        if (q.w && q.h)
+          h += `<polygon points="${shapeOutline(state.shapeTool, q.w / q.h).map((p) => canvasToStage(q.x + p[0] * q.w, q.y + p[1] * q.h)).join(" ")}" fill="#74e0b433" stroke="#74e0b4" stroke-width="2.5"/>`;
+      }
+      if (state.lineTool) {
+        const tool = state.lineTool, lz = runtime.drag && runtime.drag.kind === "node", pl = (q) => q.map((p) => canvasToStage(p[0], p[1]).map((v) => v.toFixed(1))).join(" ");
+        tool.L.forEach((l) => {
+          if (l.n.length > 1)
+            for (const [c, w] of [
+              ["#000", 6],
+              ["#38e0d0", 3]
+            ])
+              h += `<polyline points="${pl(joinSegments(lineSegments(l, tool.join, lz)))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        });
+        const C = currentLine().n;
+        if (C.length && tool.at && !lz)
+          h += `<polyline points="${pl([C[C.length - 1], tool.at])}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+        tool.L.forEach(
+          (l, i) => l.n.forEach((p, j) => {
+            const a = canvasToStage(p[0], p[1]), on = tool.a && tool.a[0] === i && tool.a[1] === j, f = i === tool.L.length - 1 && !j && l.n.length > 2;
+            h += `<circle cx="${a[0]}" cy="${a[1]}" r="${f ? 8 : on ? 7 : 5}" fill="${on ? "#fff" : f ? "#74e0b4" : "#0f1719"}" stroke="${on ? "#ff6b86" : "#fff"}" stroke-width="2"/>`;
+          })
+        );
+      }
+      if (state.brush) {
+        const tool = state.brush, g = (q) => {
+          const c = q.e ? "#000" : "#fff", w = q.r * 2 * view.s;
+          return q.p.length < 2 ? `<circle cx="${canvasToStage(...q.p[0])[0]}" cy="${canvasToStage(...q.p[0])[1]}" r="${w / 2}" fill="${c}"/>` : `<polyline points="${q.p.map((p) => canvasToStage(p[0], p[1]).map((v) => v.toFixed(1))).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        };
+        h += `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="9999" height="9999">${tool.s.map(g).join("")}</mask><rect width="9999" height="9999" fill="#74e0b4" fill-opacity=".6" mask="url(#bm)"/>`;
+        if (tool.at) {
+          const a = canvasToStage(...tool.at);
+          h += `<circle cx="${a[0]}" cy="${a[1]}" r="${brushRadius() * view.s}" fill="none" stroke="${tool.e ? "#ff6b86" : "#fff"}" stroke-width="2"/>`;
+        }
+      }
+      if (state.freehandPath && state.freehandPath.length)
+        for (const [color, width] of [
+          ["#000", 8],
+          ["#ffc845", 4]
+        ])
+          h += `<polyline points="${state.freehandPath.map((p) => canvasToStage(...p)).join(" ")}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+      const layer = state.warping ? null : selectionBox();
+      if (runtime.multiSelection.size > 1 && !state.selectedGroup)
+        state.layers.forEach((i) => {
+          if (runtime.multiSelection.has(i.id) && !coversCanvas(i)) h += out(i, "#74e0b4");
+        });
+      if (layer && !state.areaPoints && !state.freehandPath && !state.brush && !state.lineTool && !state.shapeTool) {
+        const q = layer.quad.map((p) => canvasToStage(...p));
+        h += `<polygon data-m="1" points="${q.join(" ")}" fill="transparent" stroke="#74e0b4" stroke-width="2" style="cursor:move"/>`;
+        const mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2, ex = q[1][0] - q[0][0], ey = q[1][1] - q[0][1], el = Math.hypot(ex, ey) || 1, sd = my - 36 * Math.abs(ex) / el < 4 && ex > 0 ? -1 : 1, rx = mx + ey / el * 36 * sd, ry = my - ex / el * 36 * sd;
+        if (!layer.lock)
+          h += `<path d="M${mx} ${my}L${rx} ${ry}" stroke="#74e0b4" stroke-width="2"/><circle data-r="1" cx="${rx}" cy="${ry}" r="12" fill="#74e0b4" stroke="#0f1719" stroke-width="2" style="cursor:grab"/><path d="M${rx - 4.5} ${ry + 2.5}a5 5 0 1 1 6.5 2.500M${rx - 6.5} ${ry - 1.5}l2 4 4-1.500" fill="none" stroke="#0f1719" stroke-width="1.8" stroke-linecap="round" pointer-events="none"/>`;
+        if (!layer.lock)
+          q.forEach((a, i) => {
+            const b = q[(i + 1) % 4], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
+            if (L > 64)
+              h += `<rect data-e="${i}" x="${(a[0] + b[0]) / 2 - 7}" y="${(a[1] + b[1]) / 2 - 7}" width="14" height="14" rx="4" fill="#0f1719" stroke="#74e0b4" stroke-width="2.5" style="cursor:move"/>`;
+          });
+        if (!layer.lock)
+          q.forEach(
+            (p, i) => h += `<circle data-c="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="#0f1719" stroke="#74e0b4" stroke-width="3" style="cursor:nwse-resize"/>`
+          );
+      }
+      if (state.areaPoints) {
+        const q = state.areaPoints.map((p) => canvasToStage(...p));
+        h += `<polyline points="${q.join(" ")}" fill="#0008" stroke="#fff" stroke-width="2"/>`;
+        q.forEach(
+          (p, i) => h += `<circle cx="${p[0]}" cy="${p[1]}" r="${i ? 5 : 9}" fill="${i ? "#fff" : "#74e0b4"}"/>`
+        );
+      }
+    }
+    overlaySvg.innerHTML = h;
+    overlaySvg.style.cursor = state.lineTool || state.shapeTool ? "crosshair" : state.brush ? "none" : state.areaPoints || state.freehandPath ? "crosshair" : "default";
+  }
+  function showLoupe(x, y) {
+    if (!state.lineTool) {
+      loupeCanvas.hidden = true;
+      return;
+    }
+    loupeCanvas.hidden = false;
+    const ctx = loupeCanvas.getContext("2d"), r = Math.max(state.canvasWidth, state.canvasHeight) * 0.035 / (state.lineTool ? Math.max(1, state.zoom * 0.8) : 1);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, 340, 340);
+    drawScene(ctx, x - r, y - r, 2 * r, 2 * r, 340, 340);
+    ctx.strokeStyle = "#ff6b86";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(170, 120);
+    ctx.lineTo(170, 220);
+    ctx.moveTo(120, 170);
+    ctx.lineTo(220, 170);
+    ctx.stroke();
+    const [a, b] = canvasToStage(x, y);
+    loupeCanvas.style.left = (a + 200 > stageEl.clientWidth ? a - 200 : a + 30) + "px";
+    loupeCanvas.style.top = Math.max(0, Math.min(stageEl.clientHeight - 170, b - 190)) + "px";
+  }
+
+  // src/tools/lines.js
+  function startLines(edit) {
+    if (state.brush) finishBrush(state.brush.s.length > 0);
+    state.areaPoints = state.freehandPath = null;
+    state.drawingZone = false;
+    if (!state.guide) resetGrooves();
+    const f = edit && homography(rectQuad(0, 0, state.canvasWidth, state.canvasHeight), edit.quad);
+    state.lineTool = {
+      L: edit ? edit.lines.map((l) => ({
+        n: l.n.map((p) => f(p[0], p[1]).slice(0, 2)),
+        c: l.c
+      })) : [
+        {
+          n: [],
+          c: false
+        }
+      ],
+      join: edit ? edit.join || "curva" : $("#ndj").value,
+      edit,
+      a: null,
+      h: []
+    };
+    if (edit) {
+      edit.wasVisible = edit.on;
+      edit.on = false;
+      state.lineTool.L.push({
+        n: [],
+        c: false
+      });
+    }
+    $("#ndj").value = state.lineTool.join;
+    render();
+  }
+  var recordLineUndo = () => {
+    state.lineTool.h.push(JSON.stringify(state.lineTool.L));
+    if (state.lineTool.h.length > 200) state.lineTool.h.shift();
+  };
+  var currentLine = () => state.lineTool.L[state.lineTool.L.length - 1];
+  var startNewLine = () => {
+    if (currentLine().n.length) {
+      if (currentLine().n.length < 2) return;
+      recordLineUndo();
+      state.lineTool.L.push({
+        n: [],
+        c: false
+      });
+      state.lineTool.a = null;
+    }
+    renderOverlay();
+  };
+  function finishLines(ok) {
+    const tool = state.lineTool;
+    if (!tool) return;
+    const Q = tool.L.filter((l) => l.n.length > 1);
+    if (ok && !Q.length) {
+      if (ok !== "quiet") return toast(tr("Marca al menos dos puntos."));
+      ok = false;
+    }
+    if (ok) {
+      const ln = Q.map((l) => ({
+        n: l.n.map((p) => p.map((v) => +v.toFixed(1))),
+        c: l.c
+      }));
+      if (tool.join === "surco")
+        ln.forEach((l) => {
+          l.s = lineSegments(
+            {
+              n: l.n,
+              c: l.c
+            },
+            "surco"
+          ).map((q) => q.map((p) => p.map((v) => +v.toFixed(1))));
+        });
+      state.lineTool = null;
+      loupeCanvas.hidden = true;
+      if (tool.edit) {
+        const e = tool.edit;
+        e.on = e.wasVisible;
+        recordUndo();
+        e.lines = ln;
+        e.join = tool.join;
+        e.quad = rectQuad(0, 0, state.canvasWidth, state.canvasHeight);
+      } else {
+        recordUndo();
+        const n = state.layers.filter((layer) => layer.lines).length;
+        addLayer(
+          {
+            id: null,
+            kind: "trazo"
+          },
+          {
+            lines: ln,
+            join: tool.join,
+            style: "fija",
+            lineWidth: 35e-4,
+            color: "#38e0d0",
+            name: tr("L\xEDneas") + (n ? " " + (n + 1) : "")
+          }
+        );
+        toast(tr("L\xEDneas listas. Cambia el color, el grosor o la animaci\xF3n a la derecha."));
+      }
+      scheduleSave();
+    } else {
+      if (tool.edit) tool.edit.on = tool.edit.wasVisible;
+      state.lineTool = null;
+      loupeCanvas.hidden = true;
+    }
+    render();
+  }
+  function nodeAt(p) {
+    let b = null, d = 11 / view.s;
+    state.lineTool.L.forEach(
+      (l, i) => l.n.forEach((q, j) => {
+        const z = distance(p, q);
+        if (z < d) {
+          d = z;
+          b = [i, j];
+        }
+      })
+    );
+    return b;
+  }
+  function onLinesPointerDown(event) {
+    const point = eventToCanvas(event), tool = state.lineTool;
+    if (point[0] < 0 || point[1] < 0 || point[0] > state.canvasWidth || point[1] > state.canvasHeight)
+      return;
+    const k = nodeAt(point), C = currentLine();
+    if (k) {
+      if (k[0] === tool.L.length - 1 && k[1] === 0 && C.n.length > 2) {
+        recordLineUndo();
+        C.c = true;
+        tool.L.push({
+          n: [],
+          c: false
+        });
+        tool.a = null;
+        return renderOverlay();
+      }
+      recordLineUndo();
+      tool.a = k;
+      runtime.drag = {
+        kind: "node"
+      };
+      return renderOverlay();
+    }
+    if (event.shiftKey) {
+      let best = null, d = 14 / view.s;
+      tool.L.forEach(
+        (l, i) => lineSegments(l, tool.join, true).forEach(
+          (s, j) => s.forEach((q) => {
+            const z = distance(point, q);
+            if (z < d) {
+              d = z;
+              best = [i, j + 1];
+            }
+          })
+        )
+      );
+      tool.L.forEach((l, i) => {
+        const m = l.n.length;
+        for (let j = 0; j < m - 1 + (l.c ? 1 : 0); j++) {
+          const a = l.n[j], b = l.n[(j + 1) % m], D = distance(a, b) || 1, t = Math.max(
+            0,
+            Math.min(
+              1,
+              ((point[0] - a[0]) * (b[0] - a[0]) + (point[1] - a[1]) * (b[1] - a[1])) / D / D
+            )
+          ), z = distance(point, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+          if (z < d) {
+            d = z;
+            best = [i, j + 1];
+          }
+        }
+      });
+      if (best) {
+        recordLineUndo();
+        tool.L[best[0]].n.splice(best[1], 0, point);
+        tool.a = best;
+        runtime.drag = {
+          kind: "node"
+        };
+      }
+      return renderOverlay();
+    }
+    recordLineUndo();
+    C.n.push(point);
+    tool.a = [tool.L.length - 1, C.n.length - 1];
+    runtime.drag = {
+      kind: "node"
+    };
+    renderOverlay();
+  }
+  function onLinesKeyDown(event, k) {
+    const tool = state.lineTool;
+    if ((event.metaKey || event.ctrlKey) && k === "z") {
+      event.preventDefault();
+      const h = tool.h.pop();
+      if (h) {
+        tool.L = JSON.parse(h);
+        tool.a = null;
+      }
+      return renderOverlay();
+    }
+    if (event.metaKey || event.ctrlKey) return;
+    if (k === "enter") {
+      event.preventDefault();
+      return startNewLine();
+    }
+    if (k === "escape") return finishLines(false);
+    if ((k === "delete" || k === "backspace") && tool.a) {
+      event.preventDefault();
+      recordLineUndo();
+      const l = tool.L[tool.a[0]];
+      l.n.splice(tool.a[1], 1);
+      if (l.n.length < 3) l.c = false;
+      tool.a = null;
+      if (!tool.L[tool.L.length - 1] || tool.L[tool.L.length - 1].c)
+        tool.L.push({
+          n: [],
+          c: false
+        });
+      return renderOverlay();
+    }
+    const ar = {
+      arrowleft: [-1, 0],
+      arrowright: [1, 0],
+      arrowup: [0, -1],
+      arrowdown: [0, 1]
+    }[k];
+    if (ar && tool.a) {
+      event.preventDefault();
+      recordLineUndo();
+      const q = tool.L[tool.a[0]].n[tool.a[1]], m = (event.shiftKey ? 8 : 1) / view.s;
+      q[0] += ar[0] * m;
+      q[1] += ar[1] * m;
+      renderOverlay();
+    }
+    if (k === "+" || k === "-") $(k === "+" ? "#z2" : "#z0").click();
+  }
+  function init7() {
+    $("#nodes").onclick = () => state.lineTool ? finishLines("quiet") : startLines();
+    $("#nedit").onclick = () => {
+      const layer = state.layers[state.selectedLayer];
+      if (layer && layer.lines) startLines(layer);
+    };
+    $("#ndok").onclick = () => finishLines(true);
+    $("#ndno").onclick = () => finishLines(false);
+    $("#ndn").onclick = startNewLine;
+    $("#ndc").onclick = () => {
+      const c = currentLine();
+      if (c.n.length > 2) {
+        recordLineUndo();
+        c.c = true;
+        state.lineTool.L.push({
+          n: [],
+          c: false
+        });
+        state.lineTool.a = null;
+        renderOverlay();
+      }
+    };
+    $("#ndj").onchange = (event) => {
+      if (state.lineTool) {
+        state.lineTool.join = event.target.value;
+        event.target.blur();
+        renderOverlay();
+      }
+    };
+  }
+
+  // src/tools/tools.js
+  function cancelTools() {
+    if (state.lineTool) finishLines("quiet");
+    if (state.brush) finishBrush(state.brush.s.length > 0);
+    state.shapeTool = state.areaPoints = state.freehandPath = null;
+    state.drawingZone = false;
+    state.warpHandle = -1;
+  }
+  function init8() {
+    $("#tools").addEventListener(
+      "click",
+      () => {
+        if (!isGenerating) $("#ai").hidden = true;
+      },
+      true
+    );
+    $("#tsel").onclick = () => {
+      cancelTools();
+      render();
+    };
+    $("#tshape").onclick = () => {
+      const w = state.shapeTool;
+      cancelTools();
+      state.shapeTool = w ? null : runtime.lastShape;
+      render();
+    };
+    for (const q of ["#zone", "#zpaint", "#nodes", "#aib", "#pen", "#mask", "#repaint"])
+      $(q).addEventListener(
+        "click",
+        () => {
+          state.shapeTool = null;
+          if (state.lineTool && q !== "#nodes") finishLines("quiet");
+          if (state.brush && q !== "#zpaint") finishBrush(state.brush.s.length > 0);
+        },
+        true
+      );
+  }
+
+  // src/ui/steps.js
+  var STEPS = ["projector", "add", "fit", "show"];
+  function setStep(step) {
+    cancelTools();
+    state.step = step;
+    state.live = step === "show";
+    state.warping = step === "fit";
+    state.wall = "show";
+    state.blackout = false;
+    state.editInside = false;
+    loupeCanvas.hidden = true;
+    if (step !== "add") $("#ai").hidden = true;
+    if (step === "fit" && !selectedLayers().length) {
+      const ids = new Set(state.layers.map((layer) => layer.groupId || layer.id));
+      if (ids.size === 1) {
+        if (state.layers[0].groupId) selectGroup(state.layers[0].groupId);
+        else state.selectedLayer = 0;
+      }
+    }
+    if (step === "show") {
+      if (state.selectedLayer < 0)
+        state.selectedLayer = state.layers.findIndex((layer) => !coversCanvas(layer));
+      if (state.layers.length && state.layers.every(isEmptyZone))
+        toast(tr("Pon algo en tus zonas: est\xE1n vac\xEDas."));
+    }
+    render();
+  }
+  var showWorkspace = () => state.step === "projector" && setStep("add");
+  function renderSteps() {
+    const done = {
+      projector: isProjectorFullscreen(),
+      add: state.layers.some((layer) => !isEmptyZone(layer)),
+      fit: runtime.fitted
+    };
+    document.body.dataset.step = state.step;
+    $$("#nav button").forEach((b, i) => {
+      const step = STEPS[i], current = step === state.step;
+      b.className = current ? "cur" : done[step] ? "done" : "";
+      b.toggleAttribute("aria-current", current);
+      b.firstElementChild.textContent = done[step] && !current ? "\u2713" : i + 1;
+    });
+    for (const [id, step] of [
+      ["#pproj", "projector"],
+      ["#tools", "add"],
+      ["#pfit", "fit"],
+      ["#showp", "show"]
+    ])
+      $(id).hidden = state.step !== step;
+    $("#lay").hidden = state.step === "projector";
+    $("#tray").hidden = state.step === "projector" || state.step === "fit";
+    const next = STEPS[STEPS.indexOf(state.step) + 1];
+    $("#next").hidden = !next;
+    if (next)
+      $("#next").textContent = {
+        add: tr("Siguiente: a\xF1adir"),
+        fit: tr("Siguiente: ajustar"),
+        show: tr("Siguiente: funci\xF3n")
+      }[next];
+  }
+  function init9() {
+    $$("#nav button").forEach((b, i) => b.onclick = () => setStep(STEPS[i]));
+    $("#next").onclick = () => setStep(STEPS[STEPS.indexOf(state.step) + 1]);
+    $("#pchip").onclick = () => setStep("projector");
+    addEventListener("click", (event) => {
+      if (!event.target.closest("#menu summary") && !event.target.closest("#lang"))
+        $("#menu").open = false;
+    });
+  }
+
+  // src/layers/bulk.js
+  var isBulkSelection = () => selectedLayers().length > 1 || !!state.selectedGroup;
+  function editSelected(fn, cont) {
+    const selected = selectedLayers().filter((layer) => !layer.lock);
+    if (!selected.length) return;
+    if (!cont || !runtime.bulkUndoRecorded) recordUndo();
+    runtime.bulkUndoRecorded = !!cont;
+    selected.forEach(fn);
+    if (!cont) render();
+    scheduleSave();
+  }
+  function fillContentSelect(sel, mixed) {
+    const k = language + mixed + allContent().map((media) => media.id + mediaName(media)).join();
+    if (sel.dataset.k === k) return;
+    sel.dataset.k = k;
+    sel.textContent = "";
+    const op = (p, v, t) => {
+      const o = document.createElement("option");
+      o.value = v;
+      o.textContent = t;
+      p.append(o);
+      return o;
+    };
+    if (mixed) op(sel, "?", tr("Varios")).hidden = true;
+    op(sel, "", tr("Vac\xEDa"));
+    for (const [t, l] of [
+      [tr("Lo m\xEDo"), state.media],
+      [tr("Efectos"), EFFECT_KINDS.map((q) => mediaById("fx:" + q))]
+    ])
+      if (l.length) {
+        const g = document.createElement("optgroup");
+        g.label = t;
+        l.forEach((m) => op(g, m.id, mediaName(m)));
+        sel.append(g);
+      }
+  }
+  var contentFromValue = (v) => v === "" ? mediaById(null) : allContent().find((media) => String(media.id) === v);
+
   // src/show/playback.js
   var hasTiming = () => state.layers.some((layer) => layer.on && (layer.a || layer.b));
   function showLength() {
@@ -2903,7 +4311,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     layer.borderStart = runtime.playhead;
   }
   var wasVisible = /* @__PURE__ */ new Map();
-  function init4() {
+  function init10() {
     $("#gop").oninput = (event) => state.brightness = +event.target.value;
     $("#play").onclick = () => setPlaying(!state.playing);
     $("#start").onclick = () => {
@@ -3315,7 +4723,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/media/record.js
   var isRecording = false;
-  function init5() {
+  function init11() {
     $("#rec").onclick = async () => {
       const layer = state.layers[state.selectedLayer];
       if (!layer || isRecording) return;
@@ -3355,733 +4763,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       }
       mr.stop();
     };
-  }
-
-  // src/tools/zones.js
-  function closeArea() {
-    if (state.drawingZone) {
-      const q = state.areaPoints;
-      state.areaPoints = null;
-      state.drawingZone = false;
-      if (q && q.length > 2) addZoneFromPoints(q);
-      render();
-      return scheduleSave();
-    }
-    if (state.areaPoints && state.areaPoints.length > 2) {
-      recordUndo();
-      state.blockedAreas.push(state.areaPoints);
-      state.maskVersion++;
-    }
-    state.areaPoints = null;
-    render();
-    scheduleSave();
-  }
-  var nextZoneName = () => {
-    let n = 1;
-    while (state.layers.some(
-      (layer) => layer.name === tr("Zona {n}", {
-        n
-      })
-    ))
-      n++;
-    return tr("Zona {n}", {
-      n
-    });
-  };
-  function addZoneFromPoints(p) {
-    recordUndo();
-    const o = {
-      fit: "cover",
-      name: nextZoneName()
-    };
-    let q = null;
-    if (p.length === 4) {
-      const c = [0, 1].map((a) => p.reduce((t, v) => t + v[a], 0) / 4);
-      q = [...p].sort(
-        (a, b) => Math.atan2(a[1] - c[1], a[0] - c[0]) - Math.atan2(b[1] - c[1], b[0] - c[0])
-      );
-      let k = 0;
-      q.forEach((v, i) => {
-        if (v[0] + v[1] < q[k][0] + q[k][1]) k = i;
-      });
-      q = [...q.slice(k), ...q.slice(0, k)];
-      if (!q.every((a, i) => {
-        const b = q[(i + 1) % 4], d = q[(i + 2) % 4];
-        return (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]) > 0;
-      }))
-        q = null;
-    }
-    if (q) o.quad = q;
-    else {
-      const X = p.map((v) => v[0]), Y = p.map((v) => v[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x || 1, h = Math.max(...Y) - y || 1;
-      o.quad = rectQuad(x, y, w, h);
-      o.poly = p.map((v) => [(v[0] - x) / w, (v[1] - y) / h]);
-    }
-    addLayer(mediaById(null), o);
-  }
-  function init6() {
-    $("#pen").onclick = () => {
-      state.freehandPath = state.freehandPath ? null : [];
-      state.areaPoints = null;
-      render();
-    };
-    $("#zone").onclick = () => {
-      state.freehandPath = null;
-      const w = state.areaPoints && state.drawingZone;
-      state.areaPoints = w ? null : [];
-      state.drawingZone = !w;
-      render();
-    };
-    $("#mask").onclick = () => {
-      state.freehandPath = null;
-      const w = state.areaPoints && !state.drawingZone;
-      state.drawingZone = false;
-      state.areaPoints = w ? null : [];
-      render();
-    };
-    $("#unmask").onclick = () => {
-      recordUndo();
-      state.blockedAreas = [];
-      state.maskVersion++;
-      render();
-      scheduleSave();
-    };
-  }
-
-  // src/tools/brush.js
-  var brushRadius = () => +$("#bs").value * Math.max(state.canvasWidth, state.canvasHeight);
-  function startBrush(edit) {
-    state.areaPoints = state.freehandPath = null;
-    state.drawingZone = false;
-    state.brush = {
-      s: [],
-      e: false,
-      edit
-    };
-    if (edit) {
-      const P = edit.paint, project = homography(
-        [
-          [0, 0],
-          [P.w, 0],
-          [P.w, P.h],
-          [0, P.h]
-        ],
-        edit.quad
-      ), z = Math.sqrt(quadArea(edit.quad) / 2 / (P.w * P.h));
-      state.brush.s = P.s.map((q) => ({
-        e: q.e,
-        r: q.r * z,
-        p: q.p.map((p) => project(p[0], p[1]).slice(0, 2))
-      }));
-      edit.wasVisible = edit.on;
-      edit.on = false;
-    }
-    render();
-  }
-  function finishBrush(ok) {
-    const tool = state.brush;
-    if (!tool) return;
-    if (ok) {
-      const k = Math.min(1, 900 / Math.max(state.canvasWidth, state.canvasHeight)), canvas = document.createElement("canvas");
-      canvas.width = Math.round(state.canvasWidth * k);
-      canvas.height = Math.round(state.canvasHeight * k);
-      const ctx = canvas.getContext("2d", {
-        willReadFrequently: true
-      });
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(k, k);
-      drawBrushStrokes(ctx, tool.s);
-      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let a = 1e9, b = 1e9, m = -1, n = -1;
-      for (let j = 0; j < canvas.height; j++)
-        for (let i = 0; i < canvas.width; i++)
-          if (d[(j * canvas.width + i) * 4] > 127) {
-            a = Math.min(a, i);
-            m = Math.max(m, i);
-            b = Math.min(b, j);
-            n = Math.max(n, j);
-          }
-      if (m < 0) return toast(tr("Pinta algo antes de terminar."));
-      const x0 = a / k, y0 = b / k, w = (m + 1) / k - x0, h = (n + 1) / k - y0, paint = {
-        w,
-        h,
-        s: tool.s.map((q) => ({
-          e: q.e,
-          r: q.r,
-          p: q.p.map((p) => [+(p[0] - x0).toFixed(1), +(p[1] - y0).toFixed(1)])
-        }))
-      }, quad = rectQuad(x0, y0, w, h);
-      state.brush = null;
-      if (tool.edit) {
-        const e = tool.edit;
-        e.on = e.wasVisible;
-        recordUndo();
-        e.paint = paint;
-        e.quad = quad;
-        e.paintVersion = runtime.nextId++;
-        e.edge = null;
-        resizeEffectCanvas(e);
-      } else {
-        recordUndo();
-        addLayer(mediaById(null), {
-          quad,
-          paint,
-          fit: "cover",
-          name: nextZoneName()
-        });
-        toast(tr("Zona lista. Elige un efecto o un v\xEDdeo de la biblioteca."));
-      }
-      scheduleSave();
-    } else {
-      if (tool.edit) tool.edit.on = tool.edit.wasVisible;
-      state.brush = null;
-    }
-    render();
-  }
-  function init7() {
-    $("#zpaint").onclick = () => state.brush ? finishBrush(false) : startBrush();
-    $("#repaint").onclick = () => {
-      const layer = state.layers[state.selectedLayer];
-      if (layer && layer.paint) startBrush(layer);
-    };
-    $("#bok").onclick = () => finishBrush(true);
-    $("#bno").onclick = () => finishBrush(false);
-    $("#bp").onclick = () => {
-      state.brush.e = false;
-      render();
-    };
-    $("#be").onclick = () => {
-      state.brush.e = true;
-      render();
-    };
-  }
-
-  // src/stage/overlay.js
-  function renderOverlay() {
-    let h = "";
-    const out = (layer, c) => {
-      let P = layerOutline(layer);
-      if (layer.poly || layer.round) {
-        const project = layerMap(layer);
-        if (project)
-          P = (layer.poly || Array.from(
-            {
-              length: 40
-            },
-            (_, i) => [
-              0.5 + 0.5 * Math.cos(i / 40 * 6.2832),
-              0.5 + 0.5 * Math.sin(i / 40 * 6.2832)
-            ]
-          )).map((q) => project(q[0], q[1]));
-      }
-      return `<polygon points="${P.map((p) => canvasToStage(p[0], p[1])).join(" ")}" fill="none" stroke="${c}" stroke-width="2" pointer-events="none"/>`;
-    };
-    if (!state.warping || state.live)
-      state.layers.forEach((layer, k) => {
-        if (layer.on && !coversCanvas(layer) && (state.live || layer.poly || layer.round))
-          h += out(layer, k === state.selectedLayer ? "#74e0b4" : "#a3b5b480");
-      });
-    if (runtime.dropTarget)
-      h += out(runtime.dropTarget, "#ffc845").replace('stroke-width="2"', 'stroke-width="6"');
-    if (!state.live) {
-      h += warpOverlay();
-      state.blockedAreas.forEach(
-        (m) => h += `<polygon points="${m.map((p) => canvasToStage(...p)).join(" ")}" fill="#0008" stroke="#a3b5b4" stroke-dasharray="6 5"/>`
-      );
-      if (state.shapeTool && runtime.drag && runtime.drag.kind === "shape") {
-        const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
-        if (q.w && q.h)
-          h += `<polygon points="${shapeOutline(state.shapeTool, q.w / q.h).map((p) => canvasToStage(q.x + p[0] * q.w, q.y + p[1] * q.h)).join(" ")}" fill="#74e0b433" stroke="#74e0b4" stroke-width="2.5"/>`;
-      }
-      if (state.lineTool) {
-        const tool = state.lineTool, lz = runtime.drag && runtime.drag.kind === "node", pl = (q) => q.map((p) => canvasToStage(p[0], p[1]).map((v) => v.toFixed(1))).join(" ");
-        tool.L.forEach((l) => {
-          if (l.n.length > 1)
-            for (const [c, w] of [
-              ["#000", 6],
-              ["#38e0d0", 3]
-            ])
-              h += `<polyline points="${pl(joinSegments(lineSegments(l, tool.join, lz)))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-        });
-        const C = currentLine().n;
-        if (C.length && tool.at && !lz)
-          h += `<polyline points="${pl([C[C.length - 1], tool.at])}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>`;
-        tool.L.forEach(
-          (l, i) => l.n.forEach((p, j) => {
-            const a = canvasToStage(p[0], p[1]), on = tool.a && tool.a[0] === i && tool.a[1] === j, f = i === tool.L.length - 1 && !j && l.n.length > 2;
-            h += `<circle cx="${a[0]}" cy="${a[1]}" r="${f ? 8 : on ? 7 : 5}" fill="${on ? "#fff" : f ? "#74e0b4" : "#0f1719"}" stroke="${on ? "#ff6b86" : "#fff"}" stroke-width="2"/>`;
-          })
-        );
-      }
-      if (state.brush) {
-        const tool = state.brush, g = (q) => {
-          const c = q.e ? "#000" : "#fff", w = q.r * 2 * view.s;
-          return q.p.length < 2 ? `<circle cx="${canvasToStage(...q.p[0])[0]}" cy="${canvasToStage(...q.p[0])[1]}" r="${w / 2}" fill="${c}"/>` : `<polyline points="${q.p.map((p) => canvasToStage(p[0], p[1]).map((v) => v.toFixed(1))).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        };
-        h += `<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="9999" height="9999">${tool.s.map(g).join("")}</mask><rect width="9999" height="9999" fill="#74e0b4" fill-opacity=".6" mask="url(#bm)"/>`;
-        if (tool.at) {
-          const a = canvasToStage(...tool.at);
-          h += `<circle cx="${a[0]}" cy="${a[1]}" r="${brushRadius() * view.s}" fill="none" stroke="${tool.e ? "#ff6b86" : "#fff"}" stroke-width="2"/>`;
-        }
-      }
-      if (state.freehandPath && state.freehandPath.length)
-        for (const [color, width] of [
-          ["#000", 8],
-          ["#ffc845", 4]
-        ])
-          h += `<polyline points="${state.freehandPath.map((p) => canvasToStage(...p)).join(" ")}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
-      const layer = state.warping ? null : selectionBox();
-      if (runtime.multiSelection.size > 1 && !state.selectedGroup)
-        state.layers.forEach((i) => {
-          if (runtime.multiSelection.has(i.id) && !coversCanvas(i)) h += out(i, "#74e0b4");
-        });
-      if (layer && !state.areaPoints && !state.freehandPath && !state.brush && !state.lineTool && !state.shapeTool) {
-        const q = layer.quad.map((p) => canvasToStage(...p));
-        h += `<polygon data-m="1" points="${q.join(" ")}" fill="transparent" stroke="#74e0b4" stroke-width="2" style="cursor:move"/>`;
-        const mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2, ex = q[1][0] - q[0][0], ey = q[1][1] - q[0][1], el = Math.hypot(ex, ey) || 1, sd = my - 36 * Math.abs(ex) / el < 4 && ex > 0 ? -1 : 1, rx = mx + ey / el * 36 * sd, ry = my - ex / el * 36 * sd;
-        if (!layer.lock)
-          h += `<path d="M${mx} ${my}L${rx} ${ry}" stroke="#74e0b4" stroke-width="2"/><circle data-r="1" cx="${rx}" cy="${ry}" r="12" fill="#74e0b4" stroke="#0f1719" stroke-width="2" style="cursor:grab"/><path d="M${rx - 4.5} ${ry + 2.5}a5 5 0 1 1 6.5 2.500M${rx - 6.5} ${ry - 1.5}l2 4 4-1.500" fill="none" stroke="#0f1719" stroke-width="1.8" stroke-linecap="round" pointer-events="none"/>`;
-        if (!layer.lock)
-          q.forEach((a, i) => {
-            const b = q[(i + 1) % 4], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
-            if (L > 64)
-              h += `<rect data-e="${i}" x="${(a[0] + b[0]) / 2 - 7}" y="${(a[1] + b[1]) / 2 - 7}" width="14" height="14" rx="4" fill="#0f1719" stroke="#74e0b4" stroke-width="2.5" style="cursor:move"/>`;
-          });
-        if (!layer.lock)
-          q.forEach(
-            (p, i) => h += `<circle data-c="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="#0f1719" stroke="#74e0b4" stroke-width="3" style="cursor:nwse-resize"/>`
-          );
-      }
-      if (state.areaPoints) {
-        const q = state.areaPoints.map((p) => canvasToStage(...p));
-        h += `<polyline points="${q.join(" ")}" fill="#0008" stroke="#fff" stroke-width="2"/>`;
-        q.forEach(
-          (p, i) => h += `<circle cx="${p[0]}" cy="${p[1]}" r="${i ? 5 : 9}" fill="${i ? "#fff" : "#74e0b4"}"/>`
-        );
-      }
-    }
-    overlaySvg.innerHTML = h;
-    overlaySvg.style.cursor = state.lineTool || state.shapeTool ? "crosshair" : state.brush ? "none" : state.areaPoints || state.freehandPath ? "crosshair" : "default";
-  }
-  function showLoupe(x, y) {
-    if (!state.lineTool) {
-      loupeCanvas.hidden = true;
-      return;
-    }
-    loupeCanvas.hidden = false;
-    const ctx = loupeCanvas.getContext("2d"), r = Math.max(state.canvasWidth, state.canvasHeight) * 0.035 / (state.lineTool ? Math.max(1, state.zoom * 0.8) : 1);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, 340, 340);
-    drawScene(ctx, x - r, y - r, 2 * r, 2 * r, 340, 340);
-    ctx.strokeStyle = "#ff6b86";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(170, 120);
-    ctx.lineTo(170, 220);
-    ctx.moveTo(120, 170);
-    ctx.lineTo(220, 170);
-    ctx.stroke();
-    const [a, b] = canvasToStage(x, y);
-    loupeCanvas.style.left = (a + 200 > stageEl.clientWidth ? a - 200 : a + 30) + "px";
-    loupeCanvas.style.top = Math.max(0, Math.min(stageEl.clientHeight - 170, b - 190)) + "px";
-  }
-
-  // src/tools/lines.js
-  function startLines(edit) {
-    if (state.brush) finishBrush(state.brush.s.length > 0);
-    state.areaPoints = state.freehandPath = null;
-    state.drawingZone = false;
-    if (!state.guide) resetGrooves();
-    const f = edit && homography(rectQuad(0, 0, state.canvasWidth, state.canvasHeight), edit.quad);
-    state.lineTool = {
-      L: edit ? edit.lines.map((l) => ({
-        n: l.n.map((p) => f(p[0], p[1]).slice(0, 2)),
-        c: l.c
-      })) : [
-        {
-          n: [],
-          c: false
-        }
-      ],
-      join: edit ? edit.join || "curva" : $("#ndj").value,
-      edit,
-      a: null,
-      h: []
-    };
-    if (edit) {
-      edit.wasVisible = edit.on;
-      edit.on = false;
-      state.lineTool.L.push({
-        n: [],
-        c: false
-      });
-    }
-    $("#ndj").value = state.lineTool.join;
-    render();
-  }
-  var recordLineUndo = () => {
-    state.lineTool.h.push(JSON.stringify(state.lineTool.L));
-    if (state.lineTool.h.length > 200) state.lineTool.h.shift();
-  };
-  var currentLine = () => state.lineTool.L[state.lineTool.L.length - 1];
-  var startNewLine = () => {
-    if (currentLine().n.length) {
-      if (currentLine().n.length < 2) return;
-      recordLineUndo();
-      state.lineTool.L.push({
-        n: [],
-        c: false
-      });
-      state.lineTool.a = null;
-    }
-    renderOverlay();
-  };
-  function finishLines(ok) {
-    const tool = state.lineTool;
-    if (!tool) return;
-    const Q = tool.L.filter((l) => l.n.length > 1);
-    if (ok && !Q.length) {
-      if (ok !== "quiet") return toast(tr("Marca al menos dos puntos."));
-      ok = false;
-    }
-    if (ok) {
-      const ln = Q.map((l) => ({
-        n: l.n.map((p) => p.map((v) => +v.toFixed(1))),
-        c: l.c
-      }));
-      if (tool.join === "surco")
-        ln.forEach((l) => {
-          l.s = lineSegments(
-            {
-              n: l.n,
-              c: l.c
-            },
-            "surco"
-          ).map((q) => q.map((p) => p.map((v) => +v.toFixed(1))));
-        });
-      state.lineTool = null;
-      loupeCanvas.hidden = true;
-      if (tool.edit) {
-        const e = tool.edit;
-        e.on = e.wasVisible;
-        recordUndo();
-        e.lines = ln;
-        e.join = tool.join;
-        e.quad = rectQuad(0, 0, state.canvasWidth, state.canvasHeight);
-      } else {
-        recordUndo();
-        const n = state.layers.filter((layer) => layer.lines).length;
-        addLayer(
-          {
-            id: null,
-            kind: "trazo"
-          },
-          {
-            lines: ln,
-            join: tool.join,
-            style: "fija",
-            lineWidth: 35e-4,
-            color: "#38e0d0",
-            name: tr("L\xEDneas") + (n ? " " + (n + 1) : "")
-          }
-        );
-        toast(tr("L\xEDneas listas. Cambia el color, el grosor o la animaci\xF3n a la derecha."));
-      }
-      scheduleSave();
-    } else {
-      if (tool.edit) tool.edit.on = tool.edit.wasVisible;
-      state.lineTool = null;
-      loupeCanvas.hidden = true;
-    }
-    render();
-  }
-  function nodeAt(p) {
-    let b = null, d = 11 / view.s;
-    state.lineTool.L.forEach(
-      (l, i) => l.n.forEach((q, j) => {
-        const z = distance(p, q);
-        if (z < d) {
-          d = z;
-          b = [i, j];
-        }
-      })
-    );
-    return b;
-  }
-  function onLinesPointerDown(event) {
-    const point = eventToCanvas(event), tool = state.lineTool;
-    if (point[0] < 0 || point[1] < 0 || point[0] > state.canvasWidth || point[1] > state.canvasHeight)
-      return;
-    const k = nodeAt(point), C = currentLine();
-    if (k) {
-      if (k[0] === tool.L.length - 1 && k[1] === 0 && C.n.length > 2) {
-        recordLineUndo();
-        C.c = true;
-        tool.L.push({
-          n: [],
-          c: false
-        });
-        tool.a = null;
-        return renderOverlay();
-      }
-      recordLineUndo();
-      tool.a = k;
-      runtime.drag = {
-        kind: "node"
-      };
-      return renderOverlay();
-    }
-    if (event.shiftKey) {
-      let best = null, d = 14 / view.s;
-      tool.L.forEach(
-        (l, i) => lineSegments(l, tool.join, true).forEach(
-          (s, j) => s.forEach((q) => {
-            const z = distance(point, q);
-            if (z < d) {
-              d = z;
-              best = [i, j + 1];
-            }
-          })
-        )
-      );
-      tool.L.forEach((l, i) => {
-        const m = l.n.length;
-        for (let j = 0; j < m - 1 + (l.c ? 1 : 0); j++) {
-          const a = l.n[j], b = l.n[(j + 1) % m], D = distance(a, b) || 1, t = Math.max(
-            0,
-            Math.min(
-              1,
-              ((point[0] - a[0]) * (b[0] - a[0]) + (point[1] - a[1]) * (b[1] - a[1])) / D / D
-            )
-          ), z = distance(point, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
-          if (z < d) {
-            d = z;
-            best = [i, j + 1];
-          }
-        }
-      });
-      if (best) {
-        recordLineUndo();
-        tool.L[best[0]].n.splice(best[1], 0, point);
-        tool.a = best;
-        runtime.drag = {
-          kind: "node"
-        };
-      }
-      return renderOverlay();
-    }
-    recordLineUndo();
-    C.n.push(point);
-    tool.a = [tool.L.length - 1, C.n.length - 1];
-    runtime.drag = {
-      kind: "node"
-    };
-    renderOverlay();
-  }
-  function onLinesKeyDown(event, k) {
-    const tool = state.lineTool;
-    if ((event.metaKey || event.ctrlKey) && k === "z") {
-      event.preventDefault();
-      const h = tool.h.pop();
-      if (h) {
-        tool.L = JSON.parse(h);
-        tool.a = null;
-      }
-      return renderOverlay();
-    }
-    if (event.metaKey || event.ctrlKey) return;
-    if (k === "enter") {
-      event.preventDefault();
-      return startNewLine();
-    }
-    if (k === "escape") return finishLines(false);
-    if ((k === "delete" || k === "backspace") && tool.a) {
-      event.preventDefault();
-      recordLineUndo();
-      const l = tool.L[tool.a[0]];
-      l.n.splice(tool.a[1], 1);
-      if (l.n.length < 3) l.c = false;
-      tool.a = null;
-      if (!tool.L[tool.L.length - 1] || tool.L[tool.L.length - 1].c)
-        tool.L.push({
-          n: [],
-          c: false
-        });
-      return renderOverlay();
-    }
-    const ar = {
-      arrowleft: [-1, 0],
-      arrowright: [1, 0],
-      arrowup: [0, -1],
-      arrowdown: [0, 1]
-    }[k];
-    if (ar && tool.a) {
-      event.preventDefault();
-      recordLineUndo();
-      const q = tool.L[tool.a[0]].n[tool.a[1]], m = (event.shiftKey ? 8 : 1) / view.s;
-      q[0] += ar[0] * m;
-      q[1] += ar[1] * m;
-      renderOverlay();
-    }
-    if (k === "+" || k === "-") $(k === "+" ? "#z2" : "#z0").click();
-  }
-  function init8() {
-    $("#nodes").onclick = () => state.lineTool ? finishLines("quiet") : startLines();
-    $("#nedit").onclick = () => {
-      const layer = state.layers[state.selectedLayer];
-      if (layer && layer.lines) startLines(layer);
-    };
-    $("#ndok").onclick = () => finishLines(true);
-    $("#ndno").onclick = () => finishLines(false);
-    $("#ndn").onclick = startNewLine;
-    $("#ndc").onclick = () => {
-      const c = currentLine();
-      if (c.n.length > 2) {
-        recordLineUndo();
-        c.c = true;
-        state.lineTool.L.push({
-          n: [],
-          c: false
-        });
-        state.lineTool.a = null;
-        renderOverlay();
-      }
-    };
-    $("#ndj").onchange = (event) => {
-      if (state.lineTool) {
-        state.lineTool.join = event.target.value;
-        event.target.blur();
-        renderOverlay();
-      }
-    };
-  }
-
-  // src/tools/shapes.js
-  var SHAPE_NAMES = {
-    rect: "Rect\xE1ngulo",
-    round: "C\xEDrculo",
-    tri: "Tri\xE1ngulo",
-    rr: "Esquinas redondas",
-    arch: "Arco",
-    star: "Estrella",
-    heart: "Coraz\xF3n",
-    hex: "Hex\xE1gono"
-  };
-  var arcPoints = (x, y, a, b, c, d, n = 14) => Array.from(
-    {
-      length: n + 1
-    },
-    (_, i) => {
-      const t = c + (d - c) * i / n;
-      return [x + a * Math.cos(t), y + b * Math.sin(t)];
-    }
-  );
-  var normalizePoints = (P) => {
-    const X = P.map((p) => p[0]), Y = P.map((p) => p[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x, h = Math.max(...Y) - y;
-    return P.map((p) => [(p[0] - x) / w, (p[1] - y) / h]);
-  };
-  function shapeOutline(k, asp = 1) {
-    const H = Math.PI / 2;
-    if (k === "tri")
-      return [
-        [0.5, 0],
-        [1, 1],
-        [0, 1]
-      ];
-    if (k === "hex") return normalizePoints(arcPoints(0, 0, 1, 1, 0, Math.PI * 2, 6).slice(0, 6));
-    if (k === "star")
-      return normalizePoints(
-        Array.from(
-          {
-            length: 10
-          },
-          (_, i) => {
-            const q = i % 2 ? 0.42 : 1, t = -H + i * Math.PI / 5;
-            return [q * Math.cos(t), q * Math.sin(t)];
-          }
-        )
-      );
-    if (k === "heart")
-      return normalizePoints(
-        Array.from(
-          {
-            length: 70
-          },
-          (_, i) => {
-            const t = i / 70 * Math.PI * 2;
-            return [
-              16 * Math.sin(t) ** 3,
-              -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
-            ];
-          }
-        )
-      );
-    if (k === "arch") {
-      const b = Math.min(0.95, 0.5 * asp);
-      return [...arcPoints(0.5, b, 0.5, b, Math.PI, Math.PI * 2, 40), [1, 1], [0, 1]];
-    }
-    if (k === "rr") {
-      const q = 0.18, a = asp > 1 ? q / asp : q, b = asp > 1 ? q : q * asp;
-      return [
-        ...arcPoints(a, b, a, b, 2 * H, 3 * H),
-        ...arcPoints(1 - a, b, a, b, 3 * H, 4 * H),
-        ...arcPoints(1 - a, 1 - b, a, b, 0, H),
-        ...arcPoints(a, 1 - b, a, b, H, 2 * H)
-      ];
-    }
-    return k === "round" ? arcPoints(0.5, 0.5, 0.5, 0.5, 0, Math.PI * 2, 72).slice(0, 72) : [
-      [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 1]
-    ];
-  }
-  function shapeBox(k, a, b, even) {
-    let x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]);
-    if (even) {
-      w = h = Math.max(w, h);
-      if (b[0] < a[0]) x = a[0] - w;
-      if (b[1] < a[1]) y = a[1] - h;
-    }
-    return {
-      x,
-      y,
-      w,
-      h,
-      k
-    };
-  }
-  function addShapeZone(k, q) {
-    recordUndo();
-    const o = {
-      quad: rectQuad(q.x, q.y, q.w, q.h),
-      fit: "cover",
-      name: nextZoneName()
-    };
-    if (k === "round") o.round = true;
-    else if (k !== "rect") o.poly = shapeOutline(k, q.w / q.h);
-    state.shapeTool = null;
-    addLayer(mediaById(null), o);
-    scheduleSave();
-  }
-  function init9() {
-    for (const k in SHAPE_NAMES) {
-      const button = document.createElement("button");
-      button.dataset.sh = k;
-      button.innerHTML = '<svg viewBox="-2 -2 28 28" aria-hidden="true"><polygon points="' + shapeOutline(k, k === "arch" ? 0.8 : 1).map((p) => {
-        const X = k === "arch" ? 0.1 + p[0] * 0.8 : p[0];
-        return (X * 24).toFixed(1) + "," + (p[1] * (k === "rect" ? 17 : 24) + (k === "rect" ? 3.5 : 0)).toFixed(1);
-      }).join(" ") + '"/></svg>';
-      button.onclick = () => {
-        if (state.lineTool) finishLines("quiet");
-        if (state.brush) finishBrush(state.brush.s.length > 0);
-        state.areaPoints = state.freehandPath = null;
-        state.drawingZone = false;
-        state.shapeTool = runtime.lastShape = k;
-        render();
-      };
-      $("#shs").append(button);
-    }
   }
 
   // src/layers/actions.js
@@ -4427,7 +5108,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     scheduleSave();
   }
-  function init10() {
+  function init12() {
     $("#lup1").onclick = () => moveSelection(1);
     $("#ldn1").onclick = () => moveSelection(-1);
     {
@@ -4621,7 +5302,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (d) => d.classList.toggle("now", !!layer && String(layer.mediaId) === d.dataset.id)
     );
   }
-  function init11() {
+  function init13() {
     $$("[data-tab]").forEach(
       (b) => b.onclick = () => {
         state.libraryTab = +b.dataset.tab;
@@ -4642,28 +5323,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.lineTool) return "nodes";
     if (state.freehandPath) return "pen";
     if (state.areaPoints) return state.drawingZone ? "zone" : "mask";
-    return state.warping ? "twarp" : "tsel";
-  }
-  function renderHeader() {
-    renderProjectorInfo();
-    document.body.classList.toggle("live", state.live);
-    for (const [id, on] of [
-      ["#medit", !state.live],
-      ["#mlive", state.live]
-    ]) {
-      $(id).classList.toggle("on", on);
-      $(id).setAttribute("aria-pressed", on);
-    }
-    $("#tools").hidden = state.live;
-    $("#showp").hidden = !state.live;
-    $("#gph").hidden = state.live;
-    $("#gph").classList.toggle("on", !!state.guide);
+    return "tsel";
   }
   function renderWorkspace() {
     renderLibrary();
     const busy = state.shapeTool || state.lineTool || state.brush || state.freehandPath || state.areaPoints;
-    $("#empty").hidden = !!state.layers.length || !!busy || state.live;
-    $("#eopn").hidden = isProjectorOpen();
+    $("#empty").hidden = !!state.layers.length || !!busy || state.step !== "add";
     $("#lhint").hidden = state.layers.length && !state.live;
     $("#lhint").textContent = state.layers.length ? tr("Elige una zona y cambia su v\xEDdeo con la biblioteca o con las flechas del teclado.") : tr("Aqu\xED aparecer\xE1 todo lo que a\xF1adas. Lo de arriba tapa lo de abajo.");
     if (!runtime.isDraggingRow) renderLayerList(state.live);
@@ -4828,7 +5493,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $(i).classList.toggle("on", v);
     $("#stxt").textContent = isProjectorOpen() ? tr("Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.") + (hasTiming() && showLoops() ? " " + tr("La funci\xF3n dura {n} s y se repite.", {
       n: Math.round(showLength())
-    }) : "") : tr("Abre el proyector con el bot\xF3n de arriba.");
+    }) : "") : tr("El proyector est\xE1 cerrado. \xC1brelo en el paso 1.");
   }
   function renderStageButtons() {
     $("#dim").hidden = !state.guide;
@@ -4848,12 +5513,16 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.freehandPath) return tr("Mant\xE9n pulsado y dibuja.");
     if (state.areaPoints)
       return state.drawingZone ? tr("Haz clic en las esquinas de la zona. Ci\xE9rrala en el primer punto o con Intro.") : tr("Haz clic en las esquinas de la zona y ci\xE9rrala en el primer punto.");
+    if (state.step === "projector")
+      return state.guide ? tr("Esto es lo que cubre el proyector.") : tr("As\xED se ve la rejilla. En la pared tiene que verse entera.");
     if (state.live) return tr("As\xED se ve en la pared.");
     if (state.warping) return warpHint();
     if (state.editInside && singleLayer())
       return tr("Arrastra para mover el contenido dentro de la zona. Rueda: zoom.");
     if (!state.layers.length) return tr("Este rect\xE1ngulo es la pantalla del proyector.");
-    return tr("Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, usa Ajustar.");
+    if (state.layers[state.selectedLayer]?.kind === "vacia")
+      return tr("La zona est\xE1 vac\xEDa: elige abajo con qu\xE9 rellenarla.");
+    return tr("Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, pasa a Ajustar.");
   }
   function renderHint() {
     $("#hint").textContent = hintText();
@@ -4862,7 +5531,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   // src/ui/render.js
   function render() {
     normalizeLayers();
-    renderHeader();
+    renderSteps();
+    renderProjectorInfo();
     renderWorkspace();
     renderScenes();
     renderGroup();
@@ -5036,7 +5706,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
     renderDialog();
   }
-  function init12() {
+  function init14() {
     const canvas = $("#gcv");
     const toPhoto = (event) => {
       const box = canvas.getBoundingClientRect(), s = canvas.width / box.width, { k, x, y } = placement();
@@ -5190,7 +5860,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         (item) => item.parts ? { ...item, parts: item.parts.map(renameFields) } : item
       ),
       groups: project.groups?.map(renameFields),
-      scenes: project.scenes?.map((scene) => ({ ...scene, st: scene.st.map(renameFields) }))
+      scenes: project.scenes?.map((scene2) => ({ ...scene2, st: scene2.st.map(renameFields) }))
     };
   }
 
@@ -5400,6 +6070,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const ctx = guideCanvas.getContext("2d");
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, guideCanvas.width, guideCanvas.height);
+    previewCanvas.style.visibility = state.step === "projector" ? "hidden" : "";
+    if (state.step === "projector" && !state.guide)
+      drawGrid(ctx, guideCanvas.width, guideCanvas.height);
     if (state.guide) {
       ctx.filter = state.darkPreview && !state.lineTool && !state.brush ? "brightness(.3)" : "none";
       ctx.drawImage(state.guide.canvas, 0, 0, guideCanvas.width, guideCanvas.height);
@@ -5435,7 +6108,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (event.clientY - bounds.top - view.y) / view.s
     ];
   };
-  function init13() {
+  function init15() {
     stageEl.addEventListener(
       "wheel",
       (event) => {
@@ -5913,6 +6586,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         mediaId: void 0
       });
     }
+    showWorkspace();
     groupMembers(group.id).forEach(restartDrawing);
     selectGroup(group.id);
     render();
@@ -5942,6 +6616,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (media) added.push(media);
     }
     if (!added.length) return;
+    showWorkspace();
     recordUndo();
     const selected = state.layers[state.selectedLayer];
     if (added.length === 1) {
@@ -5964,7 +6639,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     event.target.value = "";
     return files;
   };
-  function init14() {
+  function init16() {
     for (const id of ["#f3", "#e3"]) $(id).onchange = (event) => addFiles(chosenFiles(event));
     for (const id of ["#fj", "#ej"]) $(id).onchange = (event) => addDrawings(chosenFiles(event));
     addEventListener("dragover", (event) => {
@@ -7353,7 +8028,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       state.pointer.s
     );
   }
-  function init15() {
+  function init17() {
     stageEl.addEventListener("pointermove", (event) => {
       const point = eventToCanvas(event);
       point[0] >= 0 && point[1] >= 0 && point[0] <= state.canvasWidth && point[1] <= state.canvasHeight ? movePointer("foto", point[0], point[1]) : hidePointer("foto");
@@ -7365,56 +8040,211 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#ptrz").oninput = (event) => state.pointer.z = +event.target.value;
   }
 
-  // src/tools/tools.js
-  function cancelTools() {
-    if (state.lineTool) finishLines("quiet");
-    if (state.brush) finishBrush(state.brush.s.length > 0);
-    state.shapeTool = state.areaPoints = state.freehandPath = null;
-    state.drawingZone = state.warping = false;
-    state.warpHandle = -1;
-  }
-  function init16() {
-    $("#tools").addEventListener(
-      "click",
-      () => {
-        if (!isGenerating) $("#ai").hidden = true;
-      },
-      true
-    );
-    $("#tsel").onclick = () => {
-      cancelTools();
-      render();
-    };
-    $("#twarp").onclick = () => {
-      const on = state.warping;
-      cancelTools();
-      state.warping = !on;
-      if (state.warping && !selectedLayers().length) {
-        const ids = new Set(state.layers.map((layer) => layer.groupId || layer.id));
-        if (ids.size === 1) {
-          if (state.layers[0].groupId) selectGroup(state.layers[0].groupId);
-          else state.selectedLayer = 0;
-        }
+  // src/ui/guide.js
+  var SEEN_KEY = "lumbre-guide";
+  var STAR = "M30 0l8 19 21 2-16 14 5 21-18-11-18 11 5-21L1 21l21-2z";
+  var loop = (attribute, values, seconds = 6) => `<animate attributeName="${attribute}" dur="${seconds}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.15;.5;.85;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="${values}"/>`;
+  var slide = (values) => `<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.15;.5;.85;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="${values}"/>`;
+  var scene = (screen, wall) => `<rect class="w" x="300" y="14" width="244" height="172" rx="6"/>
+   <path class="beam" d="M262 171L322 38v124z"/>
+   <rect class="lit" x="322" y="38" width="200" height="124"/>
+   <g transform="translate(322 38)">${wall}</g>
+   <rect class="d" x="24" y="52" width="176" height="112" rx="8"/><rect class="sc" x="32" y="60" width="160" height="96"/>
+   <path class="d" d="M12 168h200l-10 12H22z"/>
+   <g transform="translate(32 60) scale(.8 .774)">${screen}</g>
+   <rect class="d" x="232" y="160" width="34" height="22" rx="4"/><circle class="k" cx="262" cy="171" r="4"/>`;
+  var movingStar = `<g>${slide("20 20;20 20;110 50;110 50;20 20")}<path class="s" d="${STAR}"/></g>`;
+  var flat = "30,24 170,24 170,100 30,100";
+  var bent = "14,16 182,34 160,112 38,92";
+  var corners = [
+    ["30", "24", "14", "16"],
+    ["170", "24", "182", "34"],
+    ["170", "100", "160", "112"],
+    ["30", "100", "38", "92"]
+  ];
+  var fitted = `<polygon class="t" points="${bent}"/><polygon class="q" points="${flat}">${loop("points", `${flat};${flat};${bent};${bent};${flat}`)}</polygon>${corners.map(
+    ([a, b, c, d]) => `<circle class="h" r="6" cx="${a}" cy="${b}">${loop("cx", `${a};${a};${c};${c};${a}`)}${loop("cy", `${b};${b};${d};${d};${b}`)}</circle>`
+  ).join("")}`;
+  var mesh = () => {
+    const line = (p, q) => `<path class="m" d="${p}">${loop("d", `${p};${p};${q};${q};${p}`)}</path>`;
+    return `<path class="rock" d="M20 104C24 40 70 12 104 34c26-26 72 0 76 70z"/>
+    ${line("M24 100Q24 60 24 24", "M24 100Q18 62 40 40")}
+    ${line("M100 100Q100 60 100 24", "M100 100Q96 66 102 36")}
+    ${line("M176 100Q176 60 176 24", "M176 100Q180 62 158 36")}
+    ${line("M24 24Q62 24 100 24T176 24", "M40 40Q70 14 102 36T158 36")}
+    ${line("M24 62Q62 62 100 62T176 62", "M25 68Q62 50 98 66T176 66")}
+    ${line("M24 100Q62 100 100 100T176 100", "M24 100Q62 100 100 100T176 100")}`;
+  };
+  var show = `<path class="s" d="${STAR}" transform="translate(70 34)">${loop("opacity", "0;0;1;1;0")}</path>
+  <path class="n" pathLength="1" d="M14 92c30-50 50 30 84 0s50-40 88-16">${loop("stroke-dashoffset", "1;1;0;0;1")}</path>`;
+  var PAGES = [
+    {
+      title: () => tr("Lo que ves aqu\xED es lo que sale en la pared"),
+      text: () => tr(
+        "El rect\xE1ngulo del centro es la pantalla de tu proyector. Mueves algo en el ordenador y se mueve en la pared."
+      ),
+      art: () => scene(movingStar, movingStar)
+    },
+    {
+      title: () => tr("1. Prepara el proyector"),
+      text: () => tr(
+        "Lumbre abre una ventana aparte. Ll\xE9vala al proyector y haz clic dentro para que llene la pantalla. Ver\xE1s una rejilla: su borde es todo lo que puedes iluminar."
+      ),
+      art: () => {
+        const grid = '<path class="g" d="M0 0h200v124H0zM50 0v124M100 0v124M150 0v124M0 41h200M0 83h200"/>';
+        return scene(grid, grid);
       }
-      render();
+    },
+    {
+      title: () => tr("2. A\xF1ade lo que quieras proyectar"),
+      text: () => tr(
+        "Un v\xEDdeo, una imagen, un dibujo guardado o un efecto. A la izquierda tienes dos tipos de herramientas: Zonas, huecos que rellenas, y Dibujo, trazos de luz."
+      ),
+      art: () => {
+        const add = `<path class="s" d="${STAR}" transform="translate(18 34)"/><g>${slide("120 140;120 140;112 38;112 38;120 140")}<rect class="v" width="66" height="44" rx="5"/><path class="k" d="M26 12l18 10-18 10z"/></g>`;
+        return scene(add, add);
+      }
+    },
+    {
+      title: () => tr("3. Aj\xFAstalo a la pared"),
+      text: () => tr(
+        "Mira la pared, no la pantalla. Arrastra las cuatro esquinas hasta que coincidan con el objeto real. Puedes hacerlo en el ordenador o llevar el rat\xF3n a la pared."
+      ),
+      art: () => scene(fitted, fitted)
+    },
+    {
+      title: () => tr("Si tiene relieve, usa la malla"),
+      text: () => tr(
+        "La malla a\xF1ade puntos por dentro. Mueve solo los que no encajen. Empieza con pocos y a\xF1ade m\xE1s si hacen falta."
+      ),
+      art: () => scene(mesh(), mesh())
+    },
+    {
+      title: () => tr("4. Funci\xF3n"),
+      text: () => tr(
+        "Desaparecen los puntos y las l\xEDneas de ayuda, y queda solo tu proyecci\xF3n. Desde ah\xED la empiezas de cero, apagas la luz o cambias de escena."
+      ),
+      art: () => scene(show, show)
+    },
+    { title: () => tr("Si algo no va"), problems: true }
+  ];
+  var problems = () => [
+    [
+      tr("No sale nada en la pared"),
+      tr(
+        "Comprueba en el paso 1 que las tres casillas est\xE1n marcadas. En Funci\xF3n, mira que la luz no est\xE9 apagada (tecla B). El negro no proyecta luz."
+      )
+    ],
+    [
+      tr("En la pared veo mi escritorio"),
+      tr(
+        "El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arr\xE1strala hasta que salga por el lado del proyector y haz clic dentro."
+      )
+    ],
+    [
+      tr("No encuentro la ventana del proyector"),
+      tr(
+        "Puede estar detr\xE1s de otra. Ci\xE9rrala con el bot\xF3n del paso 1 y \xE1brela de nuevo: tu trabajo no se pierde."
+      )
+    ],
+    [
+      tr("Se ve m\xE1s peque\xF1o que la pantalla del proyector"),
+      tr(
+        "Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca \xABoverscan\xBB en el men\xFA del proyector y ponlo a 0."
+      )
+    ],
+    [
+      tr("Se ha movido el proyector y ya no encaja nada"),
+      tr(
+        "En Ajustar, pulsa Cmd + A (Ctrl + A en Windows) para elegirlo todo y recoloca las cuatro esquinas a la vez."
+      )
+    ],
+    [
+      tr("Mis l\xEDneas negras no se ven"),
+      tr("Un proyector no puede proyectar negro. Usa blanco o un color vivo.")
+    ],
+    [
+      tr("Lo he estropeado"),
+      tr("Cmd + Z deshace paso a paso. En Ajustar, Enderezar quita la deformaci\xF3n.")
+    ]
+  ];
+  var page = 0;
+  function renderGuide() {
+    const { title, text, art, problems: isList } = PAGES[page];
+    $("#ht").textContent = title();
+    $("#hp").hidden = $("#ha").hidden = !!isList;
+    $("#hq").hidden = !isList;
+    if (isList) {
+      $("#hq").textContent = "";
+      for (const [question, answer] of problems()) {
+        const item = document.createElement("details"), summary = document.createElement("summary"), p = document.createElement("p");
+        summary.textContent = question;
+        p.textContent = answer;
+        item.append(summary, p);
+        $("#hq").append(item);
+      }
+    } else {
+      $("#hp").textContent = text();
+      $("#ha").innerHTML = `<svg viewBox="0 0 560 200" aria-hidden="true">${art()}</svg>`;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const svg = $("#ha svg");
+        svg.setCurrentTime(4);
+        svg.pauseAnimations();
+      }
+    }
+    $("#hd").innerHTML = PAGES.map((_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("");
+    $("#hback").style.visibility = page ? "visible" : "hidden";
+    const last = page === PAGES.length - 1;
+    $("#hnext").textContent = last ? tr("Cerrar") : tr("Siguiente");
+    $("#hfix").hidden = last;
+  }
+  function openGuide(at = 0) {
+    page = at;
+    renderGuide();
+    if (!$("#help").open) $("#help").showModal();
+  }
+  var PAGE_OF_STEP = { projector: 1, add: 2, fit: 3, show: 5 };
+  function openGuideOnFirstVisit() {
+    try {
+      if (localStorage.getItem(SEEN_KEY)) return;
+    } catch (e) {
+      return;
+    }
+    openGuide();
+  }
+  function init18() {
+    const dialog = $("#help");
+    $("#hopen").onclick = () => openGuide();
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-guide]")) openGuide(PAGE_OF_STEP[state.step]);
+    });
+    $("#hback").onclick = () => {
+      page--;
+      renderGuide();
     };
-    $("#tshape").onclick = () => {
-      const w = state.shapeTool;
-      cancelTools();
-      state.shapeTool = w ? null : runtime.lastShape;
-      render();
+    $("#hnext").onclick = () => {
+      if (page === PAGES.length - 1) return dialog.close();
+      page++;
+      renderGuide();
     };
-    for (const q of ["#zone", "#zpaint", "#nodes", "#aib", "#pen", "#mask", "#repaint"])
-      $(q).addEventListener(
-        "click",
-        () => {
-          state.shapeTool = null;
-          state.warping = false;
-          if (state.lineTool && q !== "#nodes") finishLines("quiet");
-          if (state.brush && q !== "#zpaint") finishBrush(state.brush.s.length > 0);
-        },
-        true
-      );
+    $("#hfix").onclick = () => openGuide(PAGES.length - 1);
+    $("#hx").onclick = () => dialog.close();
+    dialog.onclick = (event) => event.target === dialog && dialog.close();
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" && page < PAGES.length - 1) page++;
+      else if (event.key === "ArrowLeft" && page) page--;
+      else return;
+      renderGuide();
+    });
+    dialog.addEventListener("close", () => {
+      $("#ha").textContent = "";
+      try {
+        const first = !localStorage.getItem(SEEN_KEY);
+        localStorage.setItem(SEEN_KEY, "1");
+        if (first && !state.layers.length) setStep("projector");
+      } catch (e) {
+      }
+    });
   }
 
   // src/stage/keyboard.js
@@ -7422,7 +8252,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const zk = (event.metaKey || event.ctrlKey) && /^[zy]$/i.test(event.key), wr = /^(text|password|number)$/.test(event.target.type) && event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA";
     if (wr || !zk && (event.target.tagName === "INPUT" && event.target.type !== "range" || event.target.tagName === "SELECT"))
       return;
-    if ($("#gdlg").open) return;
+    if ($("#gdlg").open || $("#help").open) return;
     const k = event.key.toLowerCase();
     if (k === "l" && !event.metaKey && !event.ctrlKey) return togglePointer();
     if (k === "escape" && state.shapeTool) {
@@ -7475,6 +8305,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return event.shiftKey ? ungroupSelection() : groupSelection();
     }
     if (event.metaKey || event.ctrlKey) return;
+    if (event.key === "?") return openGuide();
     const ar = {
       arrowleft: [-1, 0],
       arrowright: [1, 0],
@@ -7524,7 +8355,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (k === "f" && runtime.projectorWindow && !runtime.projectorWindow.closed && event.view === runtime.projectorWindow)
       toggleFullscreen();
   }
-  function init17() {
+  function init19() {
     addEventListener("keydown", onKeyDown);
   }
 
@@ -7555,9 +8386,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return true;
   }
   function pressOnArea(point) {
-    const corners = state.areaPoints;
-    if (corners.length > 2 && distance(point, corners[0]) * view.s < CLOSE_AREA_PX) closeArea();
-    else corners.push(point);
+    const corners2 = state.areaPoints;
+    if (corners2.length > 2 && distance(point, corners2[0]) * view.s < CLOSE_AREA_PX) closeArea();
+    else corners2.push(point);
     renderOverlay();
   }
   function pickLayer(point) {
@@ -7638,6 +8469,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return true;
   }
   function press(event) {
+    if (state.step === "projector") return false;
     const point = eventToCanvas(event);
     if (state.shapeTool) {
       runtime.drag = { kind: "shape", from: point, to: point };
@@ -7757,7 +8589,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     svg.addEventListener("pointerup", onPointerUp);
     svg.addEventListener("pointercancel", onPointerUp);
   }
-  function init18() {
+  function init20() {
     connectSurface(overlaySvg);
     overlaySvg.addEventListener("pointerleave", () => {
       if (!runtime.drag) loupeCanvas.hidden = true;
@@ -7770,19 +8602,31 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const w = runtime.projectorWindow;
     return isProjectorOpen() && (!!w.document.fullscreenElement || w.innerWidth >= w.screen.width - 2 && w.innerHeight >= w.screen.height - 2);
   };
+  var wallMode = () => state.live ? "show" : state.step === "projector" ? "grid" : state.wall;
   function renderProjectorInfo() {
-    const button = $("#open"), open = isProjectorOpen(), full = open && isProjectorFullscreen();
-    button.classList.toggle("pri", !open);
-    button.classList.toggle("warn", open && !full);
-    button.classList.toggle("on", full);
-    if (!open) button.textContent = tr("Abrir proyector");
-    else {
+    const chip = $("#pchip"), open = isProjectorOpen(), full = open && isProjectorFullscreen(), { isExtended } = window.screen;
+    chip.classList.toggle("warn", !full);
+    chip.classList.toggle("on", full);
+    chip.textContent = !open ? tr("Proyector cerrado") : tr("Falta la pantalla completa");
+    if (full) {
       const w = runtime.projectorWindow, scale = w.devicePixelRatio || 1;
-      button.textContent = full ? tr("Proyector {size}", {
+      chip.textContent = tr("Proyector {size}", {
         size: Math.round(w.innerWidth * scale) + "\xD7" + Math.round(w.innerHeight * scale)
-      }) : tr("Falta la pantalla completa");
+      });
     }
-    $("#wall").hidden = !open || state.live;
+    for (const [id, done] of [
+      ["#pk1", isExtended || full],
+      ["#pk2", open],
+      ["#pk3", full]
+    ])
+      $(id).classList.toggle("ok", !!done);
+    $("#pk1").classList.toggle("bad", isExtended === false && !full);
+    $("#pone").hidden = isExtended !== false || full;
+    $("#open").hidden = open;
+    $("#pclose").hidden = !open;
+    $("#pok").hidden = !full;
+    $("#gph").textContent = state.guide ? tr("Cambiar la foto") : tr("Usar una foto de la pared");
+    $("#wall").hidden = !open || !["add", "fit"].includes(state.step);
     $$("#wall button").forEach((b) => {
       b.classList.toggle("on", b.dataset.wall === state.wall);
       b.setAttribute("aria-pressed", b.dataset.wall === state.wall);
@@ -7864,7 +8708,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   var copiedHandles = "";
   function copyHandles() {
-    const svg = runtime.projectorSvg, visible = !state.live && state.wall !== "grid", box = `${view.x} ${view.y} ${view.w} ${view.h}`, html = visible ? overlaySvg.innerHTML : "", key = box + html;
+    const svg = runtime.projectorSvg, visible = !state.live && wallMode() !== "grid", box = `${view.x} ${view.y} ${view.w} ${view.h}`, html = visible ? overlaySvg.innerHTML : "", key = box + html;
     if (key === copiedHandles) return;
     copiedHandles = key;
     svg.setAttribute("viewBox", box);
@@ -7877,7 +8721,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         c.width = Math.round(w * d);
         c.height = Math.round(h * d);
       }
-    const wall = state.live ? "show" : state.wall;
+    const wall = wallMode();
     renderer.draw(
       (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
       state.live && state.blackout || wall !== "show" ? 0 : state.brightness
@@ -7901,14 +8745,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
   }
   async function openProjector() {
-    if (isProjectorOpen()) {
-      if (isProjectorFullscreen()) return toast(tr("El proyector ya est\xE1 listo."));
-      runtime.projectorWindow.focus();
-      return toast(
-        tr("Lleva la ventana del proyector a su pantalla y haz clic dentro, o pulsa F."),
-        8e3
-      );
-    }
+    if (isProjectorOpen()) return runtime.projectorWindow.focus();
     const me = runtime.projectorWindow = window.open(
       "",
       "lumbre_proyector",
@@ -7951,16 +8788,16 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     me.addEventListener("keydown", onKeyDown);
     d.addEventListener("fullscreenchange", onProjectorResize);
     me.addEventListener("resize", onProjectorResize);
-    const loop = () => {
+    const loop2 = () => {
       if (me.closed || runtime.projectorWindow !== me) return;
       try {
         drawProjector();
       } catch (e) {
         console.error(e);
       }
-      me.requestAnimationFrame(loop);
+      me.requestAnimationFrame(loop2);
     };
-    me.requestAnimationFrame(loop);
+    me.requestAnimationFrame(loop2);
     const watch = setInterval(() => {
       if (!me.closed) return;
       clearInterval(watch);
@@ -7981,8 +8818,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       } catch (e) {
       }
   }
-  function init19() {
-    for (const id of ["#open", "#eopn", "#gopn"]) $(id).addEventListener("click", openProjector);
+  function init21() {
+    for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
+    $("#pclose").onclick = () => runtime.projectorWindow?.close();
+    window.screen.addEventListener?.("change", () => render());
     $$("#wall button").forEach(
       (b) => b.onclick = () => {
         state.wall = b.dataset.wall;
@@ -8026,7 +8865,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (i) i.innerHTML = introHtml();
     render();
   }
-  function init20() {
+  function init22() {
     try {
       language = localStorage.getItem("lumbre-lang") || ((navigator.language || "es").startsWith("es") ? "es" : "en");
     } catch (e) {
@@ -8039,8 +8878,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         if (/\p{L}{2}/u.test(k) && !n.parentElement.closest("script,style,#lang,h1"))
           translatable.push([n, k, n.data.replace(/\s+/g, " ").replace(k, "")]);
       }
-      $$("[placeholder],[aria-label]").forEach(
-        (event) => ["placeholder", "aria-label"].forEach((a) => {
+      $$("[placeholder],[aria-label],[title]").forEach(
+        (event) => ["placeholder", "aria-label", "title"].forEach((a) => {
           const k = event.getAttribute(a);
           if (k && /\p{L}{2}/u.test(k) && event.id !== "lang") translatable.push([event, k, a]);
         })
@@ -8169,12 +9008,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (run.frames === FRAMES_TO_ACCEPT) run.accept();
     }
   }
-  function init21() {
+  function init23() {
     addEventListener("message", onSandboxMessage);
   }
 
   // src/project/controls.js
-  function init22() {
+  function init24() {
     $("#exp").onclick = async () => {
       toast(tr("Preparando la copia\u2026"));
       const o = serializeProject();
@@ -8201,6 +9040,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (!f) return;
       try {
         await restoreProject(await readCopy(f));
+        showWorkspace();
       } catch (x) {
         toast(tr("Ese archivo no es una copia de Lumbre."));
       }
@@ -8216,30 +9056,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     };
   }
 
-  // src/ui/mode.js
-  function setLive(live) {
-    if (live === state.live) return;
-    cancelTools();
-    state.live = live;
-    state.wall = "show";
-    state.blackout = false;
-    loupeCanvas.hidden = true;
-    if (live) {
-      $("#ai").hidden = true;
-      if (state.selectedLayer < 0)
-        state.selectedLayer = state.layers.findIndex((layer) => !coversCanvas(layer));
-      if (state.layers.length && state.layers.every(isEmptyZone))
-        toast(tr("Pon algo en tus zonas: est\xE1n vac\xEDas."));
-    }
-    render();
-  }
-  function init23() {
-    $("#medit").onclick = () => setLive(false);
-    $("#mlive").onclick = () => setLive(true);
-  }
-
   // src/stage/controls.js
-  function init24() {
+  function init25() {
     $("#undo").onclick = () => {
       if (state.lineTool) {
         const h = state.lineTool.h.pop();
@@ -8302,7 +9120,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         ...o
       };
   };
-  function init25() {
+  function init26() {
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
     bindLayerInput("#tst", "change", (layer, input) => {
       layer.style = input.value;
@@ -8481,7 +9299,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/bulk-panel.js
-  function init26() {
+  function init27() {
     for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw"]) {
       $(q).addEventListener("focus", () => runtime.bulkUndoRecorded = false);
       $(q).addEventListener("change", () => {
@@ -8587,32 +9405,33 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     requestAnimationFrame(frame);
   }
   async function start() {
-    init20();
-    init13();
-    init18();
-    init17();
-    init21();
-    init3();
-    init5();
     init22();
-    init14();
-    init19();
     init15();
+    init20();
+    init19();
     init23();
-    init2();
-    init12();
-    init();
-    init24();
+    init3();
     init11();
-    init25();
-    init10();
+    init24();
     init16();
-    init26();
-    init4();
-    init6();
-    init8();
-    init7();
+    init21();
+    init17();
     init9();
+    init18();
+    init2();
+    init14();
+    init();
+    init25();
+    init13();
+    init26();
+    init12();
+    init8();
+    init27();
+    init10();
+    init4();
+    init7();
+    init5();
+    init6();
     new ResizeObserver(() => layoutStage()).observe(stageEl);
     new ResizeObserver(() => {
       stageEl.style.top = Math.max(62, $("#bar").offsetHeight + 20) + "px";
@@ -8624,10 +9443,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
     setLanguage(language);
     requestAnimationFrame(frame);
+    openGuideOnFirstVisit();
     const saved = await loadAutosave();
     if (saved && !state.layers.length)
       try {
         await restoreProject(saved);
+        if (state.layers.length) showWorkspace();
       } catch (e) {
         console.error(e);
         toast(tr("No he podido recuperar el proyecto anterior."));

@@ -7,6 +7,7 @@ import { state } from '../core/state.js';
 import { singleLayer } from '../layers/transform.js';
 import { clamp, pointInPolygon } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
+import { drawGrid } from '../projector/window.js';
 import { renderOverlay } from './overlay.js';
 
 /** Where the canvas sits on the stage, in CSS pixels: x, y, w, h and s (scale). */
@@ -52,6 +53,9 @@ export function layoutStage() {
   const ctx = guideCanvas.getContext('2d');
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, guideCanvas.width, guideCanvas.height);
+  previewCanvas.style.visibility = state.step === 'projector' ? 'hidden' : '';
+  if (state.step === 'projector' && !state.guide)
+    drawGrid(ctx, guideCanvas.width, guideCanvas.height);
   if (state.guide) {
     ctx.filter = state.darkPreview && !state.lineTool && !state.brush ? 'brightness(.3)' : 'none';
     ctx.drawImage(state.guide.canvas, 0, 0, guideCanvas.width, guideCanvas.height);

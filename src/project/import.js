@@ -14,6 +14,7 @@ import { linePoints } from '../layers/transform.js';
 import { addAnimation, importMedia, mediaById, mediaRegistry } from '../media/library.js';
 import { restartDrawing } from '../show/playback.js';
 import { render } from '../ui/render.js';
+import { showWorkspace } from '../ui/steps.js';
 import { readCopy, scheduleSave } from './storage.js';
 
 /** True for files that hold a saved copy. */
@@ -119,6 +120,7 @@ export async function addDrawing(file) {
     });
   }
 
+  showWorkspace();
   groupMembers(group.id).forEach(restartDrawing);
   selectGroup(group.id);
   render();

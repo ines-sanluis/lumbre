@@ -11,13 +11,15 @@ export const state = {
   guide: null,
   layers: [],
   blockedAreas: [],
-  /** False while setting up, true during the show. */
+  /** 'projector', 'add', 'fit' or 'show'. Change it with setStep(). */
+  step: 'projector',
+  /** True in the show step. */
   live: false,
   /** What the projector shows while setting up: 'show', 'grid' or 'white'. */
   wall: 'show',
   selectedLayer: -1,
   darkPreview: false,
-  /** Fit tool: on, corners or mesh, selected handle and size for new meshes. */
+  /** Fit step: on, corners or mesh, selected handle and size for new meshes. */
   warping: false,
   meshMode: false,
   warpHandle: -1,

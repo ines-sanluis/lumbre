@@ -20,7 +20,7 @@ import { layersToMerge } from '../layers/merge.js';
 import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
-import { isProjectorOpen, renderProjectorInfo } from '../projector/window.js';
+import { isProjectorOpen } from '../projector/window.js';
 import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { warpHint } from '../tools/warp.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
@@ -42,24 +42,7 @@ function activeTool() {
   if (state.lineTool) return 'nodes';
   if (state.freehandPath) return 'pen';
   if (state.areaPoints) return state.drawingZone ? 'zone' : 'mask';
-  return state.warping ? 'twarp' : 'tsel';
-}
-
-/** Top bar, and the class of the page that says which panels are visible. */
-export function renderHeader() {
-  renderProjectorInfo();
-  document.body.classList.toggle('live', state.live);
-  for (const [id, on] of [
-    ['#medit', !state.live],
-    ['#mlive', state.live],
-  ]) {
-    $(id).classList.toggle('on', on);
-    $(id).setAttribute('aria-pressed', on);
-  }
-  $('#tools').hidden = state.live;
-  $('#showp').hidden = !state.live;
-  $('#gph').hidden = state.live;
-  $('#gph').classList.toggle('on', !!state.guide);
+  return 'tsel';
 }
 
 /** Library, layer list and the card of an empty project. */
@@ -67,8 +50,7 @@ export function renderWorkspace() {
   renderLibrary();
   const busy =
     state.shapeTool || state.lineTool || state.brush || state.freehandPath || state.areaPoints;
-  $('#empty').hidden = !!state.layers.length || !!busy || state.live;
-  $('#eopn').hidden = isProjectorOpen();
+  $('#empty').hidden = !!state.layers.length || !!busy || state.step !== 'add';
   $('#lhint').hidden = state.layers.length && !state.live;
   $('#lhint').textContent = state.layers.length
     ? tr('Elige una zona y cambia su vídeo con la biblioteca o con las flechas del teclado.')
@@ -278,7 +260,7 @@ export function renderShow() {
             n: Math.round(showLength()),
           })
         : '')
-    : tr('Abre el proyector con el botón de arriba.');
+    : tr('El proyector está cerrado. Ábrelo en el paso 1.');
 }
 
 /** Buttons to the right of the help line. */
@@ -304,12 +286,18 @@ function hintText() {
     return state.drawingZone
       ? tr('Haz clic en las esquinas de la zona. Ciérrala en el primer punto o con Intro.')
       : tr('Haz clic en las esquinas de la zona y ciérrala en el primer punto.');
+  if (state.step === 'projector')
+    return state.guide
+      ? tr('Esto es lo que cubre el proyector.')
+      : tr('Así se ve la rejilla. En la pared tiene que verse entera.');
   if (state.live) return tr('Así se ve en la pared.');
   if (state.warping) return warpHint();
   if (state.editInside && singleLayer())
     return tr('Arrastra para mover el contenido dentro de la zona. Rueda: zoom.');
   if (!state.layers.length) return tr('Este rectángulo es la pantalla del proyector.');
-  return tr('Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, usa Ajustar.');
+  if (state.layers[state.selectedLayer]?.kind === 'vacia')
+    return tr('La zona está vacía: elige abajo con qué rellenarla.');
+  return tr('Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, pasa a Ajustar.');
 }
 
 /** Help line above the stage. */

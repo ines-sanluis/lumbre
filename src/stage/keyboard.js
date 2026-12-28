@@ -19,6 +19,7 @@ import { onLinesKeyDown } from '../tools/lines.js';
 import { cancelTools } from '../tools/tools.js';
 import { nudgeHandle } from '../tools/warp.js';
 import { closeArea } from '../tools/zones.js';
+import { openGuide } from '../ui/guide.js';
 import { render } from '../ui/render.js';
 
 /** Every keyboard shortcut, in both windows. */
@@ -34,8 +35,8 @@ export function onKeyDown(event) {
         event.target.tagName === 'SELECT'))
   )
     return;
-  // The dialog has its own keys.
-  if ($('#gdlg').open) return;
+  // Dialogs have their own keys.
+  if ($('#gdlg').open || $('#help').open) return;
   const k = event.key.toLowerCase();
   if (k === 'l' && !event.metaKey && !event.ctrlKey) return togglePointer();
   if (k === 'escape' && state.shapeTool) {
@@ -88,6 +89,7 @@ export function onKeyDown(event) {
     return event.shiftKey ? ungroupSelection() : groupSelection();
   }
   if (event.metaKey || event.ctrlKey) return;
+  if (event.key === '?') return openGuide();
   const ar = {
     arrowleft: [-1, 0],
     arrowright: [1, 0],

@@ -8,6 +8,8 @@ import { normalizeLayers } from '../layers/groups.js';
 import { renderScenes } from '../show/scenes.js';
 import { layoutStage } from '../stage/view.js';
 import { renderWarp } from '../tools/warp.js';
+import { renderProjectorInfo } from '../projector/window.js';
+import { renderSteps } from './steps.js';
 import {
   renderBulk,
   renderGroup,
@@ -16,7 +18,6 @@ import {
   renderLayer,
   renderShow,
   renderStageButtons,
-  renderHeader,
   renderTools,
   renderTransform,
   renderWorkspace,
@@ -25,7 +26,8 @@ import {
 /** Refreshes the whole interface. Cheap enough to call after every change. */
 export function render() {
   normalizeLayers();
-  renderHeader();
+  renderSteps();
+  renderProjectorInfo();
   renderWorkspace();
   renderScenes();
   renderGroup();

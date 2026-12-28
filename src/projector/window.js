@@ -30,25 +30,40 @@ export const isProjectorFullscreen = () => {
   );
 };
 
-/** State of the projector at the top: closed, not full screen, or its real size. */
+/** What the wall shows right now: 'show', 'grid' or 'white'. */
+export const wallMode = () =>
+  state.live ? 'show' : state.step === 'projector' ? 'grid' : state.wall;
+
+/** State of the projector: the button at the top and the checklist of the first step. */
 export function renderProjectorInfo() {
-  const button = $('#open'),
+  const chip = $('#pchip'),
     open = isProjectorOpen(),
-    full = open && isProjectorFullscreen();
-  button.classList.toggle('pri', !open);
-  button.classList.toggle('warn', open && !full);
-  button.classList.toggle('on', full);
-  if (!open) button.textContent = tr('Abrir proyector');
-  else {
+    full = open && isProjectorFullscreen(),
+    // Unknown in some browsers.
+    { isExtended } = window.screen;
+  chip.classList.toggle('warn', !full);
+  chip.classList.toggle('on', full);
+  chip.textContent = !open ? tr('Proyector cerrado') : tr('Falta la pantalla completa');
+  if (full) {
     const w = runtime.projectorWindow,
       scale = w.devicePixelRatio || 1;
-    button.textContent = full
-      ? tr('Proyector {size}', {
-          size: Math.round(w.innerWidth * scale) + '×' + Math.round(w.innerHeight * scale),
-        })
-      : tr('Falta la pantalla completa');
+    chip.textContent = tr('Proyector {size}', {
+      size: Math.round(w.innerWidth * scale) + '×' + Math.round(w.innerHeight * scale),
+    });
   }
-  $('#wall').hidden = !open || state.live;
+  for (const [id, done] of [
+    ['#pk1', isExtended || full],
+    ['#pk2', open],
+    ['#pk3', full],
+  ])
+    $(id).classList.toggle('ok', !!done);
+  $('#pk1').classList.toggle('bad', isExtended === false && !full);
+  $('#pone').hidden = isExtended !== false || full;
+  $('#open').hidden = open;
+  $('#pclose').hidden = !open;
+  $('#pok').hidden = !full;
+  $('#gph').textContent = state.guide ? tr('Cambiar la foto') : tr('Usar una foto de la pared');
+  $('#wall').hidden = !open || !['add', 'fit'].includes(state.step);
   $$('#wall button').forEach((b) => {
     b.classList.toggle('on', b.dataset.wall === state.wall);
     b.setAttribute('aria-pressed', b.dataset.wall === state.wall);
@@ -68,7 +83,7 @@ export const toggleFullscreen = () => {
 };
 
 /** Test grid: its border is the limit of what the projector covers. */
-function drawGrid(ctx, w, h) {
+export function drawGrid(ctx, w, h) {
   const u = h / 1080,
     line = (...p) => {
       ctx.beginPath();
@@ -150,7 +165,7 @@ let copiedHandles = '';
 /** Shows on the wall the same handles as on the stage. */
 function copyHandles() {
   const svg = runtime.projectorSvg,
-    visible = !state.live && state.wall !== 'grid',
+    visible = !state.live && wallMode() !== 'grid',
     // The stage may be zoomed, but the wall always shows the whole canvas.
     box = `${view.x} ${view.y} ${view.w} ${view.h}`,
     html = visible ? overlaySvg.innerHTML : '',
@@ -172,7 +187,7 @@ export function drawProjector() {
       c.width = Math.round(w * d);
       c.height = Math.round(h * d);
     }
-  const wall = state.live ? 'show' : state.wall;
+  const wall = wallMode();
   renderer.draw(
     (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
     (state.live && state.blackout) || wall !== 'show' ? 0 : state.brightness,
@@ -205,14 +220,7 @@ function onProjectorResize() {
  * Opens the projector window. Must run inside a click, or the browser blocks it.
  */
 export async function openProjector() {
-  if (isProjectorOpen()) {
-    if (isProjectorFullscreen()) return toast(tr('El proyector ya está listo.'));
-    runtime.projectorWindow.focus();
-    return toast(
-      tr('Lleva la ventana del proyector a su pantalla y haz clic dentro, o pulsa F.'),
-      8000,
-    );
-  }
+  if (isProjectorOpen()) return runtime.projectorWindow.focus();
   const me = (runtime.projectorWindow = window.open(
     '',
     'lumbre_proyector',
@@ -294,7 +302,10 @@ export async function openProjector() {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
-  for (const id of ['#open', '#eopn', '#gopn']) $(id).addEventListener('click', openProjector);
+  for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
+  $('#pclose').onclick = () => runtime.projectorWindow?.close();
+  // A projector has been connected or disconnected.
+  window.screen.addEventListener?.('change', () => render());
   $$('#wall button').forEach(
     (b) =>
       (b.onclick = () => {

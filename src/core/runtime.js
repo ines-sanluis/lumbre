@@ -17,6 +17,8 @@ export const runtime = {
   projectorSvg: null,
   /** Cage around the lines or the group being fitted, or null. */
   cage: null,
+  /** True once something has been fitted to the wall. */
+  fitted: false,
   /** Next id for layers, media and groups. */
   nextId: 1,
   /** What is being dragged on the stage, or null. */
