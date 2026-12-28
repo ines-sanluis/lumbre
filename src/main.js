@@ -147,7 +147,10 @@ async function start() {
   if (saved && !state.layers.length)
     try {
       await restoreProject(saved);
-      if (state.layers.length) showWorkspace();
+      if (state.layers.length) {
+        state.sideTab = 'layers';
+        showWorkspace();
+      }
     } catch (e) {
       console.error(e);
       toast(tr('No he podido recuperar el proyecto anterior.'));

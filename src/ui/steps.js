@@ -69,7 +69,20 @@ export function renderSteps() {
   ])
     $(id).hidden = state.step !== step;
   $('#lay').hidden = state.step === 'projector';
-  $('#tray').hidden = state.step === 'projector' || state.step === 'fit';
+  // There is nothing to add while fitting.
+  const library = state.step !== 'fit' && state.sideTab === 'library';
+  $('#tablib').hidden = state.step === 'fit';
+  $('#tray').hidden = !library;
+  $('#layp').hidden = library;
+  for (const [id, on] of [
+    ['#tablib', library],
+    ['#tablay', !library],
+  ]) {
+    $(id).classList.toggle('on', on);
+    $(id).setAttribute('aria-selected', on);
+  }
+  $('#tablay').textContent =
+    tr('Capas') + (state.layers.length ? ' (' + state.layers.length + ')' : '');
   const next = STEPS[STEPS.indexOf(state.step) + 1];
   $('#next').hidden = !next;
   if (next)
@@ -84,6 +97,14 @@ export function renderSteps() {
 export function init() {
   $$('#nav button').forEach((b, i) => (b.onclick = () => setStep(STEPS[i])));
   $('#next').onclick = () => setStep(STEPS[STEPS.indexOf(state.step) + 1]);
+  for (const [id, tab] of [
+    ['#tablay', 'layers'],
+    ['#tablib', 'library'],
+  ])
+    $(id).onclick = () => {
+      state.sideTab = tab;
+      render();
+    };
   $('#pchip').onclick = () => setStep('projector');
   // The project menu closes after choosing something, or when clicking elsewhere.
   addEventListener('click', (event) => {

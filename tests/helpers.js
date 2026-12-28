@@ -29,6 +29,9 @@ const STEPS = ['projector', 'add', 'fit', 'show'];
 export const openStep = (page, step) =>
   page.locator('#nav button').nth(STEPS.indexOf(step)).click();
 
+/** Opens a tab of the right panel: 'layers' or 'library'. */
+export const openTab = (page, tab) => page.click(tab === 'layers' ? '#tablay' : '#tablib');
+
 /** Saves a copy from the project menu and returns its path. */
 export async function saveCopy(page) {
   await page.click('#menu summary');

@@ -123,6 +123,7 @@ export async function addDrawing(file) {
   showWorkspace();
   groupMembers(group.id).forEach(restartDrawing);
   selectGroup(group.id);
+  state.sideTab = 'layers';
   render();
   scheduleSave();
 }

@@ -30,6 +30,8 @@ export const state = {
   drawingZone: false,
   media: [],
   scenes: [],
+  /** Right panel: 'layers' or 'library'. */
+  sideTab: 'library',
   libraryTab: 0,
   brush: null,
   lineTool: null,

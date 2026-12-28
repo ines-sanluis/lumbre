@@ -298,8 +298,8 @@ export const EN = {
   'Curva suave': 'Smooth curve',
   Enderezar: 'Straighten',
   'Abrir proyector': 'Open projector',
-  'También puedes elegir un efecto de abajo o dibujar con las herramientas.':
-    'You can also pick an effect below or draw with the tools.',
+  'También puedes elegir un efecto de la biblioteca o dibujar con las herramientas.':
+    'You can also pick an effect from the library or draw with the tools.',
   'Enviar a Claude una imagen del lienzo para que sepa dónde está cada cosa':
     'Send Claude a picture of the canvas so it knows where everything is',
   'Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo esa.':
@@ -459,6 +459,8 @@ export const EN = {
   'Elegir, mover y girar': 'Select, move and rotate',
   'Un vídeo, una imagen, un dibujo guardado o un efecto. A la izquierda tienes dos tipos de herramientas: Zonas, huecos que rellenas, y Dibujo, trazos de luz.':
     'A video, a picture, a saved drawing or an effect. On the left there are two kinds of tools: Zones, areas you fill, and Drawing, strokes of light.',
-  'La zona está vacía: elige abajo con qué rellenarla.':
-    'This zone is empty: choose what to fill it with below.',
+  'La zona está vacía: elige en la biblioteca con qué rellenarla.':
+    'This zone is empty: choose what to fill it with in the library.',
+  'Capas y biblioteca': 'Layers and library',
+  'Añadir dibujo': 'Add drawing',
 };

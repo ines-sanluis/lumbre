@@ -12,6 +12,7 @@ import {
   openApp,
   openProjector,
   openStep,
+  openTab,
   pixels,
   saveCopy,
 } from './helpers.js';
@@ -24,6 +25,7 @@ test('fills a drawn zone with an effect, and undoes step by step', async ({ page
   const errors = await openApp(page);
   await drawShape(page, 'rect', [0.12, 0.32], [0.48, 0.65]);
   await page.click('[data-fx="fuego"]');
+  await openTab(page, 'layers');
   await page.click('#bdbox summary');
   await page.check('#bon');
   expect(await layers(page)).toMatchObject([{ kind: 'fuego', border: '#ff4fd8' }]);
@@ -48,6 +50,7 @@ test('moves, resizes and rotates a layer', async ({ page }) => {
   const [moved] = await layers(page);
   expect(moved.quad[0][0] - before.quad[0][0]).toBeCloseTo(192, -1);
 
+  await openTab(page, 'layers');
   await page.click('#xf summary');
   await page.fill('#xw', '30');
   await page.press('#xw', 'Enter');
@@ -66,6 +69,7 @@ test('recolors several layers at once', async ({ page }) => {
     await drawShape(page, 'rect', [0.1 + i * 0.3, 0.2], [0.3 + i * 0.3, 0.4]);
     await page.click(`[data-fx="${effect}"]`);
   }
+  await openTab(page, 'layers');
   await row(page, 'Zone 1').click({ position });
   await row(page, 'Zone 2').click({ position, modifiers: ['Shift'] });
   await page.click('#ksw [data-k="#49b8ff"]');
@@ -77,6 +81,7 @@ test('groups layers and moves them together', async ({ page }) => {
   await openApp(page);
   await drawShape(page, 'rect', [0.1, 0.2], [0.2, 0.3]);
   await drawShape(page, 'round', [0.3, 0.2], [0.4, 0.3]);
+  await openTab(page, 'layers');
   await row(page, 'Zone 1').click({ position });
   await row(page, 'Zone 2').click({ position, modifiers: ['Shift'] });
   await page.keyboard.press('Control+g');
@@ -291,6 +296,7 @@ test('selects every layer with the keyboard and changes their content together',
   await drawShape(page, 'rect', [0.2, 0.2], [0.35, 0.4]);
   await drawShape(page, 'rect', [0.6, 0.2], [0.8, 0.4]);
   await page.keyboard.press('ControlOrMeta+a');
+  await openTab(page, 'layers');
   await expect(page.locator('#bulk')).toBeVisible();
   await page.selectOption('#kcon', { label: 'Fire' });
   expect(await layers(page)).toMatchObject([{ kind: 'fuego' }, { kind: 'fuego' }]);
@@ -458,4 +464,20 @@ test('walks through the four steps', async ({ page, context }) => {
   await expect(page.locator('#start')).toBeVisible();
   await expect(projector.locator('#s [data-w]')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('the library opens for empty zones, and the layers for the rest', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('#cards')).toBeVisible();
+  await openTab(page, 'layers');
+  await drawShape(page, 'rect', [0.2, 0.2], [0.5, 0.5]);
+  await expect(page.locator('#cards')).toBeVisible();
+  // Several things can be tried in a row.
+  await page.click('[data-fx="nieve"]');
+  await expect(page.locator('#cards')).toBeVisible();
+  await openTab(page, 'layers');
+  await expect(page.locator('#tablay')).toHaveText('Layers (1)');
+  await openStep(page, 'fit');
+  await expect(page.locator('#tablib')).toBeHidden();
+  await expect(page.locator('#items')).toBeVisible();
 });

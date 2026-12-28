@@ -171,7 +171,12 @@ export function addLayer(media, o = {}, at) {
     layer.quad = defaultQuad(layer);
   }
   state.selectedLayer = state.layers.indexOf(layer);
-  if (!isRestoring) render();
+  if (!isRestoring) {
+    // An empty zone needs something from the library; the rest is ready to be edited.
+    if (media.kind === 'vacia') state.sideTab = 'library';
+    else if (media.kind === 'trazo') state.sideTab = 'layers';
+    render();
+  }
   return layer;
 }
 

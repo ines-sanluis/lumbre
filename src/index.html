@@ -279,7 +279,7 @@
                 (JSON)</label
               >
             </div>
-            <p>También puedes elegir un efecto de abajo o dibujar con las herramientas.</p>
+            <p>También puedes elegir un efecto de la biblioteca o dibujar con las herramientas.</p>
           </div>
         </div>
       </div>
@@ -322,260 +322,271 @@
         </div>
         <p id="aist" role="status" hidden></p>
       </div>
-      <section id="tray" aria-label="Biblioteca">
-        <div class="th">
-          <h2>Biblioteca</h2>
-          <span class="seg" id="tabs" role="group" aria-label="Biblioteca"
-            ><button class="sm" data-tab="0">Todo</button
-            ><button class="sm" data-tab="1">Lo mío</button
-            ><button class="sm" data-tab="2">Efectos</button></span
-          ><span id="trh"></span><span class="sp"></span
-          ><label class="file sm"
-            ><input type="file" accept=".json,.lumbre" multiple id="fj" />Añadir dibujo
-            (JSON)</label
-          ><label class="file sm pri"
-            ><input type="file" accept="video/*,image/*" multiple id="f3" />Añadir vídeos o
-            imágenes</label
+    </main>
+    <section id="lay" aria-label="Capas y biblioteca">
+      <div class="lh" role="tablist">
+        <button id="tablay" role="tab" aria-controls="layp">Capas</button
+        ><button id="tablib" role="tab" aria-controls="tray">Biblioteca</button>
+      </div>
+      <div id="tray" role="tabpanel" aria-labelledby="tablib">
+        <label class="file pri full"
+          ><input type="file" accept="video/*,image/*" multiple id="f3" />Añadir vídeos o
+          imágenes</label
+        >
+        <div class="two">
+          <label class="file sm"
+            ><input type="file" accept=".json,.lumbre" multiple id="fj" />Añadir dibujo</label
           ><button class="sm" id="aib">Pedir a Claude</button>
         </div>
-        <div id="cards"></div>
-      </section>
-    </main>
-    <section id="lay" aria-label="Capas">
-      <div class="lh">
-        <h2>Capas</h2>
-        <button class="sm ed" id="grpb">Agrupar</button>
-      </div>
-      <p id="lhint"></p>
-      <div id="items"></div>
-      <div id="mopt" class="ed" hidden>
-        <b id="mtit"></b>
-        <div class="row">
-          <button class="pri sm" id="mgrp">Agrupar</button
-          ><button class="sm" id="mmrg">Fusionar en una pieza</button
-          ><button class="sm" id="mdup">Duplicar</button
-          ><button class="sm" id="mdel">Borrar</button>
-        </div>
-        <p>
-          Agrupar las mantiene separadas para moverlas juntas. Fusionar las convierte en una sola.
-        </p>
-      </div>
-      <div id="gopt" class="ed" hidden>
-        <div class="ph">
-          <input type="text" id="gnm" maxlength="60" aria-label="Nombre del grupo" /><span
-            class="acts"
-            id="gacts"
-          ></span>
-        </div>
-        <label class="fl"
-          >Opacidad<input type="range" id="gopa" min="0" max="1" step=".02"
-        /></label>
-        <div class="row">
-          <button class="sm" id="gun">Desagrupar</button
-          ><button class="sm" id="gmrg">Fusionar en una pieza</button>
-        </div>
-        <p>
-          Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo esa.
-        </p>
-      </div>
-      <div id="bulk" class="ed" hidden>
-        <b class="bt">Cambiar todas a la vez</b>
-        <div class="fl">
-          <span>Color</span>
-          <div class="sws" id="ksw">
-            <input type="color" id="kcol" value="#49b8ff" aria-label="Color de las capas" />
-          </div>
-        </div>
-        <button class="sm" id="korig" style="margin-bottom: 10px">Colores originales</button>
-        <label class="fl">Contenido<select id="kcon"></select></label>
-        <label class="fl" id="kopl"
-          >Opacidad<input type="range" id="kop" min="0" max="1" step=".02"
-        /></label>
-        <label class="fl"
-          >Velocidad<input type="range" id="ksp" min="0" max="3" step=".05"
-        /></label>
-        <label class="ck"><input type="checkbox" id="kbon" />Borde en todas</label>
-        <div id="kbo">
-          <div class="sws" id="kbsw">
-            <input type="color" id="kbc" value="#ff4fd8" aria-label="Color del borde" />
-          </div>
-          <label class="fl"
-            >Animación<select id="kbs">
-              <option value="" hidden>Varios</option>
-              <option value="fija">Fija</option>
-              <option value="corre">Luz que corre</option>
-              <option value="dibuja">Se dibuja sola, en bucle</option>
-              <option value="unavez">Se dibuja una vez y se queda</option>
-              <option value="late">Late</option>
-              <option value="raya">Discontinua en marcha</option>
-            </select></label
-          ><label class="fl"
-            >Grosor<input type="range" id="kbw" min=".006" max=".14" step=".002"
-          /></label>
-        </div>
-        <label class="fl"
-          >Cómo se mezcla<select id="kbl">
-            <option value="" hidden>Varios</option>
-            <option value="key">Tapa, con el negro transparente</option>
-            <option value="over">Tapa todo, también con el negro</option>
-            <option value="add">Suma su luz a lo de abajo</option>
-          </select></label
+        <span class="seg" id="tabs" role="group" aria-label="Biblioteca"
+          ><button class="sm" data-tab="0">Todo</button
+          ><button class="sm" data-tab="1">Lo mío</button
+          ><button class="sm" data-tab="2">Efectos</button></span
         >
+        <p id="trh"></p>
+        <div id="cards"></div>
       </div>
-      <div id="xf" class="ed" hidden>
-        <details class="sec">
-          <summary>Posición y tamaño</summary>
-          <div class="three">
-            <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
-            ><label class="fl">Alto (%)<input type="number" id="xh" min="1" step="1" /></label
-            ><label class="fl">Giro (°)<input type="number" id="xr" step="1" /></label>
-          </div>
+      <div id="layp" role="tabpanel" aria-labelledby="tablay">
+        <p id="lhint"></p>
+        <div id="items"></div>
+        <button class="sm ed" id="grpb">Agrupar</button>
+        <div id="mopt" class="ed" hidden>
+          <b id="mtit"></b>
           <div class="row">
-            <button class="sm" id="xs0" aria-label="Más pequeño">−</button
-            ><button class="sm" id="xs1" aria-label="Más grande">+</button
-            ><button class="sm" id="xr0" aria-label="Girar a la izquierda">↺</button
-            ><button class="sm" id="xr1" aria-label="Girar a la derecha">↻</button
-            ><button class="sm" id="xfl">Voltear</button
-            ><button class="sm" id="xce">Centrar</button>
+            <button class="pri sm" id="mgrp">Agrupar</button
+            ><button class="sm" id="mmrg">Fusionar en una pieza</button
+            ><button class="sm" id="mdup">Duplicar</button
+            ><button class="sm" id="mdel">Borrar</button>
           </div>
-        </details>
-      </div>
-      <div id="iopt" class="ed" hidden>
-        <div class="ph">
-          <input type="text" id="nm" maxlength="60" aria-label="Nombre" /><span class="acts"
-            ><button class="ic" id="lup1" aria-label="Subir">
-              <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button
-            ><button class="ic" id="ldn1" aria-label="Bajar">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button
-            ><button class="ic" id="dup" aria-label="Duplicar">
-              <svg viewBox="0 0 24 24">
-                <rect x="8" y="8" width="12" height="12" rx="2" />
-                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-              </svg></button
-            ><button class="ic" id="del" aria-label="Borrar">
-              <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button
-          ></span>
+          <p>
+            Agrupar las mantiene separadas para moverlas juntas. Fusionar las convierte en una sola.
+          </p>
         </div>
-        <label class="fl">Opacidad<input type="range" id="op" min="0" max="1" step=".02" /></label>
-        <details class="sec" open id="s1">
-          <summary>Contenido</summary>
-          <div class="row" id="tcol" hidden>
-            <input type="text" id="txt" aria-label="Texto" style="flex: 1; margin: 0" /><input
-              type="color"
-              id="colr"
-              aria-label="Color"
-            />
-          </div>
-          <div id="cntl">
-            <button class="sm" id="cp" aria-label="Contenido anterior">‹</button
-            ><select id="cn" aria-label="Contenido"></select
-            ><button class="sm" id="cx" aria-label="Contenido siguiente">›</button>
-          </div>
-          <div class="row" id="tintr" hidden>
-            <label class="ck" style="margin: 0"
-              ><input type="checkbox" id="tion" />Teñir de un color</label
-            ><input type="color" id="ticl" value="#49b8ff" aria-label="Color del tinte" />
-          </div>
-          <div id="lnbox" hidden>
-            <label class="fl"
-              >Animación<select id="tst">
-                <option value="fija">Fija</option>
-                <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola, en bucle</option>
-                <option value="unavez">Se dibuja una vez y se queda</option>
-                <option value="late">Late</option>
-                <option value="raya">Discontinua en marcha</option>
-              </select></label
-            ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
-              Dibujar otra vez</button
-            ><label class="fl"
-              >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
-            ><label class="fl">Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label
-            ><label class="ck"><input type="checkbox" id="tsharp" />Puntas y esquinas rectas</label>
-          </div>
-          <label class="fl" id="spl2"
-            >Velocidad<input type="range" id="sp" min="0" max="3" step=".05"
-          /></label>
-          <label class="fl" id="fitl"
-            >Encaje<select id="fit">
-              <option value="cover">Llenar la zona, recortando</option>
-              <option value="contain">Que se vea entero</option>
-              <option value="stretch">Estirar</option>
-            </select></label
-          >
-          <div id="inb" hidden>
-            <div class="row">
-              <button class="sm" id="ins">Recolocar dentro</button
-              ><button class="sm" id="inr">Restablecer</button>
-            </div>
-            <div id="ino" hidden>
-              <label class="fl"
-                >Zoom dentro de la zona<input
-                  type="range"
-                  id="inz"
-                  min=".2"
-                  max="6"
-                  step=".02" /></label
-              ><label class="fl"
-                >Giro dentro de la zona<input type="range" id="ina" min="-180" max="180" step="1"
-              /></label>
-            </div>
-          </div>
-          <div class="row">
-            <button class="sm" id="nedit">Editar puntos</button
-            ><button class="sm" id="repaint" hidden>Retocar pintura</button
-            ><button class="sm" id="spl" hidden>Separar</button
-            ><button class="sm" id="rec" hidden>Guardar como vídeo</button>
-          </div>
-        </details>
-        <details class="sec" id="bdbox">
-          <summary>Borde</summary>
-          <label class="ck"><input type="checkbox" id="bon" />Poner borde</label>
-          <div id="bdo" hidden>
-            <div class="sws" id="bsw">
-              <input type="color" id="bcol" aria-label="Color del borde" />
-            </div>
-            <label class="fl"
-              >Animación<select id="bst">
-                <option value="fija">Fija</option>
-                <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola, en bucle</option>
-                <option value="unavez">Se dibuja una vez y se queda</option>
-                <option value="late">Late</option>
-                <option value="raya">Discontinua en marcha</option>
-              </select></label
-            ><label class="fl"
-              >Grosor<input type="range" id="bw" min=".006" max=".14" step=".002" /></label
-            ><label class="ck"
-              ><input type="checkbox" id="bau" />Usar este borde en las zonas nuevas</label
-            >
-          </div>
-        </details>
-        <details class="sec" id="s3">
-          <summary>Forma y mezcla</summary>
-          <div class="row">
-            <button class="sm" id="fill">Ocupar toda la pantalla</button
-            ><button class="sm" id="mrg">Fusionar con la de abajo</button>
+        <div id="gopt" class="ed" hidden>
+          <div class="ph">
+            <input type="text" id="gnm" maxlength="60" aria-label="Nombre del grupo" /><span
+              class="acts"
+              id="gacts"
+            ></span>
           </div>
           <label class="fl"
-            >Cómo se mezcla<select id="bl">
+            >Opacidad<input type="range" id="gopa" min="0" max="1" step=".02"
+          /></label>
+          <div class="row">
+            <button class="sm" id="gun">Desagrupar</button
+            ><button class="sm" id="gmrg">Fusionar en una pieza</button>
+          </div>
+          <p>
+            Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo
+            esa.
+          </p>
+        </div>
+        <div id="bulk" class="ed" hidden>
+          <b class="bt">Cambiar todas a la vez</b>
+          <div class="fl">
+            <span>Color</span>
+            <div class="sws" id="ksw">
+              <input type="color" id="kcol" value="#49b8ff" aria-label="Color de las capas" />
+            </div>
+          </div>
+          <button class="sm" id="korig" style="margin-bottom: 10px">Colores originales</button>
+          <label class="fl">Contenido<select id="kcon"></select></label>
+          <label class="fl" id="kopl"
+            >Opacidad<input type="range" id="kop" min="0" max="1" step=".02"
+          /></label>
+          <label class="fl"
+            >Velocidad<input type="range" id="ksp" min="0" max="3" step=".05"
+          /></label>
+          <label class="ck"><input type="checkbox" id="kbon" />Borde en todas</label>
+          <div id="kbo">
+            <div class="sws" id="kbsw">
+              <input type="color" id="kbc" value="#ff4fd8" aria-label="Color del borde" />
+            </div>
+            <label class="fl"
+              >Animación<select id="kbs">
+                <option value="" hidden>Varios</option>
+                <option value="fija">Fija</option>
+                <option value="corre">Luz que corre</option>
+                <option value="dibuja">Se dibuja sola, en bucle</option>
+                <option value="unavez">Se dibuja una vez y se queda</option>
+                <option value="late">Late</option>
+                <option value="raya">Discontinua en marcha</option>
+              </select></label
+            ><label class="fl"
+              >Grosor<input type="range" id="kbw" min=".006" max=".14" step=".002"
+            /></label>
+          </div>
+          <label class="fl"
+            >Cómo se mezcla<select id="kbl">
+              <option value="" hidden>Varios</option>
               <option value="key">Tapa, con el negro transparente</option>
               <option value="over">Tapa todo, también con el negro</option>
               <option value="add">Suma su luz a lo de abajo</option>
             </select></label
           >
-        </details>
-        <details class="sec" id="s4">
-          <summary>Tiempo</summary>
-          <div class="two">
-            <label class="fl"
-              >Aparece (s)<input type="number" id="ta" min="0" step=".5" placeholder="0" /></label
-            ><label class="fl"
-              >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
-            /></label>
+        </div>
+        <div id="xf" class="ed" hidden>
+          <details class="sec">
+            <summary>Posición y tamaño</summary>
+            <div class="three">
+              <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
+              ><label class="fl">Alto (%)<input type="number" id="xh" min="1" step="1" /></label
+              ><label class="fl">Giro (°)<input type="number" id="xr" step="1" /></label>
+            </div>
+            <div class="row">
+              <button class="sm" id="xs0" aria-label="Más pequeño">−</button
+              ><button class="sm" id="xs1" aria-label="Más grande">+</button
+              ><button class="sm" id="xr0" aria-label="Girar a la izquierda">↺</button
+              ><button class="sm" id="xr1" aria-label="Girar a la derecha">↻</button
+              ><button class="sm" id="xfl">Voltear</button
+              ><button class="sm" id="xce">Centrar</button>
+            </div>
+          </details>
+        </div>
+        <div id="iopt" class="ed" hidden>
+          <div class="ph">
+            <input type="text" id="nm" maxlength="60" aria-label="Nombre" /><span class="acts"
+              ><button class="ic" id="lup1" aria-label="Subir">
+                <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button
+              ><button class="ic" id="ldn1" aria-label="Bajar">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button
+              ><button class="ic" id="dup" aria-label="Duplicar">
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg></button
+              ><button class="ic" id="del" aria-label="Borrar">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                </svg></button
+            ></span>
           </div>
-          <p>Los tiempos solo cuentan en la función.</p>
-        </details>
+          <label class="fl"
+            >Opacidad<input type="range" id="op" min="0" max="1" step=".02"
+          /></label>
+          <details class="sec" open id="s1">
+            <summary>Contenido</summary>
+            <div class="row" id="tcol" hidden>
+              <input type="text" id="txt" aria-label="Texto" style="flex: 1; margin: 0" /><input
+                type="color"
+                id="colr"
+                aria-label="Color"
+              />
+            </div>
+            <div id="cntl">
+              <button class="sm" id="cp" aria-label="Contenido anterior">‹</button
+              ><select id="cn" aria-label="Contenido"></select
+              ><button class="sm" id="cx" aria-label="Contenido siguiente">›</button>
+            </div>
+            <div class="row" id="tintr" hidden>
+              <label class="ck" style="margin: 0"
+                ><input type="checkbox" id="tion" />Teñir de un color</label
+              ><input type="color" id="ticl" value="#49b8ff" aria-label="Color del tinte" />
+            </div>
+            <div id="lnbox" hidden>
+              <label class="fl"
+                >Animación<select id="tst">
+                  <option value="fija">Fija</option>
+                  <option value="corre">Luz que corre</option>
+                  <option value="dibuja">Se dibuja sola, en bucle</option>
+                  <option value="unavez">Se dibuja una vez y se queda</option>
+                  <option value="late">Late</option>
+                  <option value="raya">Discontinua en marcha</option>
+                </select></label
+              ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
+                Dibujar otra vez</button
+              ><label class="fl"
+                >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
+              ><label class="fl"
+                >Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label
+              ><label class="ck"
+                ><input type="checkbox" id="tsharp" />Puntas y esquinas rectas</label
+              >
+            </div>
+            <label class="fl" id="spl2"
+              >Velocidad<input type="range" id="sp" min="0" max="3" step=".05"
+            /></label>
+            <label class="fl" id="fitl"
+              >Encaje<select id="fit">
+                <option value="cover">Llenar la zona, recortando</option>
+                <option value="contain">Que se vea entero</option>
+                <option value="stretch">Estirar</option>
+              </select></label
+            >
+            <div id="inb" hidden>
+              <div class="row">
+                <button class="sm" id="ins">Recolocar dentro</button
+                ><button class="sm" id="inr">Restablecer</button>
+              </div>
+              <div id="ino" hidden>
+                <label class="fl"
+                  >Zoom dentro de la zona<input
+                    type="range"
+                    id="inz"
+                    min=".2"
+                    max="6"
+                    step=".02" /></label
+                ><label class="fl"
+                  >Giro dentro de la zona<input type="range" id="ina" min="-180" max="180" step="1"
+                /></label>
+              </div>
+            </div>
+            <div class="row">
+              <button class="sm" id="nedit">Editar puntos</button
+              ><button class="sm" id="repaint" hidden>Retocar pintura</button
+              ><button class="sm" id="spl" hidden>Separar</button
+              ><button class="sm" id="rec" hidden>Guardar como vídeo</button>
+            </div>
+          </details>
+          <details class="sec" id="bdbox">
+            <summary>Borde</summary>
+            <label class="ck"><input type="checkbox" id="bon" />Poner borde</label>
+            <div id="bdo" hidden>
+              <div class="sws" id="bsw">
+                <input type="color" id="bcol" aria-label="Color del borde" />
+              </div>
+              <label class="fl"
+                >Animación<select id="bst">
+                  <option value="fija">Fija</option>
+                  <option value="corre">Luz que corre</option>
+                  <option value="dibuja">Se dibuja sola, en bucle</option>
+                  <option value="unavez">Se dibuja una vez y se queda</option>
+                  <option value="late">Late</option>
+                  <option value="raya">Discontinua en marcha</option>
+                </select></label
+              ><label class="fl"
+                >Grosor<input type="range" id="bw" min=".006" max=".14" step=".002" /></label
+              ><label class="ck"
+                ><input type="checkbox" id="bau" />Usar este borde en las zonas nuevas</label
+              >
+            </div>
+          </details>
+          <details class="sec" id="s3">
+            <summary>Forma y mezcla</summary>
+            <div class="row">
+              <button class="sm" id="fill">Ocupar toda la pantalla</button
+              ><button class="sm" id="mrg">Fusionar con la de abajo</button>
+            </div>
+            <label class="fl"
+              >Cómo se mezcla<select id="bl">
+                <option value="key">Tapa, con el negro transparente</option>
+                <option value="over">Tapa todo, también con el negro</option>
+                <option value="add">Suma su luz a lo de abajo</option>
+              </select></label
+            >
+          </details>
+          <details class="sec" id="s4">
+            <summary>Tiempo</summary>
+            <div class="two">
+              <label class="fl"
+                >Aparece (s)<input type="number" id="ta" min="0" step=".5" placeholder="0" /></label
+              ><label class="fl"
+                >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
+              /></label>
+            </div>
+            <p>Los tiempos solo cuentan en la función.</p>
+          </details>
+        </div>
       </div>
     </section>
     <dialog id="help" aria-labelledby="ht">

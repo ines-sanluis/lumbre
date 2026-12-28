@@ -296,7 +296,7 @@ function hintText() {
     return tr('Arrastra para mover el contenido dentro de la zona. Rueda: zoom.');
   if (!state.layers.length) return tr('Este rectángulo es la pantalla del proyector.');
   if (state.layers[state.selectedLayer]?.kind === 'vacia')
-    return tr('La zona está vacía: elige abajo con qué rellenarla.');
+    return tr('La zona está vacía: elige en la biblioteca con qué rellenarla.');
   return tr('Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, pasa a Ajustar.');
 }
 
