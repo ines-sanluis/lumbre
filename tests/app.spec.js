@@ -433,6 +433,8 @@ test('explains itself on the first visit, and only then', async ({ page }) => {
   await page.click('#hnext');
   await expect(page.locator('#help')).toBeHidden();
   await expect(page.locator('#pproj')).toBeVisible();
+  // It is remembered just after closing.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('lumbre-guide'))).toBe('1');
   await page.reload();
   await expect(page.locator('#pproj')).toBeVisible();
   await expect(page.locator('#help')).toBeHidden();
