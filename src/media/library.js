@@ -139,7 +139,7 @@ export function addAnimation(g) {
 
 /** Runs an animation for a moment to get its thumbnail. */
 export async function makeAnimationThumb(media) {
-  const canvas = photoCanvasOf(1280);
+  const canvas = effectCanvasOf(1280);
   const layer = {
     kind: 'gen',
     code: media.code,
@@ -158,10 +158,10 @@ export async function makeAnimationThumb(media) {
 }
 
 /** Canvas with the aspect ratio of the photo and its long side at `size` pixels. */
-export const photoCanvasOf = (n) => {
+export const effectCanvasOf = (n) => {
   const canvas = document.createElement('canvas'),
-    k = n / Math.max(state.photoWidth, state.photoHeight);
-  canvas.width = Math.round(state.photoWidth * k);
-  canvas.height = Math.round(state.photoHeight * k);
+    k = n / Math.max(state.canvasWidth, state.canvasHeight);
+  canvas.width = Math.round(state.canvasWidth * k);
+  canvas.height = Math.round(state.canvasHeight * k);
   return canvas;
 };

@@ -6,7 +6,7 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { addLayer, releaseLayer } from './content.js';
 import { groupMembers, groupOf, selectGroup, selectedLayers } from './groups.js';
-import { coversPhoto, layerName } from './kinds.js';
+import { coversCanvas, layerName } from './kinds.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
 import { render } from '../ui/render.js';
@@ -42,13 +42,7 @@ export function duplicateSelection() {
       ...src,
       id,
       name: src.name + ' 2',
-      points: src.points?.map((point) => ({ ...point, groupId: id, o: null })),
     });
-  if (src) {
-    // The same shift as its layers. Lines do not shift, so their points stay as well.
-    const own = state.points.filter((point) => point.groupId === src.id);
-    state.points.push(...own.map((point) => ({ ...point, groupId: id, o: null })));
-  }
   let at = state.layers.indexOf(selected[selected.length - 1]) + 1;
   for (const i of selected) {
     const layer = duplicateAt(i, at++, id);
@@ -111,9 +105,9 @@ export function deleteLayer() {
 
 /** Inserts a copy of a layer at an index. */
 export function duplicateAt(layer, at, gid) {
-  const d = Math.min(state.photoWidth, state.photoHeight) * 0.04,
+  const d = Math.min(state.canvasWidth, state.canvasHeight) * 0.04,
     o = {
-      quad: layer.quad.map((p) => (coversPhoto(layer) ? [...p] : [p[0] + d, p[1] + d])),
+      quad: layer.quad.map((p) => (coversCanvas(layer) ? [...p] : [p[0] + d, p[1] + d])),
       path: layer.path,
       poly: layer.poly,
       round: layer.round,

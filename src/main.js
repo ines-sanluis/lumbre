@@ -5,13 +5,15 @@ import { requestFrame } from './claude/sandbox.js';
 import { $, previewCanvas, stageEl } from './core/dom.js';
 import { runtime } from './core/runtime.js';
 import { state } from './core/state.js';
+import { toast } from './core/toast.js';
 import { drawEffect } from './effects/effects.js';
-import { language, setLanguage } from './i18n/index.js';
+import { language, setLanguage, tr } from './i18n/index.js';
 import { releaseOldContent } from './layers/content.js';
 import { isGenerated } from './layers/kinds.js';
 import { drawMergedLayer } from './layers/merge.js';
-import { drawZoneBorder } from './lines/draw.js';
-import { sceneToProjector } from './projector/warp.js';
+import { loadAutosave, restoreProject } from './project/storage.js';
+import { Renderer } from './render/renderer.js';
+import { drawZoneBorder, linesAreSettled } from './lines/draw.js';
 import {
   advanceClock,
   hasTiming,
@@ -22,7 +24,7 @@ import {
   wasVisible,
 } from './show/playback.js';
 import { drawPointerOnStage } from './show/pointer.js';
-import { isAligning, layoutStage } from './stage/view.js';
+import { layoutStage } from './stage/view.js';
 import { drawLayerThumbs } from './ui/layers-panel.js';
 
 import { init as initI18nIndex } from './i18n/index.js';
@@ -33,12 +35,12 @@ import { init as initClaudeSandbox } from './claude/sandbox.js';
 import { init as initClaudePanel } from './claude/panel.js';
 import { init as initMediaRecord } from './media/record.js';
 import { init as initProjectControls } from './project/controls.js';
-import { init as initMediaDemo } from './media/demo.js';
 import { init as initMediaFiles } from './media/files.js';
-import { init as initProjectGuide } from './project/guide.js';
 import { init as initProjectorWindow } from './projector/window.js';
 import { init as initShowPointer } from './show/pointer.js';
-import { init as initUiSteps } from './ui/steps.js';
+import { init as initUiMode } from './ui/mode.js';
+import { init as initToolsWarp } from './tools/warp.js';
+import { init as initGuidePhoto } from './projector/guide-photo.js';
 import { init as initShowScenes } from './show/scenes.js';
 import { init as initStageControls } from './stage/controls.js';
 import { init as initUiLibrary } from './ui/library.js';
@@ -56,7 +58,7 @@ import { init as initToolsShapes } from './tools/shapes.js';
 export function frame() {
   const t = advanceClock();
   drawPointerOnStage();
-  if (state.step === 5 && hasTiming())
+  if (state.live && hasTiming())
     for (const layer of state.layers) {
       const v = timingOpacity(layer) > 0;
       if (v && wasVisible.get(layer.id) === false) {
@@ -76,32 +78,27 @@ export function frame() {
   for (const layer of layersAndParts())
     if (layer.kind === 'mix') continue;
     else if (layer.on && layer.kind === 'gen')
-      requestFrame(
-        layer,
-        state.step === 5 && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t,
-      );
+      requestFrame(layer, state.live && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t);
     else if (layer.on && isGenerated(layer)) {
       const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
       layer.lastEffectTick = t;
       layer.effectTime =
         (layer.effectTime == null ? (layer.kind === 'trazo' ? 0 : t) : layer.effectTime) +
         Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
+      if (layer.kind === 'trazo' && linesAreSettled(layer)) continue;
       drawEffect(layer, layer.effectTime);
+      layer.drawing = (layer.drawing || 0) + 1;
     }
   for (const layer of state.layers) if (layer.parts && layer.on) drawMergedLayer(layer);
-  if (runtime.mainRenderer && state.photo && !stageEl.hidden) {
-    previewCanvas.style.visibility = state.step >= 3 ? 'visible' : 'hidden';
-    if (state.step >= 3)
-      runtime.mainRenderer.draw(
-        isAligning() ? sceneToProjector() : (x, y) => [x / state.photoWidth, y / state.photoHeight],
-        state.blackout && state.step === 5 ? 0 : state.brightness,
-      );
-  }
+  runtime.mainRenderer?.draw(
+    (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
+    state.live && state.blackout ? 0 : state.brightness,
+  );
   requestAnimationFrame(frame);
 }
 
 /** Starts the app. Translations go first, because they read the HTML as written. */
-function start() {
+async function start() {
   initI18nIndex();
   initStageView();
   initStagePointer();
@@ -110,12 +107,12 @@ function start() {
   initClaudePanel();
   initMediaRecord();
   initProjectControls();
-  initMediaDemo();
   initMediaFiles();
-  initProjectGuide();
   initProjectorWindow();
   initShowPointer();
-  initUiSteps();
+  initUiMode();
+  initToolsWarp();
+  initGuidePhoto();
   initShowScenes();
   initStageControls();
   initUiLibrary();
@@ -133,8 +130,23 @@ function start() {
   new ResizeObserver(() => {
     stageEl.style.top = Math.max(62, $('#bar').offsetHeight + 20) + 'px';
   }).observe($('#bar'));
+  try {
+    runtime.mainRenderer = new Renderer(previewCanvas);
+  } catch (e) {
+    toast(tr('Este navegador no tiene WebGL activado. Prueba con Chrome.'), 20000);
+  }
   setLanguage(language);
   requestAnimationFrame(frame);
+
+  // Back to where the last visit ended.
+  const saved = await loadAutosave();
+  if (saved && !state.layers.length)
+    try {
+      await restoreProject(saved);
+    } catch (e) {
+      console.error(e);
+      toast(tr('No he podido recuperar el proyecto anterior.'));
+    }
 }
 
 start();

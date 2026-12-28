@@ -4,19 +4,25 @@
  */
 
 export const state = {
-  /** Projecting without matching real objects: the photo is a blank canvas. */
-  freeform: false,
-  photo: null,
-  photoWidth: 0,
-  photoHeight: 0,
-  points: [],
+  /** The canvas is the projector's screen, always 1080 high. */
+  canvasWidth: 1920,
+  canvasHeight: 1080,
+  /** Photo of the wall as the projector sees it: { blob, photo, marks, canvas }, or null. */
+  guide: null,
   layers: [],
   blockedAreas: [],
-  step: 1,
-  selectedPoint: -1,
+  /** False while setting up, true during the show. */
+  live: false,
+  /** What the projector shows while setting up: 'show', 'grid' or 'white'. */
+  wall: 'show',
   selectedLayer: -1,
-  darkPreview: true,
-  bendCorners: false,
+  darkPreview: false,
+  /** Fit tool: on, corners or mesh, selected handle and size for new meshes. */
+  warping: false,
+  meshMode: false,
+  warpHandle: -1,
+  meshSize: 3,
+  meshSmooth: true,
   areaPoints: null,
   freehandPath: null,
   drawingZone: false,
@@ -40,12 +46,11 @@ export const state = {
     z: 0.05,
   },
   clickReplaces: {
-    3: 0,
-    5: 1,
+    edit: 0,
+    live: 1,
   },
   playing: true,
   blackout: false,
-  showPoints: false,
   sound: false,
   brightness: 1,
   maskVersion: 0,

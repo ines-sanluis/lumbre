@@ -11,17 +11,17 @@ export let ridgeCache = null;
  * so grooves stand out.
  */
 export function ridgeMap() {
-  if (ridgeCache && ridgeCache.ph === state.photo) return ridgeCache;
-  const k = Math.min(1, 900 / Math.max(state.photoWidth, state.photoHeight)),
-    w = Math.round(state.photoWidth * k),
-    h = Math.round(state.photoHeight * k),
+  if (ridgeCache && ridgeCache.ph === state.guide?.canvas) return ridgeCache;
+  const k = Math.min(1, 900 / Math.max(state.canvasWidth, state.canvasHeight)),
+    w = Math.round(state.canvasWidth * k),
+    h = Math.round(state.canvasHeight * k),
     canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', {
     willReadFrequently: true,
   });
-  drawScene(ctx, 0, 0, state.photoWidth, state.photoHeight, w, h);
+  drawScene(ctx, 0, 0, state.canvasWidth, state.canvasHeight, w, h);
   const d = ctx.getImageData(0, 0, w, h).data,
     I = new Float64Array((w + 1) * (h + 1));
   for (let j = 0; j < h; j++) {
@@ -50,7 +50,7 @@ export function ridgeMap() {
         0.4 * (box(i, j, 14) - box(i, j, 3)) +
         0.3 * (box(i, j, 21) - box(i, j, 5));
   return (ridgeCache = {
-    ph: state.photo,
+    ph: state.guide?.canvas,
     k,
     w,
     h,

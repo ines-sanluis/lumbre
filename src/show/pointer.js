@@ -5,11 +5,10 @@ import { $, pointerCanvas, stageEl } from '../core/dom.js';
 import { state } from '../core/state.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
-import { photoToProjector } from '../projector/warp.js';
-import { eventToPhoto, photoToStage, view } from '../stage/view.js';
+import { eventToCanvas, canvasToStage, view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 
-/** Recent pointer positions, in the photo or in the projector window. */
+/** Recent pointer positions, on the stage or in the projector window. */
 export const trail = {
   src: null,
   T: [],
@@ -89,7 +88,7 @@ export function drawPointer(ctx, P, r, col, sty) {
 export function drawPointerOnStage() {
   const w = stageEl.clientWidth,
     h = stageEl.clientHeight,
-    on = state.pointer.on && trail.T.length && (state.step === 3 || state.step === 5);
+    on = state.pointer.on && trail.T.length;
   if (!on) {
     if (pointerCanvas.width !== 1) {
       pointerCanvas.width = pointerCanvas.height = 1;
@@ -105,16 +104,16 @@ export function drawPointerOnStage() {
   if (trail.src !== 'foto') return;
   drawPointer(
     ctx,
-    trail.T.map((p) => [...photoToStage(p[0], p[1]), p[2]]),
-    state.pointer.z * state.photoWidth * view.s,
+    trail.T.map((p) => [...canvasToStage(p[0], p[1]), p[2]]),
+    state.pointer.z * state.canvasWidth * view.s,
     state.pointer.c,
     state.pointer.s,
   );
 }
 
-/** Light pointer in the projector window, through the same warp as the layers. */
+/** Light pointer in the projector window. */
 export function drawPointerOnWall(c, w, h) {
-  if (!state.pointer.on || state.step === 4 || !trail.T.length) return;
+  if (!state.pointer.on || !trail.T.length) return;
   if (trail.src === 'proy')
     return drawPointer(
       c,
@@ -123,24 +122,10 @@ export function drawPointerOnWall(c, w, h) {
       state.pointer.c,
       state.pointer.s,
     );
-  const f = photoToProjector(),
-    q = trail.T[trail.T.length - 1],
-    a = f(q[0], q[1]),
-    e = state.photoWidth * 0.02,
-    b = f(q[0] + e, q[1]),
-    d = f(q[0], q[1] + e),
-    k =
-      (Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h) +
-        Math.hypot((d[0] - a[0]) * w, (d[1] - a[1]) * h)) /
-      2 /
-      e;
   drawPointer(
     c,
-    trail.T.map((p) => {
-      const o = f(p[0], p[1]);
-      return [o[0] * w, o[1] * h, p[2]];
-    }),
-    state.pointer.z * state.photoWidth * k,
+    trail.T.map((p) => [(p[0] / state.canvasWidth) * w, (p[1] / state.canvasHeight) * h, p[2]]),
+    state.pointer.z * w,
     state.pointer.c,
     state.pointer.s,
   );
@@ -149,15 +134,13 @@ export function drawPointerOnWall(c, w, h) {
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   stageEl.addEventListener('pointermove', (event) => {
-    if (state.photo && state.step !== 4) {
-      const point = eventToPhoto(event);
-      point[0] >= 0 &&
-      point[1] >= 0 &&
-      point[0] <= state.photoWidth &&
-      point[1] <= state.photoHeight
-        ? movePointer('foto', point[0], point[1])
-        : hidePointer('foto');
-    }
+    const point = eventToCanvas(event);
+    point[0] >= 0 &&
+    point[1] >= 0 &&
+    point[0] <= state.canvasWidth &&
+    point[1] <= state.canvasHeight
+      ? movePointer('foto', point[0], point[1])
+      : hidePointer('foto');
   });
   stageEl.addEventListener('pointerleave', () => hidePointer('foto'));
   $('#ptr').onclick = $('#ptrb').onclick = togglePointer;

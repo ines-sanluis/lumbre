@@ -8,7 +8,7 @@ import { state } from '../core/state.js';
 import { restartDrawing } from '../show/playback.js';
 import { contentFromValue } from '../layers/bulk.js';
 import { cycleContent, replaceContent } from '../layers/content.js';
-import { coversPhoto } from '../layers/kinds.js';
+import { coversCanvas } from '../layers/kinds.js';
 import {
   selectionBox,
   selectionCenter,
@@ -61,7 +61,7 @@ export const setBorder = (layer, o) => {
 /** Changes part of a border, adding one if there was none. */
 export const setBorderOrCreate = (layer, o) => {
   if (o.s) layer.borderStart = runtime.playhead;
-  if (!coversPhoto(layer))
+  if (!coversCanvas(layer))
     layer.border = {
       c: '#ff4fd8',
       w: 0.035,
@@ -167,8 +167,8 @@ export function init() {
     if (!selectionBox()) return;
     const c = selectionCenter();
     transformSelection((v) => [
-      v[0] + state.photoWidth / 2 - c[0],
-      v[1] + state.photoHeight / 2 - c[1],
+      v[0] + state.canvasWidth / 2 - c[0],
+      v[1] + state.canvasHeight / 2 - c[1],
     ]);
   };
   $('#xfl').onclick = () => {
@@ -189,7 +189,7 @@ export function init() {
     if (!box || !(v > 0)) return render();
     const w = event.target.id === 'xw',
       n = quadSize(box.quad),
-      k = ((v / 100) * (w ? state.photoWidth : state.photoHeight)) / n[w ? 0 : 1];
+      k = ((v / 100) * (w ? state.canvasWidth : state.canvasHeight)) / n[w ? 0 : 1];
     transformSelection(scaleAbout(selectionCenter(), k));
   };
   $('#xr').onchange = (event) => {
@@ -245,20 +245,17 @@ export function init() {
   $('#fill').onclick = () => {
     const layer = state.layers[state.selectedLayer];
     recordUndo();
-    const w = layer.w || state.photoWidth,
-      h = layer.h || state.photoHeight,
-      s = Math.max(state.photoWidth / w, state.photoHeight / h);
+    layer.mesh = undefined;
+    const w = layer.w || state.canvasWidth,
+      h = layer.h || state.canvasHeight,
+      s = Math.max(state.canvasWidth / w, state.canvasHeight / h);
     layer.quad = rectQuad(
-      (state.photoWidth - w * s) / 2,
-      (state.photoHeight - h * s) / 2,
+      (state.canvasWidth - w * s) / 2,
+      (state.canvasHeight - h * s) / 2,
       w * s,
       h * s,
     );
     render();
     scheduleSave();
-  };
-  $('#free').onclick = () => {
-    state.bendCorners = !state.bendCorners;
-    render();
   };
 }

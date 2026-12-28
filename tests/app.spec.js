@@ -1,15 +1,27 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { APP_URL, clickPhoto, dragPhoto, drawShape, layers, openCreateStep } from './helpers.js';
+import {
+  clickCanvas,
+  colorPicture,
+  dragCanvas,
+  dragHandle,
+  drawShape,
+  handle,
+  layers,
+  openApp,
+  openProjector,
+  pixels,
+} from './helpers.js';
 
 const row = (page, name) => page.locator('#items .it', { hasText: name }).first();
 const position = { x: 60, y: 14 };
 const width = (quad) => Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
 
 test('fills a drawn zone with an effect, and undoes step by step', async ({ page }) => {
-  const errors = await openCreateStep(page);
+  const errors = await openApp(page);
   await drawShape(page, 'rect', [0.12, 0.32], [0.48, 0.65]);
   await page.click('[data-fx="fuego"]');
+  await page.click('#bdbox summary');
   await page.check('#bon');
   expect(await layers(page)).toMatchObject([{ kind: 'fuego', border: '#ff4fd8' }]);
 
@@ -25,18 +37,19 @@ test('fills a drawn zone with an effect, and undoes step by step', async ({ page
 });
 
 test('moves, resizes and rotates a layer', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await drawShape(page, 'star', [0.2, 0.2], [0.35, 0.45]);
   const [before] = await layers(page);
 
-  await dragPhoto(page, [0.275, 0.325], [0.375, 0.325]);
+  await dragCanvas(page, [0.275, 0.325], [0.375, 0.325]);
   const [moved] = await layers(page);
-  expect(moved.quad[0][0] - before.quad[0][0]).toBeCloseTo(160, -1);
+  expect(moved.quad[0][0] - before.quad[0][0]).toBeCloseTo(192, -1);
 
+  await page.click('#xf summary');
   await page.fill('#xw', '30');
   await page.press('#xw', 'Enter');
   const [resized] = await layers(page);
-  expect(width(resized.quad)).toBeCloseTo(480, 0);
+  expect(width(resized.quad)).toBeCloseTo(576, 0);
 
   await page.fill('#xr', '90');
   await page.press('#xr', 'Enter');
@@ -45,7 +58,7 @@ test('moves, resizes and rotates a layer', async ({ page }) => {
 });
 
 test('recolors several layers at once', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   for (const [i, effect] of ['liso', 'fuego'].entries()) {
     await drawShape(page, 'rect', [0.1 + i * 0.3, 0.2], [0.3 + i * 0.3, 0.4]);
     await page.click(`[data-fx="${effect}"]`);
@@ -58,7 +71,7 @@ test('recolors several layers at once', async ({ page }) => {
 });
 
 test('groups layers and moves them together', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await drawShape(page, 'rect', [0.1, 0.2], [0.2, 0.3]);
   await drawShape(page, 'round', [0.3, 0.2], [0.4, 0.3]);
   await row(page, 'Zone 1').click({ position });
@@ -67,7 +80,7 @@ test('groups layers and moves them together', async ({ page }) => {
   const before = await layers(page);
   expect(before[0].groupId).toBe(before[1].groupId);
 
-  await dragPhoto(page, [0.25, 0.25], [0.25, 0.45]);
+  await dragCanvas(page, [0.25, 0.25], [0.25, 0.45]);
   const after = await layers(page);
   const shift = after.map((layer, i) => layer.quad[0][1] - before[i].quad[0][1]);
   expect(shift[0]).toBeGreaterThan(150);
@@ -75,11 +88,11 @@ test('groups layers and moves them together', async ({ page }) => {
 });
 
 test('joins points into a line that survives undo', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await page.click('#nodes');
-  await clickPhoto(page, 0.2, 0.3);
-  await clickPhoto(page, 0.4, 0.5);
-  await clickPhoto(page, 0.6, 0.3);
+  await clickCanvas(page, 0.2, 0.3);
+  await clickCanvas(page, 0.4, 0.5);
+  await clickCanvas(page, 0.6, 0.3);
   await page.click('#ndok');
   expect((await layers(page))[0].lines[0].n).toHaveLength(3);
   await page.keyboard.press('ArrowRight');
@@ -87,31 +100,175 @@ test('joins points into a line that survives undo', async ({ page }) => {
   expect((await layers(page))[0].kind).toBe('trazo');
 });
 
-test('aligns with the projector by clicking on the wall', async ({ page, context }) => {
-  await openCreateStep(page);
-  await page.click('[data-fx="nieve"]');
-  await page.click('#next');
-  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
-  await projector.setViewportSize({ width: 1280, height: 720 });
-  await projector.click('#i');
-  for (const [x, y] of [
-    [200, 120],
-    [1080, 140],
-    [1060, 620],
-    [210, 600],
-  ]) {
-    await projector.mouse.move(x, y);
-    await projector.mouse.click(x, y);
+test('the wall shows the canvas, and layers can be dragged on it', async ({ page, context }) => {
+  const errors = await openApp(page);
+  await page.setInputFiles('#e3', await colorPicture(page, '#0000ff'));
+  await expect.poll(async () => (await layers(page)).length).toBe(1);
+  const projector = await openProjector(page, context, 1280, 720);
+  await page.click('#mlive');
+  await projector.waitForTimeout(300);
+  // The picture reaches every corner.
+  for (const [r, , b] of await pixels(projector, [
+    [2, 2],
+    [1277, 2],
+    [1277, 717],
+    [2, 717],
+  ])) {
+    expect(b).toBeGreaterThan(200);
+    expect(r).toBeLessThan(40);
   }
-  await expect(page.locator('#atit')).toHaveText('All lined up');
-  const aligned = await page.evaluate(() => lumbre.state.points.map((point) => point.o));
-  expect(aligned[0][0]).toBeCloseTo(200 / 1280, 2);
-  await page.click('#ago');
-  await expect(page.locator('#start')).toBeVisible();
+  await page.click('#medit');
+
+  // Corner by corner, on the wall itself.
+  await page.click('#twarp');
+  const corners = [
+    [200, 100],
+    [1000, 60],
+    [1100, 600],
+    [260, 640],
+  ];
+  for (const [i, to] of corners.entries()) await dragHandle(projector, '#s', i, to);
+  const [{ quad }] = await layers(page);
+  quad.forEach(([x, y], i) => {
+    expect(x).toBeCloseTo(corners[i][0] * 1.5, 0);
+    expect(y).toBeCloseTo(corners[i][1] * 1.5, 0);
+  });
+  await page.click('#mlive');
+  await projector.waitForTimeout(300);
+  const [inside, outside] = await pixels(projector, [
+    [230, 130],
+    [180, 90],
+  ]);
+  expect(inside[2]).toBeGreaterThan(200);
+  expect(outside[2]).toBeLessThan(40);
+  expect(errors).toEqual([]);
+});
+
+test('the canvas takes the shape of the projector', async ({ page, context }) => {
+  await openApp(page);
+  await drawShape(page, 'round', [0.4, 0.4], [0.5, 0.58]);
+  const ratio = ({ quad }) => (quad[1][0] - quad[0][0]) / (quad[3][1] - quad[0][1]);
+  const [before] = await layers(page);
+  await openProjector(page, context, 1280, 800);
+  const [after] = await layers(page);
+  expect(await page.evaluate(() => lumbre.state.canvasWidth)).toBe(1728);
+  // Circles stay circles.
+  expect(ratio(after)).toBeCloseTo(ratio(before), 5);
+});
+
+test('bends a picture with a mesh, and the corners carry it along', async ({ page }) => {
+  await openApp(page);
+  await page.setInputFiles('#e3', await colorPicture(page, '#00ff00', 800, 800));
+  await expect.poll(async () => (await layers(page)).length).toBe(1);
+  await page.click('#twarp');
+  await page.click('[data-mesh="1"]');
+  const [x, y] = await handle(page, '#ov', 5);
+  await dragHandle(page, '#ov', 5, [x + 30, y + 20]);
+  const moved = await handle(page, '#ov', 5);
+  expect(moved[0]).toBeCloseTo(x + 30, 0);
+  expect(moved[1]).toBeCloseTo(y + 20, 0);
+
+  // More points do not change the bend.
+  await page.click('#msh1');
+  await expect(page.locator('#msh')).toHaveText('4 × 4');
+  expect((await layers(page))[0].mesh.p).toHaveLength(25);
+
+  await page.click('[data-mesh="0"]');
+  const corner = await handle(page, '#ov', 2);
+  await dragHandle(page, '#ov', 2, [corner[0] - 60, corner[1] - 40]);
+  expect((await layers(page))[0].mesh.p).toHaveLength(25);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  expect((await layers(page))[0].mesh).toBeUndefined();
+});
+
+test('fits lines without losing their thickness or their nodes', async ({ page }) => {
+  await openApp(page);
+  await page.click('#nodes');
+  for (const [x, y] of [
+    [0.3, 0.3],
+    [0.6, 0.3],
+    [0.6, 0.7],
+    [0.3, 0.7],
+  ])
+    await clickCanvas(page, x, y);
+  await page.click('#ndok');
+  await page.click('#twarp');
+  const [x, y] = await handle(page, '#ov', 0);
+  await dragHandle(page, '#ov', 0, [x - 40, y - 40]);
+  const [layer] = await layers(page);
+  expect(layer.lines[0].n).toHaveLength(4);
+  expect(layer.lines[0].n[0][0]).toBeLessThan(0.3 * 1920 - 50);
+  expect(Math.abs(layer.lines[0].n[2][0] - 0.6 * 1920)).toBeLessThan(12);
+  // The cage goes back to where everything was.
+  await page.click('#mshr');
+  expect((await layers(page))[0].lines[0].n[0][0]).toBeCloseTo(0.3 * 1920, -1);
+});
+
+test('crops a larger photo of the wall to what the projector covers', async ({ page, context }) => {
+  const errors = await openApp(page);
+  await openProjector(page, context, 1280, 720);
+  await page.click('#gph');
+  // A photo with a red wall and the blue area of the projector somewhere in it.
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1000;
+    canvas.height = 800;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(0, 0, 1000, 800);
+    ctx.fillStyle = '#00f';
+    ctx.fillRect(300, 250, 480, 270);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.setInputFiles('#gfl', {
+    name: 'wall.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(data, 'base64'),
+  });
+  await expect(page.locator('#gok')).toBeVisible();
+  const box = await page.locator('#gcv').boundingBox(),
+    k = Math.min(box.width / 1000, box.height / 800),
+    at = (x, y) => [
+      box.x + (box.width - 1000 * k) / 2 + x * k,
+      box.y + (box.height - 800 * k) / 2 + y * k,
+    ];
+  for (const [from, to] of [
+    [at(200, 160), at(300, 250)],
+    [at(800, 160), at(780, 250)],
+    [at(800, 640), at(780, 520)],
+    [at(200, 640), at(300, 520)],
+  ]) {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 4 });
+    await page.mouse.up();
+  }
+  await page.click('#gok');
+  await expect(page.locator('#gdlg')).toBeHidden();
+  const colors = await page.evaluate(() => {
+    const { canvas } = lumbre.state.guide,
+      ctx = canvas.getContext('2d');
+    return [
+      [20, 20],
+      [canvas.width - 20, 20],
+      [canvas.width / 2, canvas.height - 20],
+    ].map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]);
+  });
+  for (const [r, , b] of colors) {
+    expect(b).toBeGreaterThan(240);
+    expect(r).toBeLessThan(15);
+  }
+  // It comes back after closing the page.
+  await page.waitForTimeout(900);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!lumbre.state.guide)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('saves a copy and opens it again', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await drawShape(page, 'heart', [0.2, 0.2], [0.4, 0.5]);
   await page.click('[data-fx="olas"]');
   const before = await layers(page);
@@ -124,76 +281,10 @@ test('saves a copy and opens it again', async ({ page }) => {
   expect(await layers(page)).toEqual(before);
 });
 
-test('projects without a photo: a picture with a drawing on top', async ({ page, context }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(APP_URL);
-  await page.click('#free0');
-  await expect(page.locator('#tools')).toBeVisible();
-  await expect(page.locator('#nav button:visible')).toHaveCount(3);
-
-  // A picture with the shape of the canvas fills it.
-  const picture = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1600;
-    canvas.height = 900;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#0000ff';
-    ctx.fillRect(0, 0, 1600, 900);
-    return canvas.toDataURL('image/png').split(',')[1];
-  });
-  await page.setInputFiles('#f3', {
-    name: 'blue.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(picture, 'base64'),
-  });
-  await expect.poll(async () => (await layers(page)).length).toBe(1);
-  expect((await layers(page))[0].quad.flat().map(Math.round)).toEqual([
-    0, 0, 1920, 0, 1920, 1080, 0, 1080,
-  ]);
-
-  // Drawn on top of it.
-  await drawShape(page, 'rect', [0.4, 0.4], [0.6, 0.6]);
-  expect(await layers(page)).toHaveLength(2);
-
-  // Straight to the show, which can open the projector by itself.
-  await page.click('#next');
-  await expect(page.locator('#open2')).toBeVisible();
-  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open2')]);
-  await projector.setViewportSize({ width: 960, height: 540 });
-  await projector.click('#i');
-  await expect(page.locator('#open2')).toBeHidden();
-  await projector.waitForTimeout(500);
-  const shot = (await projector.screenshot()).toString('base64');
-  const corner = await page.evaluate(async (data) => {
-    const image = new Image();
-    image.src = 'data:image/png;base64,' + data;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image, 0, 0);
-    return [...ctx.getImageData(8, 8, 1, 1).data];
-  }, shot);
-  expect(corner[2]).toBeGreaterThan(200);
-  expect(corner[0]).toBeLessThan(40);
-
-  // A saved copy keeps being a scene without a photo.
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
-  const path = await download.path();
-  await page.reload();
-  await page.setInputFiles('#fp', path);
-  await expect.poll(async () => (await layers(page)).length).toBe(2);
-  expect(await page.evaluate(() => lumbre.state.freeform)).toBe(true);
-  await expect(page.locator('#nav button:visible')).toHaveCount(3);
-  expect(errors).toEqual([]);
-});
-
 test('selects every layer with the keyboard and changes their content together', async ({
   page,
 }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await drawShape(page, 'rect', [0.2, 0.2], [0.35, 0.4]);
   await drawShape(page, 'rect', [0.6, 0.2], [0.8, 0.4]);
   await page.keyboard.press('ControlOrMeta+a');
@@ -203,25 +294,25 @@ test('selects every layer with the keyboard and changes their content together',
 });
 
 test('keeps the glow of the lines when saving a copy', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await page.click('#nodes');
-  await clickPhoto(page, 0.3, 0.3);
-  await clickPhoto(page, 0.6, 0.6);
+  await clickCanvas(page, 0.3, 0.3);
+  await clickCanvas(page, 0.6, 0.6);
   await page.click('#ndok');
   await page.locator('#tg').fill('0');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
   const path = await download.path();
-  await page.reload();
+  await page.keyboard.press('Delete');
   await page.setInputFiles('#fp', path);
   await expect.poll(async () => (await layers(page)).length).toBe(1);
   expect(await page.evaluate(() => lumbre.state.layers[0].glow)).toBe(0);
 });
 
 test('draws lines once, keeps them, and draws them again on request', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   await page.click('#nodes');
-  await clickPhoto(page, 0.2, 0.5);
-  await clickPhoto(page, 0.8, 0.5);
+  await clickCanvas(page, 0.2, 0.5);
+  await clickCanvas(page, 0.8, 0.5);
   await page.click('#ndok');
   await page.selectOption('#tst', 'unavez');
   // Brightness near the end of the line, which is the last part to be drawn.
@@ -242,82 +333,84 @@ test('draws lines once, keeps them, and draws them again on request', async ({ p
   await expect.poll(endIsLit, { timeout: 1000 }).toBe(false);
 });
 
-test('adds saved drawings as layers, each lined up with its own object', async ({
-  page,
-  context,
-}) => {
-  // A drawing: one line across the example photo, with its four points.
-  const errors = await openCreateStep(page);
+test('adds saved drawings as layers of the open project', async ({ page }) => {
+  const errors = await openApp(page);
   await page.click('#nodes');
-  await clickPhoto(page, 0.1, 0.5);
-  await clickPhoto(page, 0.9, 0.5);
+  await clickCanvas(page, 0.1, 0.5);
+  await clickCanvas(page, 0.9, 0.5);
   await page.click('#ndok');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exp')]);
-  const drawing = JSON.parse(await readFile(await download.path(), 'utf8'));
-  const file = (name) => ({
-    name,
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(drawing)),
-  });
-
-  // Two of them in a project that already has something in it.
-  await page.evaluate(() => indexedDB.deleteDatabase('lumbre'));
-  await page.goto(APP_URL);
-  await page.click('#free0');
-  await drawShape(page, 'rect', [0.45, 0.02], [0.55, 0.1]);
+  const buffer = await readFile(await download.path());
+  const file = (name) => ({ name, mimeType: 'application/json', buffer });
   await page.setInputFiles('#fj', [file('one.json'), file('two.json')]);
   await expect.poll(async () => (await layers(page)).length).toBe(3);
-  const groups = await page.evaluate(() => lumbre.state.groups.map((g) => g.name));
-  expect(groups).toEqual(['one', 'two']);
-  await expect.poll(() => page.evaluate(() => lumbre.state.points.length)).toBe(8);
-
-  // Moving a drawing takes its points along.
-  const firstPoint = () => page.evaluate(() => lumbre.state.points[4].x);
-  const before = await firstPoint();
-  await page.keyboard.press('ArrowRight');
-  expect(await firstPoint()).toBeGreaterThan(before);
-
-  // The first goes to the top half of the wall and the second to the bottom half.
-  await page.click('#next');
-  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
-  await projector.setViewportSize({ width: 960, height: 540 });
-  await projector.click('#i');
-  for (const top of [0, 270])
-    for (const [x, y] of [
-      [100, 50],
-      [860, 50],
-      [860, 220],
-      [100, 220],
-    ])
-      await projector.mouse.click(x, top + y);
-  await page.click('#ago');
-  await projector.waitForTimeout(500);
-  const shot = (await projector.screenshot()).toString('base64');
-  const lit = await page.evaluate(async (data) => {
-    const image = new Image();
-    image.src = 'data:image/png;base64,' + data;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image, 0, 0);
-    return [135, 405, 270].map((y) => ctx.getImageData(480, y, 1, 1).data[1] > 100);
-  }, shot);
-  expect(lit).toEqual([true, true, false]);
-
-  // Without its own points, a drawing goes where it was placed.
-  await page.click('#nav [data-n="3"]');
-  await row(page, 'two').click({ position });
-  await page.uncheck('#gown');
-  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(4);
-  await page.check('#gown');
-  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(8);
-
-  // Deleting a drawing takes its points away, and undo brings them back.
+  expect(await page.evaluate(() => lumbre.state.groups.map((g) => g.name))).toEqual(['one', 'two']);
   await page.keyboard.press('Delete');
-  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(4);
+  expect(await layers(page)).toHaveLength(2);
   await page.keyboard.press('Control+z');
-  expect(await page.evaluate(() => lumbre.state.points.length)).toBe(8);
+  expect(await layers(page)).toHaveLength(3);
   expect(errors).toEqual([]);
+});
+
+test('opens projects from when layers were laid out on a photo', async ({ page }) => {
+  await openApp(page);
+  const { buffer } = await colorPicture(page, '#444444', 1000, 1000);
+  const quad = [
+    [0, 0],
+    [1000, 0],
+    [1000, 1000],
+    [0, 1000],
+  ];
+  const old = {
+    lumbre: 1,
+    v: 4,
+    photo: 'data:image/png;base64,' + buffer.toString('base64'),
+    // The photo had been lined up with the left half of the projector.
+    pts: quad.map(([x, y]) => ({ x, y, o: [x / 2000, y / 1000] })),
+    masks: [],
+    groups: [],
+    scenes: [],
+    media: [],
+    items: [
+      {
+        id: 1,
+        kind: 'trazo',
+        quad,
+        on: true,
+        opacity: 1,
+        lineWidth: 0.01,
+        join: 'recta',
+        lines: [
+          {
+            n: [
+              [0, 0],
+              [1000, 1000],
+            ],
+            c: false,
+          },
+        ],
+      },
+      {
+        id: 2,
+        kind: 'fuego',
+        mediaId: 'fx:fuego',
+        quad: quad.map(([x, y]) => [x / 2, y / 2]),
+        fit: 'cover',
+        on: true,
+        opacity: 1,
+      },
+    ],
+  };
+  await page.setInputFiles('#fp', {
+    name: 'old.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(old)),
+  });
+  await expect.poll(async () => (await layers(page)).length).toBe(2);
+  const [line, fire] = await layers(page);
+  expect(line.lines[0].n[1][0]).toBeCloseTo(960, 0);
+  expect(line.lines[0].n[1][1]).toBeCloseTo(1080, 0);
+  expect(fire.quad[2][0]).toBeCloseTo(480, 0);
+  expect(fire.quad[2][1]).toBeCloseTo(540, 0);
+  expect(await page.evaluate(() => !!lumbre.state.guide)).toBe(true);
 });

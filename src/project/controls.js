@@ -6,7 +6,6 @@ import { toast } from '../core/toast.js';
 import { language, tr } from '../i18n/index.js';
 import {
   blobToDataUrl,
-  loadAutosave,
   openDatabase,
   readCopy,
   restoreProject,
@@ -18,7 +17,7 @@ export function init() {
   $('#exp').onclick = async () => {
     toast(tr('Preparando la copia…'));
     const o = serializeProject();
-    o.photo = await blobToDataUrl(o.photo);
+    if (o.guide) o.guide.blob = await blobToDataUrl(o.guide.blob);
     for (const i of o.media) if (i.blob) i.blob = await blobToDataUrl(i.blob);
     download(
       new Blob(
@@ -45,18 +44,8 @@ export function init() {
       toast(tr('Ese archivo no es una copia de Lumbre.'));
     }
   };
-  loadAutosave().then((o) => {
-    if (o && o.photo) {
-      $('#resume').hidden = false;
-      $('#resume').onclick = () => restoreProject(o);
-    }
-  });
   $('#new').onclick = () => {
-    if (
-      confirm(
-        tr('Se borrará la foto, los puntos y los vídeos de este proyecto. ¿Empezar de nuevo?'),
-      )
-    ) {
+    if (confirm(tr('Se borrará todo lo de este proyecto. ¿Empezar de nuevo?'))) {
       openDatabase()
         .then((d) => {
           const t = d.transaction('p', 'readwrite');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openCreateStep } from './helpers.js';
+import { openApp } from './helpers.js';
 
 /** Reports, through its error message, everything it managed to reach. */
 const SPY = `function draw() {
@@ -16,7 +16,7 @@ const SPY = `function draw() {
 }`;
 
 test('generated code cannot reach the network, the page or storage', async ({ page }) => {
-  await openCreateStep(page);
+  await openApp(page);
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   const requests = [];
   await page.route('https://api.anthropic.com/**', (route) => {

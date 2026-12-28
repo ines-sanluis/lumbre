@@ -14,7 +14,7 @@ import { distance, rectQuad } from '../math/geometry.js';
 import { homography } from '../math/linear.js';
 import { scheduleSave } from '../project/storage.js';
 import { renderOverlay } from '../stage/overlay.js';
-import { eventToPhoto, view } from '../stage/view.js';
+import { eventToCanvas, view } from '../stage/view.js';
 import { finishBrush } from './brush.js';
 import { render } from '../ui/render.js';
 
@@ -23,8 +23,8 @@ export function startLines(edit) {
   if (state.brush) finishBrush(state.brush.s.length > 0);
   state.areaPoints = state.freehandPath = null;
   state.drawingZone = false;
-  if (state.freeform) resetGrooves();
-  const f = edit && homography(rectQuad(0, 0, state.photoWidth, state.photoHeight), edit.quad);
+  if (!state.guide) resetGrooves();
+  const f = edit && homography(rectQuad(0, 0, state.canvasWidth, state.canvasHeight), edit.quad);
   state.lineTool = {
     L: edit
       ? edit.lines.map((l) => ({
@@ -112,7 +112,7 @@ export function finishLines(ok) {
       recordUndo();
       e.lines = ln;
       e.join = tool.join;
-      e.quad = rectQuad(0, 0, state.photoWidth, state.photoHeight);
+      e.quad = rectQuad(0, 0, state.canvasWidth, state.canvasHeight);
     } else {
       recordUndo();
       const n = state.layers.filter((layer) => layer.lines).length;
@@ -159,9 +159,9 @@ export function nodeAt(p) {
 
 /** Adds, moves, inserts or closes, depending on what was clicked. */
 export function onLinesPointerDown(event) {
-  const point = eventToPhoto(event),
+  const point = eventToCanvas(event),
     tool = state.lineTool;
-  if (point[0] < 0 || point[1] < 0 || point[0] > state.photoWidth || point[1] > state.photoHeight)
+  if (point[0] < 0 || point[1] < 0 || point[0] > state.canvasWidth || point[1] > state.canvasHeight)
     return;
   const k = nodeAt(point),
     C = currentLine();

@@ -9,29 +9,37 @@
   <body>
     <header id="top">
       <h1>Lumbre <small>%VERSION%</small></h1>
-      <nav id="nav" aria-label="Pasos">
-        <button data-n="1"><i>1</i><span>Foto</span></button
-        ><button data-n="2"><i>2</i><span>Puntos</span></button
-        ><button data-n="3"><i>3</i><span>Crear</span></button
-        ><button data-n="4"><i>4</i><span>Alinear</span></button
-        ><button data-n="5"><i>5</i><span>Función</span></button>
-      </nav>
-      <span class="sp"></span>
-      <button class="sm" id="pinfo" hidden></button>
-      <span class="row" id="file" style="margin: 0" hidden
-        ><button class="sm" id="exp">Guardar copia</button
-        ><button class="sm" id="new">Proyecto nuevo</button></span
+      <span class="seg" role="group" aria-label="Modo"
+        ><button class="sm" id="medit">Montar</button
+        ><button class="sm" id="mlive">Función</button></span
       >
+      <button class="sm" id="open"></button>
+      <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
+        ><button class="sm" data-wall="show">Contenido</button
+        ><button class="sm" data-wall="grid">Rejilla</button
+        ><button class="sm" data-wall="white">Luz blanca</button></span
+      >
+      <button class="sm" id="gph">Foto de la pared</button>
+      <span class="sp"></span>
+      <label class="file sm"><input type="file" accept=".json,.lumbre" id="fp" />Abrir copia</label
+      ><button class="sm" id="exp">Guardar copia</button
+      ><button class="sm" id="new">Proyecto nuevo</button>
       <span id="lang" role="group" aria-label="Idioma / Language"
         ><button class="sm" data-l="es" lang="es">ES</button
         ><button class="sm" data-l="en" lang="en">EN</button></span
       >
-      <button class="pri" id="next" data-go="4" hidden>Siguiente: alinear</button>
     </header>
     <aside>
-      <div id="tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical" hidden>
+      <div id="tools" role="toolbar" aria-label="Herramientas" aria-orientation="vertical">
         <button id="tsel">
           <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg><span>Mover</span>
+        </button>
+        <button id="twarp">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 5c5 2 11-2 16 0-1.500 5 1 9 0 14-5-2-11 2-16 0 1.500-5-1-9 0-14zM4.500 12c5 1.500 10-1.500 15 0M12 5c-1 5 1 9 0 14"
+            /></svg
+          ><span>Ajustar</span>
         </button>
         <hr />
         <button id="tshape">
@@ -47,7 +55,7 @@
             <circle cx="19" cy="4" r="1.800" />
             <circle cx="17" cy="19" r="1.800" />
             <circle cx="5" cy="16" r="1.800" /></svg
-          ><span>Esquinas</span>
+          ><span>Polígono</span>
         </button>
         <button id="zpaint">
           <svg viewBox="0 0 24 24">
@@ -75,124 +83,59 @@
           ><span>Tapar</span>
         </button>
       </div>
-      <ol id="steps">
-        <li data-s="1">
-          <h2>Sube una foto</h2>
-          <p>
-            Haz la foto <b>desde donde está el proyector</b>, de frente, con todo lo que quieras
-            iluminar dentro.
-          </p>
-          <label class="file pri full"
-            ><input type="file" accept="image/*" id="f1" />Elegir foto</label
-          ><label class="file full" style="margin-top: 8px"
-            ><input type="file" accept=".json,.lumbre" id="fp" />Abrir una copia guardada</label
-          >
-          <p style="margin-top: 22px">
-            <b>¿No necesitas que encaje con nada?</b> Empieza con un lienzo vacío: añade imágenes o
-            vídeos y dibuja encima.
-          </p>
-          <button class="full" id="free1">Proyectar sin foto</button>
-        </li>
-        <li data-s="2">
-          <h2>Marca los puntos</h2>
-          <p>
-            Haz clic en la foto sobre <b>cosas fáciles de reconocer</b>: la estrella, las bolas, las
-            esquinas de la tele. Luego las buscarás en la pared real.
-          </p>
-          <p class="big" id="pcount"></p>
-          <p id="ptip"></p>
-          <div class="row">
-            <button class="sm" id="pdel">Borrar el seleccionado</button
-            ><button class="sm" id="guide">Descargar guía</button>
-          </div>
-          <button class="pri full" data-go="3">Siguiente</button>
-        </li>
-        <li data-s="3"></li>
-        <li data-s="4">
-          <h2>Alinea con el proyector</h2>
-          <div id="a0">
-            <ol>
-              <li>
-                Conecta el proyector como <b>pantalla ampliada</b>, no duplicada (Ajustes del
-                Sistema, Pantallas).
-              </li>
-              <li>Abre la ventana del proyector con el botón.</li>
-              <li>Si sale en tu ordenador, <b>arrástrala al proyector</b>.</li>
-              <li>Haz clic dentro para ponerla a pantalla completa.</li>
-            </ol>
-            <button class="pri full" id="open">Abrir ventana del proyector</button>
-          </div>
-          <div id="a1" hidden>
-            <p class="big" id="atit"></p>
-            <canvas id="crop"></canvas>
-            <p id="atxt"></p>
-            <div class="row">
-              <button class="sm" id="aprev">Anterior</button
-              ><button class="sm" id="anext">Saltar</button
-              ><button class="sm" id="aclr">Repetir todo</button>
-            </div>
-            <button class="pri full" data-go="5" id="ago">Siguiente</button>
-          </div>
-        </li>
-        <li data-s="5">
-          <h2>¡Función!</h2>
-          <p id="stxt"></p>
-          <button class="pri full" id="open2" style="margin-bottom: 12px" hidden>
-            Abrir ventana del proyector
-          </button>
-          <button class="pri full" id="start" style="margin-bottom: 12px">
-            Empezar desde el principio
-          </button>
-          <div class="row">
-            <button id="play">Pausar</button><button id="black">Apagar luz</button
-            ><button id="marks">Ver puntos</button><button id="snd">Sonido</button>
-          </div>
-          <label class="rg"
-            >Brillo<input type="range" id="gop" min=".1" max="1" step=".02" value="1"
-          /></label>
-          <p class="big" style="margin-top: 14px !important">Puntero de luz</p>
-          <p>Sigue a tu ratón para señalar algo. Enciéndelo y apágalo con la tecla L.</p>
-          <div class="row">
-            <button id="ptrb">Encender puntero</button
-            ><input type="color" id="ptrc" value="#ffe9a8" aria-label="Color del puntero" />
-          </div>
-          <label class="rg"
-            >Estilo<select id="ptrs" style="margin: 0; padding: 6px 9px">
-              <option value="foco">Foco suave</option>
-              <option value="anillo">Anillo</option>
-              <option value="estela">Estela</option>
-            </select></label
-          ><label class="rg"
-            >Tamaño<input type="range" id="ptrz" min=".01" max=".16" step=".002" value=".05"
-          /></label>
-          <p class="big" style="margin-top: 14px !important">Escenas</p>
-          <p>Guarda qué se ve en cada zona y cambia de golpe con un clic o con las teclas 1 a 9.</p>
-          <div id="scs"></div>
-          <button class="sm full" id="scadd" style="margin-bottom: 14px">Guardar escena</button>
-          <p>
-            <kbd>espacio</kbd> pausa, <kbd>B</kbd> apaga la luz, <kbd>P</kbd> puntos,
-            <kbd>R</kbd> desde el principio, <kbd>F</kbd> pantalla completa. <kbd>←</kbd>
-            <kbd>→</kbd> flechas cambian el vídeo de la zona.
-          </p>
-        </li>
-      </ol>
+      <div id="showp" hidden>
+        <h2>¡Función!</h2>
+        <p id="stxt"></p>
+        <button class="pri full" id="start" style="margin-bottom: 12px">
+          Empezar desde el principio
+        </button>
+        <div class="row">
+          <button id="play">Pausar</button><button id="black">Apagar luz</button
+          ><button id="snd">Sonido</button>
+        </div>
+        <label class="rg"
+          >Brillo<input type="range" id="gop" min=".1" max="1" step=".02" value="1"
+        /></label>
+        <p class="big" style="margin-top: 14px !important">Puntero de luz</p>
+        <p>Sigue a tu ratón para señalar algo. Enciéndelo y apágalo con la tecla L.</p>
+        <div class="row">
+          <button id="ptrb">Encender puntero</button
+          ><input type="color" id="ptrc" value="#ffe9a8" aria-label="Color del puntero" />
+        </div>
+        <label class="rg"
+          >Estilo<select id="ptrs" style="margin: 0; padding: 6px 9px">
+            <option value="foco">Foco suave</option>
+            <option value="anillo">Anillo</option>
+            <option value="estela">Estela</option>
+          </select></label
+        ><label class="rg"
+          >Tamaño<input type="range" id="ptrz" min=".01" max=".16" step=".002" value=".05"
+        /></label>
+        <p class="big" style="margin-top: 14px !important">Escenas</p>
+        <p>Guarda qué se ve en cada zona y cambia de golpe con un clic o con las teclas 1 a 9.</p>
+        <div id="scs"></div>
+        <button class="sm full" id="scadd" style="margin-bottom: 14px">Guardar escena</button>
+        <p>
+          <kbd>espacio</kbd> pausa, <kbd>B</kbd> apaga la luz, <kbd>R</kbd> desde el principio,
+          <kbd>F</kbd> pantalla completa. <kbd>←</kbd> <kbd>→</kbd> flechas cambian el vídeo de la
+          zona.
+        </p>
+      </div>
     </aside>
     <main>
-      <div id="drop">
-        <h2>Convierte tu pared en una pantalla</h2>
-        <p>
-          Sube una foto de lo que quieres iluminar. Todo se queda en tu ordenador, salvo que le
-          pidas una animación a Claude.
-        </p>
-        <div class="row" style="justify-content: center">
-          <label class="file pri"><input type="file" accept="image/*" id="f0" />Elegir foto</label
-          ><button id="free0">Proyectar sin foto</button
-          ><button id="demo">Probar con un ejemplo</button
-          ><button id="resume" hidden>Seguir donde lo dejé</button>
-        </div>
-      </div>
-      <div id="bar" hidden>
+      <div id="bar">
         <div id="opts">
+          <div id="wrp" class="opt" hidden>
+            <span class="seg"
+              ><button class="sm" data-mesh="0">4 esquinas</button
+              ><button class="sm" data-mesh="1">Malla</button></span
+            ><span class="seg" id="mshn"
+              ><button class="sm" id="msh0" aria-label="Menos puntos">−</button
+              ><span id="msh"></span
+              ><button class="sm" id="msh1" aria-label="Más puntos">+</button></span
+            ><label class="ck" id="mshl"><input type="checkbox" id="mshs" />Curva suave</label
+            ><button class="sm" id="mshr">Enderezar</button>
+          </div>
           <div id="shs" role="group" aria-label="Forma" hidden></div>
           <div id="brush" hidden>
             <span class="seg"
@@ -249,10 +192,27 @@
             </svg></button
         ></span>
       </div>
-      <div id="stage" hidden>
+      <div id="stage">
         <canvas id="ph"></canvas><canvas id="gl"></canvas
         ><canvas id="plc" style="pointer-events: none"></canvas><svg id="ov"></svg
         ><canvas id="lup" width="340" height="340" hidden></canvas>
+        <div id="empty">
+          <div>
+            <h2>Esto es la pantalla de tu proyector</h2>
+            <p>Lo que pongas aquí sale en la pared, en el mismo sitio y al momento.</p>
+            <div class="row">
+              <button id="eopn">Abrir proyector</button
+              ><label class="file pri"
+                ><input type="file" accept="video/*,image/*" multiple id="e3" />Añadir vídeos o
+                imágenes</label
+              ><label class="file"
+                ><input type="file" accept=".json,.lumbre" multiple id="ej" />Añadir dibujo
+                (JSON)</label
+              >
+            </div>
+            <p>También puedes elegir un efecto de abajo o dibujar con las herramientas.</p>
+          </div>
+        </div>
       </div>
       <div id="ai" hidden>
         <div class="row" style="justify-content: space-between; margin-bottom: 8px">
@@ -284,8 +244,8 @@
           >
         </details>
         <label class="ck"
-          ><input type="checkbox" id="aip" checked />Enviar mi foto a Claude para que sepa dónde
-          está cada cosa</label
+          ><input type="checkbox" id="aip" checked />Enviar a Claude una imagen del lienzo para que
+          sepa dónde está cada cosa</label
         >
         <div class="row" style="margin: 0">
           <button class="pri" id="aigo">Crear animación</button
@@ -293,7 +253,7 @@
         </div>
         <p id="aist" role="status" hidden></p>
       </div>
-      <section id="tray" aria-label="Biblioteca" hidden>
+      <section id="tray" aria-label="Biblioteca">
         <div class="th">
           <h2>Biblioteca</h2>
           <span class="seg" id="tabs" role="group" aria-label="Biblioteca"
@@ -312,7 +272,7 @@
         <div id="cards"></div>
       </section>
     </main>
-    <section id="lay" aria-label="Capas" hidden>
+    <section id="lay" aria-label="Capas">
       <div class="lh">
         <h2>Capas</h2>
         <button class="sm ed" id="grpb">Agrupar</button>
@@ -345,12 +305,8 @@
           <button class="sm" id="gun">Desagrupar</button
           ><button class="sm" id="gmrg">Fusionar en una pieza</button>
         </div>
-        <label class="ck" id="gownl"
-          ><input type="checkbox" id="gown" />Alinear con sus propios puntos</label
-        >
         <p>
-          Mueve, gira o cambia de tamaño todo el grupo desde la foto. Doble clic en una capa para
-          tocar solo esa.
+          Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo esa.
         </p>
       </div>
       <div id="bulk" class="ed" hidden>
@@ -398,7 +354,7 @@
         >
       </div>
       <div id="xf" class="ed" hidden>
-        <details class="sec" open>
+        <details class="sec">
           <summary>Posición y tamaño</summary>
           <div class="three">
             <label class="fl">Ancho (%)<input type="number" id="xw" min="1" step="1" /></label
@@ -503,7 +459,7 @@
             ><button class="sm" id="rec" hidden>Guardar como vídeo</button>
           </div>
         </details>
-        <details class="sec" open id="bdbox">
+        <details class="sec" id="bdbox">
           <summary>Borde</summary>
           <label class="ck"><input type="checkbox" id="bon" />Poner borde</label>
           <div id="bdo" hidden>
@@ -529,8 +485,7 @@
         <details class="sec" id="s3">
           <summary>Forma y mezcla</summary>
           <div class="row">
-            <button class="sm" id="free">Deformar esquinas</button
-            ><button class="sm" id="fill">Ocupar toda la foto</button
+            <button class="sm" id="fill">Ocupar toda la pantalla</button
             ><button class="sm" id="mrg">Fusionar con la de abajo</button>
           </div>
           <label class="fl"
@@ -550,10 +505,36 @@
               >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
             /></label>
           </div>
-          <p>Los tiempos se aplican en el paso 5.</p>
+          <p>Los tiempos solo cuentan en la función.</p>
         </details>
       </div>
     </section>
+    <dialog id="gdlg" aria-labelledby="gtit">
+      <div class="gs">
+        <h2 id="gtit">Foto de la pared</h2>
+        <div id="gt1">
+          <ol>
+            <li>El proyector está mostrando una rejilla con cuatro números.</li>
+            <li>
+              Haz una foto con el móvil <b>desde cerca del proyector</b>, con la rejilla entera
+              dentro. Da igual si sale más pared.
+            </li>
+            <li>Pásala al ordenador y elígela aquí.</li>
+          </ol>
+          <button class="full" id="gopn">Abrir proyector</button>
+        </div>
+        <p id="gt2">
+          Arrastra cada número a su <b>esquina de la rejilla</b> en la foto. Lo que quede fuera se
+          recorta.
+        </p>
+        <label class="file full"><input type="file" accept="image/*" id="gfl" />Elegir foto</label
+        ><button class="pri full" id="gok">Listo</button
+        ><button class="full" id="grm">Quitar la foto</button
+        ><button class="full" id="gcan">Cancelar</button>
+        <p>La foto es solo una guía en esta pantalla. Nunca se proyecta.</p>
+      </div>
+      <canvas id="gcv"></canvas>
+    </dialog>
     <div id="toast" role="status" hidden></div>
     <script type="module" src="main.js"></script>
   </body>

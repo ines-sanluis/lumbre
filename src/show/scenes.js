@@ -7,7 +7,7 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { tr } from '../i18n/index.js';
 import { setLayerContent } from '../layers/content.js';
-import { EFFECT_KINDS, coversPhoto } from '../layers/kinds.js';
+import { EFFECT_KINDS, coversCanvas } from '../layers/kinds.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
 import { render } from '../ui/render.js';
@@ -38,7 +38,7 @@ export function applyScene(k) {
     layer.on = q.on;
     layer.opacity = q.opacity;
     if (layer.kind !== 'trazo' && layer.mediaId !== q.mediaId) {
-      if (!layer.fit && !(coversPhoto(layer) && EFFECT_KINDS.includes(mediaById(q.mediaId).kind)))
+      if (!layer.fit && !(coversCanvas(layer) && EFFECT_KINDS.includes(mediaById(q.mediaId).kind)))
         layer.fit = 'contain';
       setLayerContent(layer, mediaById(q.mediaId), was && q.on);
     }

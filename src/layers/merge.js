@@ -4,6 +4,7 @@
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
+import { layerOutline } from './mesh.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { addLayer, releaseLayer } from './content.js';
@@ -86,8 +87,8 @@ export function mergeSelection() {
   const P = src.flatMap(mergedPartsAsLayers),
     T = P.filter((layer) => layer.kind === 'texto'),
     O = [...P.filter((layer) => layer.kind !== 'texto'), ...T];
-  const X = O.flatMap((layer) => layer.quad.map((q) => q[0])),
-    Y = O.flatMap((layer) => layer.quad.map((q) => q[1])),
+  const X = O.flatMap((layer) => layerOutline(layer).map((q) => q[0])),
+    Y = O.flatMap((layer) => layerOutline(layer).map((q) => q[1])),
     x = Math.min(...X),
     y = Math.min(...Y),
     w = Math.max(...X) - x,
@@ -115,6 +116,7 @@ export function mergeSelection() {
         speed: layer.speed,
         tint: layer.tint,
         inner: layer.inner,
+        mesh: layer.mesh,
         border: layer.border,
         lines: layer.lines,
         join: layer.join,
@@ -177,6 +179,7 @@ export function splitMerged() {
       speed: p.speed,
       tint: p.tint,
       inner: p.inner,
+      mesh: p.mesh,
       border: p.border,
       lines: p.lines,
       join: p.join,

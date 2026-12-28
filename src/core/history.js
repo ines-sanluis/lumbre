@@ -25,6 +25,7 @@ export const LAYER_FIELDS = [
   'groupId',
   'tint',
   'inner',
+  'mesh',
   'border',
   'lines',
   'join',
@@ -44,7 +45,6 @@ export const LAYER_FIELDS = [
 /** Serializes everything that undo can restore. */
 export const snapshot = () =>
   JSON.stringify({
-    p: state.points,
     m: state.blockedAreas,
     gr: state.groups,
     q: state.layers.map((layer) => [
@@ -85,7 +85,6 @@ export function travel(from, to) {
     old = state.layers;
   const kg = state.selectedGroup;
   state.groups = data.gr || [];
-  state.points = data.p;
   state.blockedAreas = data.m;
   state.layers = data.q
     .map(([id, q, v]) => {
@@ -119,7 +118,7 @@ export function travel(from, to) {
       ? -1
       : state.layers.findIndex((layer) => layer.id === data.s);
   state.selectedGroup = state.selectedLayer < 0 ? kg : null;
-  state.selectedPoint = Math.min(state.selectedPoint, state.points.length - 1);
+  state.warpHandle = -1;
   state.areaPoints = state.freehandPath = null;
   state.maskVersion++;
   if (document.activeElement && document.activeElement !== document.body)

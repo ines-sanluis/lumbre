@@ -13,15 +13,15 @@ import { language, tr } from '../i18n/index.js';
  */
 export async function requestAnimation(q, prev, err, onp) {
   const key = $('#key').value.trim(),
-    k = 1280 / Math.max(state.photoWidth, state.photoHeight),
-    W = Math.round(state.photoWidth * k),
-    H = Math.round(state.photoHeight * k),
+    k = 1280 / Math.max(state.canvasWidth, state.canvasHeight),
+    W = Math.round(state.canvasWidth * k),
+    H = Math.round(state.canvasHeight * k),
     ct = [];
   if ($('#aip').checked) {
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
-    drawScene(canvas.getContext('2d'), 0, 0, state.photoWidth, state.photoHeight, W, H);
+    drawScene(canvas.getContext('2d'), 0, 0, state.canvasWidth, state.canvasHeight, W, H);
     ct.push({
       type: 'image',
       source: {
@@ -33,7 +33,7 @@ export async function requestAnimation(q, prev, err, onp) {
   }
   ct.push({
     type: 'text',
-    text: `Lienzo: W=${W}, H=${H}. ${ct.length ? (state.freeform ? 'No hay objetos reales: la imagen adjunta es lo que ya se proyecta, a ese mismo tamaño.' : 'La foto adjunta tiene justo ese tamaño.') : 'No hay foto.'}\nPuntos marcados: ${state.points.map((point, i) => `${i + 1}(${Math.round(point.x * k)},${Math.round(point.y * k)})`).join(' ') || 'ninguno'}.\n${prev ? 'Animación actual:\n```js\n' + prev + '\n```\n' : ''}${err ? 'Da este error al ejecutarse: ' + err + '\nCorrígelo y devuelve el código completo.' : (prev ? 'Cambio que quiero: ' : 'Quiero: ') + q}`,
+    text: `Lienzo: W=${W}, H=${H}. ${ct.length ? (state.guide ? 'La imagen adjunta es la pared real vista desde el proyector, a ese mismo tamaño.' : 'La imagen adjunta es lo que ya se proyecta, a ese mismo tamaño.') : 'No hay imagen de la pared.'}\n${prev ? 'Animación actual:\n```js\n' + prev + '\n```\n' : ''}${err ? 'Da este error al ejecutarse: ' + err + '\nCorrígelo y devuelve el código completo.' : (prev ? 'Cambio que quiero: ' : 'Quiero: ') + q}`,
   });
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

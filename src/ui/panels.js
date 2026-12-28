@@ -3,27 +3,29 @@
  */
 import { isGenerating } from '../claude/panel.js';
 import { $, $$ } from '../core/dom.js';
-import { travel } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { DEFAULT_EFFECT_COLOR } from '../effects/effects.js';
 import { tr } from '../i18n/index.js';
 import { fillContentSelect, isBulkSelection } from '../layers/bulk.js';
-import { groupMembers, groupOf, selectedLayers } from '../layers/groups.js';
-import { EFFECT_KINDS, coversPhoto, hasOwnColor, isGenerated, layerName } from '../layers/kinds.js';
+import { groupOf, selectedLayers } from '../layers/groups.js';
+import {
+  EFFECT_KINDS,
+  coversCanvas,
+  hasOwnColor,
+  isGenerated,
+  layerName,
+} from '../layers/kinds.js';
 import { layersToMerge } from '../layers/merge.js';
-import { placedLineWidth, placedLines, selectionBox, singleLayer } from '../layers/transform.js';
+import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
-import { drawCrosshair, renderProjectorInfo } from '../projector/window.js';
-import { hasOwnPoints } from '../projector/warp.js';
+import { isProjectorOpen, renderProjectorInfo } from '../projector/window.js';
 import { hasTiming, showLength, showLoops } from '../show/playback.js';
-import { renderScenes } from '../show/scenes.js';
-import { isAligning } from '../stage/view.js';
+import { warpHint } from '../tools/warp.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
 import { renderLayerList } from './layers-panel.js';
 import { renderLibrary } from './library.js';
-import { canOpenStep, sceneSteps } from './steps.js';
 
 /** Sets the value of a field, unless the user is typing in it. */
 function setValue(selector, value) {
@@ -32,7 +34,6 @@ function setValue(selector, value) {
 }
 
 const isMultiSelection = () => runtime.multiSelection.size > 1 && !state.selectedGroup;
-const isProjectorOpen = () => !!runtime.projectorWindow && !runtime.projectorWindow.closed;
 
 /** Id of the toolbar button that matches the tool in use. */
 function activeTool() {
@@ -41,75 +42,38 @@ function activeTool() {
   if (state.lineTool) return 'nodes';
   if (state.freehandPath) return 'pen';
   if (state.areaPoints) return state.drawingZone ? 'zone' : 'mask';
-  return 'tsel';
+  return state.warping ? 'twarp' : 'tsel';
 }
 
-/** Steps at the top, and the panels that belong to only one of them. */
-export function renderSteps() {
+/** Top bar, and the class of the page that says which panels are visible. */
+export function renderHeader() {
   renderProjectorInfo();
-  $$('#steps>li').forEach((l) => (l.className = +l.dataset.s === state.step ? 'cur' : ''));
-  const steps = sceneSteps();
-  $$('#nav button').forEach((b) => {
-    const n = +b.dataset.n,
-      position = steps.indexOf(n),
-      current = n === state.step,
-      done = !current && n < 5 && position >= 0 && canOpenStep(steps[position + 1]);
-    b.hidden = position < 0;
-    b.className = current ? 'cur' : done ? 'done' : '';
-    b.disabled = !canOpenStep(n);
-    b.toggleAttribute('aria-current', current);
-    b.firstChild.textContent = done ? '✓' : position + 1;
-  });
-  document.body.classList.toggle('s3', state.step === 3 && !!state.photo);
-  $('#tools').hidden = state.step !== 3 || !state.photo;
-  $('#next').hidden = state.step !== 3;
-  $('#next').dataset.go = steps.includes(4) ? 4 : 5;
-  $('#next').textContent = steps.includes(4) ? tr('Siguiente: alinear') : tr('Siguiente: función');
-  $('#next').disabled = !state.layers.length;
-  if (state.step !== 3) $('#ai').hidden = true;
+  document.body.classList.toggle('live', state.live);
+  for (const [id, on] of [
+    ['#medit', !state.live],
+    ['#mlive', state.live],
+  ]) {
+    $(id).classList.toggle('on', on);
+    $(id).setAttribute('aria-pressed', on);
+  }
+  $('#tools').hidden = state.live;
+  $('#showp').hidden = !state.live;
+  $('#gph').hidden = state.live;
+  $('#gph').classList.toggle('on', !!state.guide);
 }
 
-/** Mark the points step. */
-export function renderPoints() {
-  const n = state.points.length;
-  $('#pcount').textContent =
-    n === 1
-      ? tr('1 punto')
-      : tr('{n} puntos', {
-          n,
-        });
-  $('#ptip').textContent =
-    n < 4
-      ? tr('Marca al menos {n} más.', {
-          n: 4 - n,
-        })
-      : n < 7
-        ? tr('Ya puedes seguir. Con 7 o más, bien repartidos, encaja mejor.')
-        : tr('Muy bien. Comprueba que estén repartidos por arriba, abajo y los lados.');
-  $('[data-go="3"]').disabled = n < 4;
-  $('#pdel').disabled = state.selectedPoint < 0;
-  $('#guide').disabled = !n;
-}
-
-/** Library and layer list, shared by the Create and Show steps. */
+/** Library, layer list and the card of an empty project. */
 export function renderWorkspace() {
-  const live = state.step === 5,
-    library = !!state.photo && (state.step === 3 || live);
-  document.body.classList.toggle('p3', library);
-  document.body.classList.toggle('tray', library);
-  document.body.classList.toggle('live', live);
-  $('#lay').hidden = $('#tray').hidden = !library;
-  if (library) renderLibrary();
-  renderScenes();
-  $('#lhint').hidden = state.layers.length && !live;
+  renderLibrary();
+  const busy =
+    state.shapeTool || state.lineTool || state.brush || state.freehandPath || state.areaPoints;
+  $('#empty').hidden = !!state.layers.length || !!busy || state.live;
+  $('#eopn').hidden = isProjectorOpen();
+  $('#lhint').hidden = state.layers.length && !state.live;
   $('#lhint').textContent = state.layers.length
-    ? live
-      ? tr('Elige una zona y cambia su vídeo con la biblioteca o con las flechas del teclado.')
-      : tr(
-          'Lo de arriba tapa lo de abajo. Arrastra para cambiar el orden. Con Mayúsculas eliges varias para fusionarlas.',
-        )
-    : tr('Dibuja una zona con una forma o elige algo de la biblioteca.');
-  if (!runtime.isDraggingRow) renderLayerList(live);
+    ? tr('Elige una zona y cambia su vídeo con la biblioteca o con las flechas del teclado.')
+    : tr('Aquí aparecerá todo lo que añadas. Lo de arriba tapa lo de abajo.');
+  if (!runtime.isDraggingRow) renderLayerList(state.live);
 }
 
 /** Settings of a group or of several selected layers. */
@@ -129,20 +93,18 @@ export function renderGroup() {
   if (group) {
     setValue('#gnm', group.name);
     setValue('#gopa', group.opacity == null ? 1 : group.opacity);
-    $('#gown').checked = hasOwnPoints(group.id);
-    $('#gownl').hidden = !hasOwnPoints(group.id) && !group.points?.length;
   }
   $('#grpb').disabled = !!group || !selectedLayers().length;
 }
 
 /** Position and size of the selection. */
 export function renderTransform() {
-  const box = state.step === 3 ? selectionBox() : null;
+  const box = !state.live ? selectionBox() : null;
   $('#xf').hidden = !box;
   if (box) {
     const size = quadSize(box.quad);
-    setValue('#xw', Math.round((size[0] / state.photoWidth) * 100));
-    setValue('#xh', Math.round((size[1] / state.photoHeight) * 100));
+    setValue('#xw', Math.round((size[0] / state.canvasWidth) * 100));
+    setValue('#xh', Math.round((size[1] / state.canvasHeight) * 100));
     setValue('#xr', singleLayer() ? Math.round((quadAngle(box.quad) * 180) / Math.PI) : 0);
     $$('#xf input,#xf button').forEach((b) => (b.disabled = box.lock));
   }
@@ -157,7 +119,7 @@ export function renderInnerContent() {
         layer.kind === 'image' ||
         layer.kind === 'mix' ||
         layer.kind === 'gen') &&
-      !coversPhoto(layer);
+      !coversCanvas(layer);
   if (!movable) state.editInside = false;
   $('#inb').hidden = !movable;
   $('#ins').classList.toggle('on', state.editInside);
@@ -172,7 +134,7 @@ export function renderInnerContent() {
 
 /** Settings applied to every selected layer. */
 export function renderBulk() {
-  const bk = isBulkSelection() && state.step !== 5;
+  const bk = isBulkSelection() && !state.live;
   $('#bulk').hidden = !bk;
   if (bk) {
     const selected = selectedLayers(),
@@ -182,7 +144,7 @@ export function renderBulk() {
       },
       colOf = (layer) => (hasOwnColor(layer) ? layer.color : layer.tint),
       c = same(colOf),
-      B = selected.filter((i) => !coversPhoto(i)),
+      B = selected.filter((i) => !coversCanvas(i)),
       bc = B.length
         ? B.every((layer) => layer.border && layer.border.c === (B[0].border || {}).c) &&
           B[0].border.c
@@ -231,7 +193,7 @@ export function renderLayer() {
     setValue('#tw', layer.lineWidth || 0.003);
     setValue('#tg', layer.glow ?? 1);
     $('#tsharp').checked = !!layer.sharp;
-    $('#bdbox').hidden = coversPhoto(layer);
+    $('#bdbox').hidden = coversCanvas(layer);
     $('#bon').checked = !!layer.border;
     $('#bdo').hidden = !layer.border;
     if (layer.border) {
@@ -251,7 +213,7 @@ export function renderLayer() {
     $('#tintr').hidden = hasOwnColor(layer) || layer.kind === 'vacia';
     $('#tion').checked = !!layer.tint;
     if (layer.tint) setValue('#ticl', layer.tint);
-    $('#fitl').hidden = coversPhoto(layer) && !layer.fit;
+    $('#fitl').hidden = coversCanvas(layer) && !layer.fit;
     setValue('#ta', layer.a || '');
     setValue('#tb', layer.b || '');
     $('#lup1').disabled = state.selectedLayer === state.layers.length - 1 && !layer.groupId;
@@ -272,7 +234,6 @@ export function renderLayer() {
   $('#aib').classList.toggle('on', !$('#ai').hidden);
   $('#aigo').disabled = $('#aied').disabled = isGenerating;
   $('#aied').hidden = !(layer && layer.kind === 'gen');
-  $('#free').classList.toggle('on', state.bendCorners);
 }
 
 /** Toolbar and the options of the active tool. */
@@ -299,84 +260,12 @@ export function renderTools() {
   }
 }
 
-/** Line up the projector step. */
-export function renderAlignment() {
-  const open = isProjectorOpen(),
-    n = state.points.length;
-  $('#a0').hidden = open;
-  $('#a1').hidden = !open;
-  if (open && state.step === 4) {
-    const p = state.points[state.selectedPoint],
-      intro = runtime.projectorWindow.document.getElementById('i');
-    $('#crop').hidden = !p;
-    $('#ago').disabled = !canOpenStep(5);
-    if (intro) {
-      $('#atit').textContent = tr('Haz clic en la ventana del proyector');
-      $('#atxt').textContent = tr('Antes, arrástrala a la pantalla del proyector si no está ahí.');
-    } else if (p) {
-      $('#atit').textContent = tr('Busca el punto {i} de {n} en la pared', {
-        i: state.selectedPoint + 1,
-        n,
-      });
-      const group = state.groups.find((g) => g.id === p.groupId);
-      if (group) $('#atit').textContent = group.name + ': ' + $('#atit').textContent;
-      $('#atxt').innerHTML = tr(
-        'Lleva el ratón hasta el proyector, pon la cruz amarilla <b>encima del objeto real</b> y haz clic. Pasará solo al siguiente.',
-      );
-    } else {
-      $('#atit').textContent = tr('Todo alineado');
-      $('#atxt').innerHTML = tr(
-        'Mira la pared. Si algo no cae en su sitio, elige ese punto con <b>Anterior</b> o en la vista de la derecha y haz clic otra vez, o muévelo con las flechas del teclado.',
-      );
-    }
-    if (p) {
-      const c = $('#crop');
-      c.width = 640;
-      c.height = 300;
-      const r = Math.max(state.photoWidth, state.photoHeight) * 0.09,
-        ctx = c.getContext('2d');
-      ctx.fillRect(0, 0, 640, 300);
-      ctx.drawImage(
-        state.photo,
-        p.x - (r * 640) / 300,
-        p.y - r,
-        (2 * r * 640) / 300,
-        2 * r,
-        0,
-        0,
-        640,
-        300,
-      );
-      if (p.groupId) {
-        // The drawing is not part of the photo, so it is added here.
-        const z = 300 / (2 * r);
-        ctx.save();
-        ctx.setTransform(z, 0, 0, z, 320 - p.x * z, 150 - p.y * z);
-        ctx.strokeStyle = '#8a8a8a';
-        for (const layer of groupMembers(p.groupId)) {
-          if (layer.kind !== 'trazo') continue;
-          ctx.lineWidth = placedLineWidth(layer);
-          for (const line of placedLines(layer)) {
-            ctx.beginPath();
-            line.p.forEach((q) => ctx.lineTo(q[0], q[1]));
-            if (line.c) ctx.closePath();
-            ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
-      drawCrosshair(ctx, 320, 150, 30, '#ffc845', state.selectedPoint + 1, 700);
-    }
-  }
-}
-
-/** Controls of the Show step. */
+/** Controls of the show. */
 export function renderShow() {
   $('#play').textContent = state.playing ? tr('Pausar') : tr('Reanudar');
   $('#black').textContent = state.blackout ? tr('Encender luz') : tr('Apagar luz');
   for (const [i, v] of [
     ['#black', state.blackout],
-    ['#marks', state.showPoints],
     ['#snd', state.sound],
     ['#dim', state.darkPreview],
   ])
@@ -389,54 +278,41 @@ export function renderShow() {
             n: Math.round(showLength()),
           })
         : '')
-    : tr('Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.');
-  $('#open2').hidden = isProjectorOpen();
-  $('#marks').hidden = !state.points.length;
+    : tr('Abre el proyector con el botón de arriba.');
 }
 
 /** Buttons to the right of the help line. */
 export function renderStageButtons() {
-  $('#dim').hidden = state.step < 3 || isAligning();
-  $('#redo').hidden = state.step < 2;
+  $('#dim').hidden = !state.guide;
   $('#redo').disabled = !runtime.redoStack.length;
-  $('#redo').onclick = () => travel(runtime.redoStack, runtime.undoStack);
-  $('#ptr').hidden = state.step !== 3 && state.step !== 5;
   $('#ptr').classList.toggle('on', state.pointer.on);
   $('#ptr').setAttribute('aria-pressed', state.pointer.on);
   $('#ptrb').classList.toggle('on', state.pointer.on);
   $('#ptrb').textContent = state.pointer.on ? tr('Apagar puntero') : tr('Encender puntero');
-  $('#undo').hidden = state.step < 2;
   $('#undo').disabled = !runtime.undoStack.length && !state.brush && !state.lineTool;
 }
 
-/** One line of help for the current tool or step. */
+/** One line of help for the current tool. */
 function hintText() {
   if (state.shapeTool)
-    return tr('Arrastra sobre la foto para dibujar la forma. Con Mayúsculas, sale proporcionada.');
+    return tr('Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.');
   if (state.lineTool)
     return tr('Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.');
-  if (state.brush) return tr('Pinta sobre la foto la forma que quieras iluminar.');
-  if (state.freehandPath) return tr('Mantén pulsado y dibuja sobre la foto.');
+  if (state.brush) return tr('Pinta la forma que quieras iluminar.');
+  if (state.freehandPath) return tr('Mantén pulsado y dibuja.');
   if (state.areaPoints)
     return state.drawingZone
       ? tr('Haz clic en las esquinas de la zona. Ciérrala en el primer punto o con Intro.')
       : tr('Haz clic en las esquinas de la zona y ciérrala en el primer punto.');
-  if (state.step === 2) return tr('Clic para añadir. Arrastra para corregir.');
-  if (state.step === 3) {
-    if (!state.layers.length)
-      return tr('Dibuja una zona con una forma o elige algo de la biblioteca.');
-    if (state.editInside && singleLayer())
-      return tr('Arrastra para mover el contenido dentro de la zona. Rueda: zoom.');
-    return tr(
-      'Arrastra para mover. Esquinas: tamaño. Lados: estirar. Círculo de arriba: girar. Flechas: ajustar.',
-    );
-  }
-  if (isAligning()) return tr('Esto es lo que ve el proyector.');
-  if (state.step === 5) return tr('Así debería verse en la pared.');
-  return '';
+  if (state.live) return tr('Así se ve en la pared.');
+  if (state.warping) return warpHint();
+  if (state.editInside && singleLayer())
+    return tr('Arrastra para mover el contenido dentro de la zona. Rueda: zoom.');
+  if (!state.layers.length) return tr('Este rectángulo es la pantalla del proyector.');
+  return tr('Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, usa Ajustar.');
 }
 
-/** Help line above the photo. */
+/** Help line above the stage. */
 export function renderHint() {
   $('#hint').textContent = hintText();
 }

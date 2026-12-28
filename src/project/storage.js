@@ -6,10 +6,16 @@ import { LAYER_FIELDS } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { addLayer } from '../layers/content.js';
-import { setPhoto } from '../media/files.js';
 import { addAnimation, importMedia, mediaById, mediaRegistry } from '../media/library.js';
-import { goToStep } from '../ui/steps.js';
-import { PROJECT_VERSION, migrateProject } from './migrate.js';
+import { setCanvasSize } from '../projector/canvas.js';
+import { setGuide } from '../projector/guide-photo.js';
+import { render } from '../ui/render.js';
+import { convertPhotoProject } from './convert.js';
+import { PROJECT_VERSION, renameOldFields } from './migrate.js';
+
+/** Returns the project in the current format, whatever its version. */
+const upgradeProject = async (project) =>
+  (project.v ?? 0) >= PROJECT_VERSION ? project : convertPhotoProject(renameOldFields(project));
 
 /** Encodes a blob as a data URL. */
 export const blobToDataUrl = (b) =>
@@ -31,17 +37,18 @@ export function dataUrlToFile(url, name) {
 export async function readCopy(file) {
   const data = JSON.parse(await file.text());
   if (!data.lumbre) throw new Error('Not a Lumbre copy');
-  data.photo = dataUrlToFile(data.photo, 'foto');
+  if (data.photo) data.photo = dataUrlToFile(data.photo, 'foto');
+  if (data.guide) data.guide.blob = dataUrlToFile(data.guide.blob, 'foto');
   for (const i of data.media || data.items) if (i.blob) i.blob = dataUrlToFile(i.blob, i.name);
-  return migrateProject(data);
+  return upgradeProject(data);
 }
 
 /** Everything needed to rebuild the project. */
 export const serializeProject = () => ({
   v: PROJECT_VERSION,
-  photo: state.photoBlob,
-  freeform: state.freeform,
-  pts: state.points,
+  w: state.canvasWidth,
+  h: state.canvasHeight,
+  guide: state.guide && { blob: state.guide.blob, marks: state.guide.marks },
   masks: state.blockedAreas,
   groups: state.groups,
   scenes: state.scenes,
@@ -84,7 +91,7 @@ export let isRestoring = false;
 
 /** Rebuilds a project from a saved copy or from the autosave. */
 export async function restoreProject(saved) {
-  const o = migrateProject(saved);
+  const o = await upgradeProject(saved);
   isRestoring = true;
   try {
     state.layers.forEach((layer) => {
@@ -97,10 +104,11 @@ export async function restoreProject(saved) {
     state.groups = [];
     state.selectedGroup = null;
     runtime.currentScene = -1;
-    await setPhoto(o.photo, { freeform: !!o.freeform });
-    state.points = o.pts;
-    state.blockedAreas = o.masks;
-    state.maskVersion++;
+    state.selectedLayer = -1;
+    setCanvasSize(o.w, o.h);
+    state.guide = null;
+    if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
+    state.blockedAreas = o.masks || [];
     if (o.media) {
       state.groups = o.groups || [];
       runtime.nextId =
@@ -165,7 +173,9 @@ export async function restoreProject(saved) {
   }
   runtime.undoStack = [];
   runtime.redoStack = [];
-  goToStep(!state.freeform && state.points.length < 4 ? 2 : 3);
+  runtime.cage = null;
+  state.selectedLayer = -1;
+  render();
   scheduleSave();
 }
 

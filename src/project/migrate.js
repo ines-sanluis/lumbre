@@ -2,11 +2,12 @@
  * Upgrades projects saved by older versions.
  *
  * Until version 3, layers used very short field names. Version 4 renamed them, so old
- * copies and autosaves are translated here before loading.
+ * copies and autosaves are translated here before loading. Version 5 changed what
+ * positions mean: see convert.js.
  */
 
 /** Format written by this version. Increase it when saved data changes shape. */
-export const PROJECT_VERSION = 4;
+export const PROJECT_VERSION = 5;
 
 const RENAMED_IN_V4 = {
   mid: 'mediaId',
@@ -24,12 +25,12 @@ const renameFields = (record) =>
     Object.entries(record).map(([key, value]) => [RENAMED_IN_V4[key] ?? key, value]),
   );
 
-/** Returns the project in the current format. Does not modify the original. */
-export function migrateProject(project) {
-  if ((project.v ?? 0) >= PROJECT_VERSION) return project;
+/** Returns the project with the field names of version 4. Does not modify the original. */
+export function renameOldFields(project) {
+  if ((project.v ?? 0) >= 4) return project;
   return {
     ...project,
-    v: PROJECT_VERSION,
+    v: 4,
     items: project.items.map(renameFields),
     media: project.media?.map((item) =>
       item.parts ? { ...item, parts: item.parts.map(renameFields) } : item,

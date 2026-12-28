@@ -21,37 +21,37 @@ The data model is described in [core/types.js](../src/core/types.js).
 
 ## Coordinates
 
-| Space     | Units               | Used for                                    |
-| --------- | ------------------- | ------------------------------------------- |
-| Photo     | pixels of the photo | Everything that is saved: layers and points |
-| Stage     | CSS pixels          | The preview, handles and pointer            |
-| Projector | 0..1                | Where things land on the wall               |
-| Zone      | 0..1 of its quad    | Masks, polygons and borders                 |
+The canvas **is** the projector's screen. A position on it is a fixed position on the wall, so nothing has to be converted between the two windows except the scale.
 
-`photoToStage` and `eventToPhoto` in [stage/view.js](../src/stage/view.js) convert between the first two.
+| Space  | Units                           | Used for                         |
+| ------ | ------------------------------- | -------------------------------- |
+| Canvas | pixels, always 1080 high        | Everything that is saved         |
+| Stage  | CSS pixels                      | The preview, handles and pointer |
+| Layer  | 0..1 of its quad, plus its mesh | Content, masks and borders       |
 
-## Alignment
+`canvasToStage` and `eventToCanvas` in [stage/view.js](../src/stage/view.js) convert between the first two. `eventToCanvas` also takes events from the projector window, which is why everything can be dragged on the wall: both windows share the same handlers ([stage/pointer.js](../src/stage/pointer.js)), and the handles are the same SVG.
 
-[projector/warp.js](../src/projector/warp.js) turns point pairs (photo, projector) into a function that maps any photo position to the wall:
+When the projector goes full screen, the canvas takes its shape ([projector/canvas.js](../src/projector/canvas.js)).
 
-1. A homography is fitted to the points. It is exact for a flat wall.
-2. A thin-plate spline corrects what is left, so every point lands exactly where it was clicked. This is what makes trees and reliefs work.
+## Fitting to the wall
 
-With fewer than four points it falls back to simpler transforms, which is how the app predicts where the next point will be.
+Each layer has four corners (`quad`) and may have a `mesh` ([layers/mesh.js](../src/layers/mesh.js)), a grid of points in 0..1 of the quad. `layerMap(layer)` combines both into one function from the layer to the canvas. The renderer, the outlines and the hit tests all use it.
 
-Without a photo (`state.freeform`), the "photo" is a blank 1920×1080 canvas, there are no points, and the scene is fitted to the projector. Code that needs to see the picture, such as the loupe and _follow groove_, calls `drawScene()` instead of reading `state.photo`.
+[tools/warp.js](../src/tools/warp.js) is the Fit tool. A picture or a zone keeps its own mesh. Lines and groups are bent with a temporary cage: the nodes themselves move ([layers/bake.js](../src/layers/bake.js)), so lines stay sharp and editable. While nothing else touches them, every drag is recalculated from the state before the cage, so nothing degrades.
 
-Points with a `groupId` belong to a drawing added by [project/import.js](../src/project/import.js) and only place that group. `sceneToProjector()` gives the renderer the right mapping for each layer.
+## Photo of the wall
+
+[projector/guide-photo.js](../src/projector/guide-photo.js) turns a photo of the test grid into the projector's point of view, with a homography from its four corners. It is a background for the stage and is never projected. Code that needs to see the wall, such as the magnifier and _follow groove_, calls `drawScene()`.
 
 ## Drawing
 
-[render/renderer.js](../src/render/renderer.js) draws each layer as a 36 × 36 mesh whose corners go through the warp. The same class draws the preview, the projector window and merged layers. Its fragment shader applies, in order: fit and position inside the zone, tint, blending, zone mask and blocked areas.
+[render/renderer.js](../src/render/renderer.js) draws each layer as a 36 × 36 grid placed by `layerMap`. The same class draws the preview, the projector window and merged layers. Its fragment shader applies, in order: fit and position inside the zone, tint, blending, zone mask and blocked areas.
 
 Effects, text, lines and borders are drawn on 2D canvases, which are then used as textures.
 
 ## Follow groove
 
-[lines/groove.js](../src/lines/groove.js) compares fine and coarse blurs of the photo to find where it is darker or lighter than its surroundings. The path between two nodes is the cheapest route over that map (Dijkstra), then smoothed.
+[lines/groove.js](../src/lines/groove.js) compares fine and coarse blurs of the photo of the wall to find where it is darker or lighter than its surroundings. The path between two nodes is the cheapest route over that map (Dijkstra), then smoothed.
 
 ## Animations written by Claude
 
@@ -59,27 +59,27 @@ Generated code is untrusted. [claude/sandbox.js](../src/claude/sandbox.js) runs 
 
 ## Saved projects
 
-[project/storage.js](../src/project/storage.js) writes to IndexedDB and to JSON copies. If you change what is saved, raise `PROJECT_VERSION` and add the conversion in [project/migrate.js](../src/project/migrate.js), so that older copies keep opening.
+[project/storage.js](../src/project/storage.js) writes to IndexedDB and to JSON copies. If you change what is saved, raise `PROJECT_VERSION` and add the conversion, so that older copies keep opening. [project/migrate.js](../src/project/migrate.js) renames old fields, and [project/convert.js](../src/project/convert.js) places projects from before version 5, which were laid out on a photo.
 
 ## Folders
 
-| Folder       | Contents                                                      |
-| ------------ | ------------------------------------------------------------- |
-| `core/`      | State, undo, data model, access to the page                   |
-| `math/`      | Geometry and linear algebra, with no dependencies             |
-| `stage/`     | Preview: zoom, handles, pointer and keyboard                  |
-| `layers/`    | Content, selection, groups, transforms, merging, bulk editing |
-| `tools/`     | One file per tool of the toolbar                              |
-| `lines/`     | Lines, borders and groove tracing                             |
-| `effects/`   | Built-in effects                                              |
-| `render/`    | WebGL compositor and masks                                    |
-| `projector/` | Second window and alignment                                   |
-| `show/`      | Playback, scenes and light pointer                            |
-| `media/`     | Library, importing and recording                              |
-| `claude/`    | Request, prompt, sandbox and panel                            |
-| `project/`   | Saving, loading, migrations and the PNG guide                 |
-| `ui/`        | Panels                                                        |
-| `i18n/`      | Languages                                                     |
+| Folder       | Contents                                                              |
+| ------------ | --------------------------------------------------------------------- |
+| `core/`      | State, undo, data model, access to the page                           |
+| `math/`      | Geometry and linear algebra, with no dependencies                     |
+| `stage/`     | Preview: zoom, handles, pointer and keyboard                          |
+| `layers/`    | Content, selection, groups, transforms, meshes, merging, bulk editing |
+| `tools/`     | One file per tool of the toolbar                                      |
+| `lines/`     | Lines, borders and groove tracing                                     |
+| `effects/`   | Built-in effects                                                      |
+| `render/`    | WebGL compositor and masks                                            |
+| `projector/` | Second window, size of the canvas and photo of the wall               |
+| `show/`      | Playback, scenes and light pointer                                    |
+| `media/`     | Library, importing and recording                                      |
+| `claude/`    | Request, prompt, sandbox and panel                                    |
+| `project/`   | Saving, loading and migrations                                        |
+| `ui/`        | Panels                                                                |
+| `i18n/`      | Languages                                                             |
 
 ## Known rough edges
 

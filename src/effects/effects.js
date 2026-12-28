@@ -665,7 +665,7 @@ export function drawEffect(layer, t) {
     ctx.fillText(layer.text, w / 2, h / 2);
     ctx.shadowBlur = 0;
   } else if (layer.kind === 'trazo') {
-    const k = w / state.photoWidth,
+    const k = w / state.canvasWidth,
       L = layerPolylines(layer).map((l) => ({
         c: l.c,
         p: l.p.map((p) => [p[0] * k, p[1] * k]),
@@ -680,7 +680,7 @@ export function drawEffect(layer, t) {
       layer.glow ?? 1,
       layer.sharp,
     );
-  } else if (layer.fit || state.freeform) {
+  } else {
     ctx.globalCompositeOperation = 'lighter';
     const r = Math.sqrt(w * h) * 0.055;
     for (let i = 0; i < 46; i++) {
@@ -692,24 +692,6 @@ export function drawEffect(layer, t) {
       ctx.globalAlpha = b;
       drawDot(ctx, x, y, r * 0.16);
     }
-    ctx.globalAlpha = 1;
-  } else {
-    ctx.globalCompositeOperation = 'lighter';
-    const k = w / state.photoWidth;
-    state.points.forEach((point, i) => {
-      const x = point.x * k,
-        y = point.y * k,
-        r = w * 0.035,
-        b = 0.6 + 0.4 * Math.sin(t * 2.2 + i * 1.7),
-        g = ctx.createRadialGradient(x, y, 0, x, y, r),
-        q = LIGHT_COLORS[i % 6];
-      g.addColorStop(0, '#fff');
-      g.addColorStop(0.22, q);
-      g.addColorStop(1, '#0000');
-      ctx.globalAlpha = b;
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-    });
     ctx.globalAlpha = 1;
   }
 }

@@ -41,7 +41,7 @@ export const layerName = (layer) =>
   (layer.kind === 'trazo' ? tr('Dibujo de luz') : mediaName(mediaById(layer.mediaId)));
 
 /** True for layers that cover the whole photo instead of living in a zone. */
-export const coversPhoto = (layer) =>
+export const coversCanvas = (layer) =>
   !layer.fit &&
   ((EFFECT_KINDS.includes(layer.kind) && layer.kind !== 'texto') ||
     layer.kind === 'trazo' ||
@@ -84,7 +84,7 @@ export const KIND_NAMES = {
   liso: 'Color liso',
   mix: 'Fusión',
   nieve: 'Nieve',
-  luces: 'Luces en los puntos',
+  luces: 'Luces de colores',
   fuegos: 'Fuegos artificiales',
   texto: 'Texto',
   trazo: 'Dibujo de luz',

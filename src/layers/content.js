@@ -5,13 +5,12 @@ import { startAnimation, stopAnimation } from '../claude/sandbox.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { toast } from '../core/toast.js';
 import { DEFAULT_EFFECT_COLOR } from '../effects/effects.js';
 import { tr } from '../i18n/index.js';
-import { EFFECT_KINDS, coversPhoto, hasOwnColor } from './kinds.js';
+import { EFFECT_KINDS, coversCanvas, hasOwnColor } from './kinds.js';
 import { quadAspect } from '../math/geometry.js';
 import { defaultQuad } from '../media/files.js';
-import { mediaById, photoCanvasOf, videoReady } from '../media/library.js';
+import { mediaById, effectCanvasOf, videoReady } from '../media/library.js';
 import { isRestoring, scheduleSave } from '../project/storage.js';
 import { render } from '../ui/render.js';
 
@@ -115,7 +114,7 @@ export function setLayerContent(layer, media, swap) {
       layer.el = document.createElement('canvas');
       layer.el.width = 640;
       layer.el.height = 400;
-    } else layer.el = photoCanvasOf(media.kind === 'trazo' ? 2000 : 1280);
+    } else layer.el = effectCanvasOf(media.kind === 'trazo' ? 2000 : 1280);
     resizeEffectCanvas(layer);
     if (
       DEFAULT_EFFECT_COLOR[media.kind] &&
@@ -169,10 +168,7 @@ export function addLayer(media, o = {}, at) {
     layer.border = state.defaultBorder;
   setLayerContent(layer, media);
   if (!layer.quad) {
-    layer.auto = 0;
     layer.quad = defaultQuad(layer);
-    if (layer.auto && !isRestoring)
-      toast(tr('Este vídeo se hizo con tu foto: lo he colocado en su sitio.'));
   }
   state.selectedLayer = state.layers.indexOf(layer);
   if (!isRestoring) render();
@@ -218,7 +214,7 @@ export function placeContent(layer, media) {
     c = layer.tint;
   if (
     !layer.fit &&
-    !(coversPhoto(layer) && EFFECT_KINDS.includes(media.kind) && media.kind !== 'texto')
+    !(coversCanvas(layer) && EFFECT_KINDS.includes(media.kind) && media.kind !== 'texto')
   )
     layer.fit = EFFECT_KINDS.includes(media.kind) ? 'cover' : 'contain';
   setLayerContent(layer, media, !z);
@@ -233,7 +229,7 @@ export function useContent(media) {
   const layer = state.layers[state.selectedLayer];
   if (
     layer &&
-    (layer.kind === 'vacia' || state.clickReplaces[state.step]) &&
+    (layer.kind === 'vacia' || state.clickReplaces[state.live ? 'live' : 'edit']) &&
     replaceContent(layer, media)
   )
     return;

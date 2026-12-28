@@ -1,23 +1,15 @@
 /**
- * Buttons around the stage: points, undo, preview brightness and alignment.
+ * Buttons above the stage: undo, redo and preview brightness.
  */
 import { $ } from '../core/dom.js';
-import { recordUndo, undo } from '../core/history.js';
+import { travel, undo } from '../core/history.js';
+import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { scheduleSave } from '../project/storage.js';
 import { renderOverlay } from './overlay.js';
 import { render } from '../ui/render.js';
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
-  $('#pdel').onclick = () => {
-    if (state.selectedPoint < 0) return;
-    recordUndo();
-    state.points.splice(state.selectedPoint, 1);
-    state.selectedPoint = -1;
-    render();
-    scheduleSave();
-  };
   $('#undo').onclick = () => {
     if (state.lineTool) {
       const h = state.lineTool.h.pop();
@@ -33,27 +25,9 @@ export function init() {
     }
     undo();
   };
+  $('#redo').onclick = () => travel(runtime.redoStack, runtime.undoStack);
   $('#dim').onclick = () => {
     state.darkPreview = !state.darkPreview;
     render();
-  };
-  $('#aprev').onclick = () => {
-    state.selectedPoint =
-      ((state.selectedPoint < 0 ? state.points.length : state.selectedPoint) -
-        1 +
-        state.points.length) %
-      state.points.length;
-    render();
-  };
-  $('#anext').onclick = () => {
-    state.selectedPoint = (state.selectedPoint + 1) % state.points.length;
-    render();
-  };
-  $('#aclr').onclick = () => {
-    recordUndo();
-    state.points.forEach((point) => (point.o = null));
-    state.selectedPoint = 0;
-    render();
-    scheduleSave();
   };
 }

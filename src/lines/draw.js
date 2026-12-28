@@ -5,7 +5,7 @@ import { zoneOutlines } from './geometry.js';
 import { distance, modulo, quadAspect } from '../math/geometry.js';
 
 /** How long a self-drawing line takes at normal speed. */
-const DRAWING_SECONDS = 5;
+export const DRAWING_SECONDS = 5;
 
 /**
  * Draws glowing lines with one of the styles: still, running light, self-drawing,
@@ -136,4 +136,34 @@ export function drawZoneBorder(layer, t) {
     0.5,
   );
   ctx.restore();
+}
+
+/**
+ * True when a line layer looks the same as the last time this was asked, so it does not
+ * have to be drawn or sent to the graphics card again.
+ */
+export function linesAreSettled(layer) {
+  const still =
+      layer.style === 'fija' ||
+      (layer.style === 'unavez' && layer.effectTime > DRAWING_SECONDS + 0.2),
+    { lines, path, el } = layer,
+    look = [
+      layer.color,
+      layer.lineWidth,
+      layer.glow,
+      layer.sharp,
+      layer.join,
+      layer.style,
+      el.width,
+    ],
+    last = layer.settledLook;
+  layer.settledLook = still ? { lines, path, el, look: look.join() } : null;
+  return (
+    !!last &&
+    still &&
+    last.lines === lines &&
+    last.path === path &&
+    last.el === el &&
+    last.look === look.join()
+  );
 }

@@ -54,8 +54,6 @@ export function normalizeLayers() {
   state.layers = o.reverse();
   state.selectedLayer = cur ? state.layers.indexOf(cur) : -1;
   state.groups = state.groups.filter((g) => seen.has(g.id));
-  if (state.points.some((point) => point.groupId && !seen.has(point.groupId)))
-    state.points = state.points.filter((point) => !point.groupId || seen.has(point.groupId));
   if (state.selectedLayer >= 0 || !state.groups.some((g) => g.id === state.selectedGroup))
     state.selectedGroup = null;
   for (const m of [...runtime.multiSelection])
@@ -127,25 +125,6 @@ export function ungroupSelection() {
   state.selectedGroup = null;
   runtime.multiSelection = new Set(m.map((i) => i.id));
   state.selectedLayer = state.layers.indexOf(m[m.length - 1]);
-  render();
-  scheduleSave();
-}
-
-/**
- * Chooses whether a group is lined up with its own points or placed by hand like the
- * rest. The points it is not using wait in the group.
- */
-export function setOwnPoints(id, own) {
-  const group = state.groups.find((g) => g.id === id);
-  if (!group) return;
-  recordUndo();
-  if (own) {
-    state.points.push(...(group.points || []));
-    group.points = undefined;
-  } else {
-    group.points = state.points.filter((point) => point.groupId === id);
-    state.points = state.points.filter((point) => point.groupId !== id);
-  }
   render();
   scheduleSave();
 }

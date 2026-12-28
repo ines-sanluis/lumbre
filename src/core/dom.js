@@ -10,7 +10,7 @@ export const $$ = (q) => [...document.querySelectorAll(q)];
 
 export const stageEl = $('#stage');
 
-export const photoCanvas = $('#ph');
+export const guideCanvas = $('#ph');
 
 export const previewCanvas = $('#gl');
 

@@ -1,39 +1,43 @@
 # Lumbre
 
-**Projection mapping in the browser.** Take a photo of your wall, your Christmas tree or a carved stone, draw on it, click on the real objects to line everything up, and project.
+**Projection mapping in the browser.** The canvas is what your projector sees. Put videos, drawings and effects on it, then drag their corners and meshes until they fit the wall, a Christmas tree or a carved stone.
 
 [Versión en español](README.es.md)
 
-![Lumbre with several zones, effects and a border over the example scene](docs/images/create.png)
+![Lumbre with a mesh being fitted and several effects](docs/images/create.png)
 
 Lumbre is a single HTML file. There is nothing to install and no account, and your photos and videos stay on your computer.
 
 ## Try it
 
 1. Download [`dist/lumbre.html`](dist/lumbre.html) and open it with Chrome or Edge.
-2. Press **Try an example**, or choose a photo of what you want to light up.
+2. Press **Open projector**, drag the new window to the projector and click inside it.
 
 ## How it works
 
-| Step        | What you do                                                                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Photo**   | Take a photo from where the projector sits.                                                                                                     |
-| **Points**  | Click on four or more things that are easy to recognize, such as a corner or a star.                                                            |
-| **Create**  | Draw zones and fill them with videos, images, effects or text. The preview shows the result on your photo.                                      |
-| **Line up** | Move the mouse onto the projector and click on each real object. The picture bends to fit, so there are no meshes to adjust.                    |
-| **Show**    | Play it. Change what each zone shows, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`). |
+1. **Add something**: a video, a picture, an effect, a drawing, or a zone of any shape. It shows up on the wall right away, in the same place as on the canvas.
+2. **Move it** roughly to where it goes.
+3. **Fit** it: drag its four corners while you look at the wall, then switch to **Mesh** for reliefs and curves. You can drag the points on your screen or directly on the wall, and nudge them with the arrow keys.
+4. Switch to **Show** to play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).
 
-### Without a photo
+### See the wall on your screen
 
-Nothing to match? Press **Project without a photo**. You get a blank canvas that fills the projector and skips marking and aligning: add a picture or a video, draw zones, lines or text on top, and start the show.
+**Photo of the wall** projects a numbered grid. Take a photo that contains it, however large, and drag four numbers to the corners of the grid. Lumbre crops and straightens the photo to exactly what the projector covers, so you can draw on top of it and it lands in place.
+
+It is exact on flat surfaces. On reliefs, finish with the mesh.
+
+### Draw on the wall
+
+Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, and draw in the projector window over the real thing.
 
 ## Features
 
+- **Corner pinning and meshes** for every layer and for whole groups, from 2 × 2 to 6 × 6, smooth or with straight folds.
 - **Zones** in any shape: rectangles, circles, stars, free corners, or painted with a brush.
 - **25 built-in effects** and text: fire, rain, northern lights, neon outlines and more. They adapt to the shape of the zone.
-- **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, and lines it up with its own points. Several drawings can go on different objects.
+- **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, which can be fitted on its own.
 - **Lines that draw themselves**, over and over or just once and then stay lit.
-- **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo between two points, which helps with rock art and reliefs.
+- **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.
 - **Layers** with order, groups, blending, tint, timing, and merging into a reusable piece.
 - **Borders** that glow, run, pulse or draw themselves around any zone.
 - **Edit many layers at once**, with undo and redo for everything.
@@ -43,8 +47,8 @@ Nothing to match? Press **Project without a photo**. You get a blank canvas that
 ## Tips for a good projection
 
 - Set the projector as an extended display, not mirrored.
-- Take the photo from as close to the projector as you can. Things at different depths only line up from there.
-- Mark seven or more points, spread out. Every point you add makes the fit better.
+- Do not move the projector once you have started fitting.
+- Fit the four corners first and use the smallest mesh that does the job.
 - Black projects no light. Use bright colors and turn off the room lights.
 - Use `.mp4` (H.264) videos. Browsers cannot play Motion-JPEG or ProRes `.mov` files.
 
@@ -53,7 +57,7 @@ Nothing to match? Press **Project without a photo**. You get a blank canvas that
 You can describe an animation and have [Claude](https://claude.com) write it. This needs your own key from the [Claude Console](https://platform.claude.com), and its use is billed to you.
 
 - The key is sent only to the Claude API. It is kept in memory unless you ask the browser to remember it.
-- Your photo is sent only if you leave that box ticked.
+- A picture of the canvas is sent only if you leave that box ticked.
 - The code that comes back runs in a sandbox with no access to the network, the page or your key. See [`src/claude/sandbox.js`](src/claude/sandbox.js).
 
 Everything else works offline.

@@ -4,8 +4,8 @@
 import { state } from '../core/state.js';
 import { groupOpacity, isShown } from '../layers/groups.js';
 import { hasOwnColor } from '../layers/kinds.js';
+import { layerMap } from '../layers/mesh.js';
 import { quadAspect } from '../math/geometry.js';
-import { homography } from '../math/linear.js';
 import { blockedAreasMask, drawZoneMask, fitScale } from './masks.js';
 import { timingOpacity } from '../show/playback.js';
 
@@ -73,6 +73,8 @@ export class Renderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.tx = new Map();
+    /** Which drawing of each line layer is in its texture. */
+    this.sent = new Map();
     this.mt = this.tex();
     this.wt = this.tex();
     gl.texImage2D(
@@ -108,7 +110,7 @@ export class Renderer {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!state.photoWidth || gain <= 0) return;
+    if (!state.canvasWidth || gain <= 0) return;
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.mt);
     if (plain) gl.bindTexture(gl.TEXTURE_2D, this.wt);
@@ -122,7 +124,6 @@ export class Renderer {
     for (const layer of items) {
       if (!isShown(layer)) continue;
       const vz = timingOpacity(layer);
-      const place = map.forLayer ? map.forLayer(layer) : map;
       if (vz <= 0) continue;
       let zt = this.wt;
       if (layer.poly || layer.round || layer.paint) {
@@ -149,7 +150,7 @@ export class Renderer {
         if (
           k <= 0 ||
           (src === layer && !layer.ready) ||
-          (src.kind === 'vacia' && (state.step === 5 || plain))
+          (src.kind === 'vacia' && (state.live || plain))
         )
           continue;
         const key = layer.id + '|' + src.contentVersion;
@@ -161,9 +162,12 @@ export class Renderer {
           this.tx.set(key, t);
         }
         gl.bindTexture(gl.TEXTURE_2D, t);
-        if (src.kind === 'video' ? src.el.readyState >= 2 : fresh || src.kind !== 'image')
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src.el);
-        else if (fresh) {
+        // Lines that have not changed since they were sent do not need to be sent again.
+        const same = !fresh && src.kind === 'trazo' && this.sent.get(key) === src.drawing;
+        if (src.kind === 'video' ? src.el.readyState >= 2 : fresh || src.kind !== 'image') {
+          if (!same) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src.el);
+          this.sent.set(key, src.drawing);
+        } else if (fresh) {
           this.tx.delete(key);
           continue;
         }
@@ -178,28 +182,20 @@ export class Renderer {
         gl.uniform1f(this.uz, quadAspect(layer.quad));
         const fs = fitScale(layer, src);
         gl.uniform2f(this.us, fs[0], fs[1]);
-        const project = homography(
-          [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-            [0, 1],
-          ],
-          layer.quad,
-        );
+        const project = layerMap(layer);
         if (!project) continue;
         const v = this.v;
         let q = 0;
         for (let j = 0; j <= N; j++)
           for (let i = 0; i <= N; i++) {
             const [x, y] = project(i / N, j / N),
-              e = place(x, y);
+              e = map(x, y);
             v[q++] = e[0] * 2 - 1;
             v[q++] = 1 - e[1] * 2;
             v[q++] = i / N;
             v[q++] = j / N;
-            v[q++] = x / state.photoWidth;
-            v[q++] = y / state.photoHeight;
+            v[q++] = x / state.canvasWidth;
+            v[q++] = y / state.canvasHeight;
           }
         gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
         gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
@@ -230,28 +226,20 @@ export class Renderer {
         gl.uniform4f(this.ut, 0, 0, 0, 0);
         gl.uniform4f(this.uw, 0, 0, 1, 0);
         gl.uniform1f(this.uz, 1);
-        const project = homography(
-          [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-            [0, 1],
-          ],
-          layer.quad,
-        );
+        const project = layerMap(layer);
         if (project) {
           const v = this.v;
           let q = 0;
           for (let j = 0; j <= N; j++)
             for (let i = 0; i <= N; i++) {
               const [x, y] = project(i / N, j / N),
-                e = place(x, y);
+                e = map(x, y);
               v[q++] = e[0] * 2 - 1;
               v[q++] = 1 - e[1] * 2;
               v[q++] = i / N;
               v[q++] = j / N;
-              v[q++] = x / state.photoWidth;
-              v[q++] = y / state.photoHeight;
+              v[q++] = x / state.canvasWidth;
+              v[q++] = y / state.canvasHeight;
             }
           gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
           gl.uniform1f(this.uo, layer.opacity * vz * groupOpacity(layer));
@@ -264,6 +252,7 @@ export class Renderer {
       if (!seen.has(k)) {
         gl.deleteTexture(t);
         this.tx.delete(k);
+        this.sent.delete(k);
       }
     this.canvas.style.opacity = gain;
   }

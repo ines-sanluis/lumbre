@@ -17,7 +17,7 @@ import { nextZoneName } from './zones.js';
 import { render } from '../ui/render.js';
 
 /** Brush radius in photo pixels. */
-export const brushRadius = () => +$('#bs').value * Math.max(state.photoWidth, state.photoHeight);
+export const brushRadius = () => +$('#bs').value * Math.max(state.canvasWidth, state.canvasHeight);
 
 /** Starts painting a zone, or edits a painted one. */
 export function startBrush(edit) {
@@ -56,10 +56,10 @@ export function finishBrush(ok) {
   const tool = state.brush;
   if (!tool) return;
   if (ok) {
-    const k = Math.min(1, 900 / Math.max(state.photoWidth, state.photoHeight)),
+    const k = Math.min(1, 900 / Math.max(state.canvasWidth, state.canvasHeight)),
       canvas = document.createElement('canvas');
-    canvas.width = Math.round(state.photoWidth * k);
-    canvas.height = Math.round(state.photoHeight * k);
+    canvas.width = Math.round(state.canvasWidth * k);
+    canvas.height = Math.round(state.canvasHeight * k);
     const ctx = canvas.getContext('2d', {
       willReadFrequently: true,
     });

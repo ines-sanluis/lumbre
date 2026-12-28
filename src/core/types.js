@@ -2,18 +2,16 @@
  * Data model, written down as JSDoc types. This file has no code: editors use it for
  * hints, and it is the place to look when a field name is not clear.
  *
- * Coordinates are photo pixels unless noted. A Quad is always
+ * Coordinates are canvas pixels unless noted. The canvas is the projector's screen. A Quad is always
  * [topLeft, topRight, bottomRight, bottomLeft].
  *
  * @typedef {[number, number]} Point
  * @typedef {[Point, Point, Point, Point]} Quad
  *
- * @typedef {object} AlignmentPoint  A recognizable spot marked on the photo.
- * @property {number} x
- * @property {number} y
- * @property {number} [groupId]  Set on the points of an added drawing, which only place
- *   that group.
- * @property {?Point} o  Where it falls on the projector (0..1), once aligned.
+ * @typedef {object} Mesh  Bends a layer. See layers/mesh.js.
+ * @property {number} n  Cells per side.
+ * @property {boolean} smooth  Curved between points, instead of straight.
+ * @property {Point[]} p  (n + 1)² points by rows, in 0..1 of the quad.
  *
  * @typedef {object} Media  An entry of the library.
  * @property {number|string|null} id  Built-in effects use 'fx:<kind>'. Null means empty.
@@ -33,7 +31,8 @@
  * @property {number} id
  * @property {Kind} kind
  * @property {number|string|null} mediaId  Library item it shows.
- * @property {Quad} quad  Where it goes on the photo.
+ * @property {Quad} quad  Where it goes on the canvas.
+ * @property {Mesh} [mesh]
  * @property {string} name  Empty to use the name of its content.
  * @property {boolean} on  Visible.
  * @property {boolean} [lock]
@@ -42,7 +41,7 @@
  * @property {boolean} [blendFixed]  The user chose `mode`, so new content must not change it.
  * @property {number} [groupId]
  * @property {'cover'|'contain'|'stretch'} [fit]  Set on zones. Without it, the layer is as
- *   large as its content or covers the whole photo.
+ *   large as its content or covers the whole canvas.
  * @property {[number, number, number, number]} [inner]  Content inside its zone:
  *   offset x, offset y, zoom, rotation in radians.
  * @property {string} [color]  For text, lines and effects with a color of their own.
@@ -59,7 +58,7 @@
  * @property {NodeLine[]} [lines]  Lines made of nodes.
  * @property {'curva'|'recta'|'surco'} [join]  Curve, straight or follow the groove.
  * @property {string} [style]  Line style, as in LightStyle.s.
- * @property {number} [lineWidth]  Fraction of the long side of the photo.
+ * @property {number} [lineWidth]  Fraction of the long side of the canvas.
  * @property {boolean} [sharp]  Lines with square ends and pointed corners, not rounded.
  * @property {number} [glow]  Strength of the halo around lines, 0..1. Default 1; with 0, the
  *   light is exactly as wide as `lineWidth`.
@@ -86,7 +85,6 @@
  * @property {string} name
  * @property {boolean} on
  * @property {boolean} open  Expanded in the layer list.
- * @property {AlignmentPoint[]} [points]  Its own points, while they are not in use.
  * @property {boolean} [lock]
  * @property {number} opacity
  */

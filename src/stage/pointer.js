@@ -1,5 +1,5 @@
 /**
- * Mouse, pen and touch on the stage.
+ * Mouse, pen and touch, on the stage and in the projector window.
  *
  * A press starts a drag, stored in `runtime.drag` with a `kind`. DRAG_MOVES and
  * DRAG_ENDS say what each kind does, so a new gesture needs one entry in each.
@@ -10,7 +10,8 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { addEffect, resizeEffectCanvas } from '../layers/content.js';
 import { groupMembers, isLocked, isShown, selectGroup, selectedLayers } from '../layers/groups.js';
-import { coversPhoto } from '../layers/kinds.js';
+import { coversCanvas } from '../layers/kinds.js';
+import { UNIT_SQUARE, layerOutline } from '../layers/mesh.js';
 import {
   isNearLine,
   layerAt,
@@ -24,10 +25,11 @@ import { scheduleSave } from '../project/storage.js';
 import { brushRadius } from '../tools/brush.js';
 import { onLinesPointerDown } from '../tools/lines.js';
 import { addShapeZone, shapeBox } from '../tools/shapes.js';
+import { moveHandle, warpHandles, warpTarget } from '../tools/warp.js';
 import { closeArea } from '../tools/zones.js';
 import { render } from '../ui/render.js';
 import { renderOverlay, showLoupe } from './overlay.js';
-import { eventToPhoto, eventToProjector, isAligning, view } from './view.js';
+import { eventToCanvas, view } from './view.js';
 
 const DOUBLE_CLICK_MS = 420;
 const DOUBLE_CLICK_PX = 8;
@@ -36,19 +38,12 @@ const CLOSE_AREA_PX = 16;
 /** Shorter drags count as a click, and drop the shape at its default size. */
 const MIN_SHAPE_DRAG_PX = 12;
 
-const UNIT_SQUARE = [
-  [0, 0],
-  [1, 0],
-  [1, 1],
-  [0, 1],
-];
-
 const copyQuad = (quad) => quad.map((corner) => [...corner]);
 
-const isInsidePhoto = ([x, y]) =>
-  x >= 0 && y >= 0 && x <= state.photoWidth && y <= state.photoHeight;
+const isInsideCanvas = ([x, y]) =>
+  x >= 0 && y >= 0 && x <= state.canvasWidth && y <= state.canvasHeight;
 
-const clampToPhoto = ([x, y]) => [clamp(x, 0, state.photoWidth), clamp(y, 0, state.photoHeight)];
+const clampToCanvas = ([x, y]) => [clamp(x, 0, state.canvasWidth), clamp(y, 0, state.canvasHeight)];
 
 const rememberPress = (event) => {
   runtime.lastPress = [performance.now(), event.clientX, event.clientY];
@@ -79,22 +74,6 @@ function pressWithBrush(point) {
   return true;
 }
 
-/** Mark the points step: selects a point, or adds one. */
-function pressOnPoints(point, marker) {
-  if (!marker && !isInsidePhoto(point)) return false;
-  recordUndo();
-  if (marker) state.selectedPoint = +marker.dataset.p;
-  else {
-    state.points.push({ x: point[0], y: point[1], o: null });
-    state.selectedPoint = state.points.length - 1;
-  }
-  runtime.drag = { kind: 'point' };
-  const { x, y } = state.points[state.selectedPoint];
-  showLoupe(x, y);
-  render();
-  return true;
-}
-
 /** Zone being drawn corner by corner. */
 function pressOnArea(point) {
   const corners = state.areaPoints;
@@ -103,16 +82,18 @@ function pressOnArea(point) {
   renderOverlay();
 }
 
-/** Topmost layer under the pointer. Zones win over layers that cover the whole photo. */
+/** Topmost layer under the pointer. Zones win over layers that cover the whole canvas. */
 function pickLayer(point) {
   const isHit = (layer) =>
     isShown(layer) &&
     !isLocked(layer) &&
-    (layer.kind === 'trazo' ? isNearLine(layer, point) : pointInPolygon(point, layer.quad));
-  const isSmall = (layer) => !coversPhoto(layer) || layer.kind === 'trazo';
+    (layer.kind === 'trazo'
+      ? isNearLine(layer, point)
+      : pointInPolygon(point, layerOutline(layer)));
+  const isSmall = (layer) => !coversCanvas(layer) || layer.kind === 'trazo';
   const current = state.layers[state.selectedLayer];
   const top = state.layers.findLastIndex((layer) => isHit(layer) && isSmall(layer));
-  if (current && isHit(current) && (!coversPhoto(current) || top < 0)) return state.selectedLayer;
+  if (current && isHit(current) && (!coversCanvas(current) || top < 0)) return state.selectedLayer;
   return top >= 0 ? top : state.layers.findLastIndex(isHit);
 }
 
@@ -129,7 +110,7 @@ function toggleInSelection(index, wholeGroup) {
   state.selectedLayer = index;
 }
 
-/** Create step, with the Move tool. */
+/** With the Move or the Fit tool. */
 function pressOnLayers(event, point) {
   const { c: corner, e: side, r: rotate } = event.target.dataset;
   const onHandle = corner != null || side != null || rotate;
@@ -147,14 +128,12 @@ function pressOnLayers(event, point) {
     };
     return true;
   }
-  if (corner != null && state.bendCorners && single && !isLocked(single)) {
+  if (event.target.dataset.w != null) {
+    const handle = +event.target.dataset.w,
+      from = warpHandles(warpTarget())[handle];
     recordUndo();
-    runtime.drag = {
-      kind: 'corner',
-      index: +corner,
-      quad: copyQuad(single.quad),
-      start: point,
-    };
+    state.warpHandle = handle;
+    runtime.drag = { kind: 'warp', handle, from, start: point };
     return true;
   }
   if (onHandle && startTransform(event, point, true)) return true;
@@ -201,9 +180,9 @@ function pressOnLayers(event, point) {
   return true;
 }
 
-/** Decides what a press does. Tools go first, then the current step. */
+/** Decides what a press does. Tools go first. */
 function press(event) {
-  const point = eventToPhoto(event);
+  const point = eventToCanvas(event);
   if (state.shapeTool) {
     runtime.drag = { kind: 'shape', from: point, to: point };
     renderOverlay();
@@ -219,22 +198,11 @@ function press(event) {
     runtime.drag = { kind: 'freehand' };
     return true;
   }
-  const marker = event.target.closest('[data-p]');
-  if (state.step === 2) return pressOnPoints(point, marker);
-  if (isAligning()) {
-    if (!marker) return false;
-    recordUndo();
-    state.selectedPoint = +marker.dataset.p;
-    runtime.drag = { kind: 'alignment' };
-    render();
-    return true;
-  }
-  if (state.step === 5) {
+  if (state.live) {
     state.selectedLayer = state.layers.indexOf(layerAt(point));
     render();
     return false;
   }
-  if (state.step !== 3) return false;
   if (state.areaPoints) {
     pressOnArea(point);
     return false;
@@ -265,7 +233,7 @@ const DRAG_MOVES = {
   node(point) {
     const [line, index] = state.lineTool.a;
     const node = state.lineTool.L[line].n[index];
-    [node[0], node[1]] = clampToPhoto(point);
+    [node[0], node[1]] = clampToCanvas(point);
   },
 
   brush(point) {
@@ -279,15 +247,9 @@ const DRAG_MOVES = {
     renderOverlay();
   },
 
-  point(position) {
-    const point = state.points[state.selectedPoint];
-    [point.x, point.y] = clampToPhoto(position);
-    showLoupe(point.x, point.y);
-    renderOverlay();
-  },
-
-  alignment(_, event) {
-    state.points[state.selectedPoint].o = eventToProjector(event);
+  warp(point) {
+    const { handle, from, start } = runtime.drag;
+    moveHandle(handle, [from[0] + point[0] - start[0], from[1] + point[1] - start[1]]);
     renderOverlay();
   },
 
@@ -297,20 +259,10 @@ const DRAG_MOVES = {
     state.layers[state.selectedLayer].quad = quad.map(([x, y]) => [x + dx, y + dy]);
     renderOverlay();
   },
-
-  corner(point) {
-    const { quad, start, index } = runtime.drag;
-    const [dx, dy] = [point[0] - start[0], point[1] - start[1]];
-    state.layers[state.selectedLayer].quad = quad.map(([x, y], i) =>
-      i === index ? [x + dx, y + dy] : [x, y],
-    );
-    renderOverlay();
-  },
 };
 
 function onPointerMove(event) {
-  if (!state.photo) return;
-  const point = eventToPhoto(event);
+  const point = eventToCanvas(event);
   DRAG_MOVES[runtime.drag?.kind]?.(point, event);
 
   // These tools also follow the pointer while nothing is being dragged.
@@ -318,9 +270,8 @@ function onPointerMove(event) {
   if (state.brush) state.brush.at = point;
   if (state.lineTool || state.brush) renderOverlay();
 
-  const marking = state.step === 2 || (state.lineTool && state.zoom < 3);
-  if (runtime.drag?.kind === 'point') return;
-  if (marking && isInsidePhoto(point)) showLoupe(...point);
+  const marking = state.lineTool && state.zoom < 3 && event.view === window;
+  if (marking && isInsideCanvas(point)) showLoupe(...point);
   else loupeCanvas.hidden = true;
 }
 
@@ -328,7 +279,7 @@ function onPointerMove(event) {
 
 /** Size of a shape dropped with a single click. */
 function defaultShapeBox(shape, [x, y]) {
-  const h = Math.min(state.photoWidth, state.photoHeight) * 0.3;
+  const h = Math.min(state.canvasWidth, state.canvasHeight) * 0.3;
   const ratio = { rect: 1.5, rr: 1.5, arch: 0.7 }[shape] ?? 1;
   return { x: x - (h * ratio) / 2, y: y - h / 2, w: h * ratio, h };
 }
@@ -345,9 +296,6 @@ const DRAG_ENDS = {
     box.w = Math.max(box.w, 6 / view.s);
     box.h = Math.max(box.h, 6 / view.s);
     addShapeZone(shape, box);
-  },
-  corner() {
-    resizeEffectCanvas(state.layers[state.selectedLayer]);
   },
   freehand() {
     const path = state.freehandPath;
@@ -368,14 +316,19 @@ function onPointerUp() {
   scheduleSave();
 }
 
+/** Listens to a surface: the stage, or the projector window. */
+export function connectSurface(svg) {
+  svg.addEventListener('pointerdown', (event) => {
+    if (event.button === 0 && press(event)) svg.setPointerCapture(event.pointerId);
+  });
+  svg.addEventListener('pointermove', onPointerMove);
+  svg.addEventListener('pointerup', onPointerUp);
+  svg.addEventListener('pointercancel', onPointerUp);
+}
+
 /** Connects the stage. Called once at start-up. */
 export function init() {
-  overlaySvg.addEventListener('pointerdown', (event) => {
-    if (event.button === 0 && press(event)) overlaySvg.setPointerCapture(event.pointerId);
-  });
-  overlaySvg.addEventListener('pointermove', onPointerMove);
-  overlaySvg.addEventListener('pointerup', onPointerUp);
-  overlaySvg.addEventListener('pointercancel', onPointerUp);
+  connectSurface(overlaySvg);
   overlaySvg.addEventListener('pointerleave', () => {
     if (!runtime.drag) loupeCanvas.hidden = true;
   });

@@ -5,26 +5,7 @@
 export const EN = {
   'Guardar copia': 'Save a copy',
   'Proyecto nuevo': 'New project',
-  'Sube una foto': 'Upload a photo',
-  'Haz la foto': 'Take the photo',
-  'desde donde está el proyector': 'from where the projector sits',
-  ', de frente, con todo lo que quieras iluminar dentro.':
-    ', facing the scene, with everything you want to light up in the frame.',
   'Elegir foto': 'Choose a photo',
-  'Abrir una copia guardada': 'Open a saved copy',
-  'Marca los puntos': 'Mark the points',
-  'Haz clic en la foto sobre': 'Click on the photo on',
-  'cosas fáciles de reconocer': 'things that are easy to recognize',
-  ': la estrella, las bolas, las esquinas de la tele. Luego las buscarás en la pared real.':
-    ": the star, the baubles, the corners of the TV. You'll find them on the real wall later.",
-  'Borrar el seleccionado': 'Delete selected',
-  'Descargar guía': 'Download guide',
-  Siguiente: 'Next',
-  'Añade lo que se proyecta': "Add what you'll project",
-  'Colócalo encima de la foto.': 'Place it on top of the photo.',
-  'Lo que ves aquí es lo que saldrá': "What you see here is what you'll get",
-  '; el negro no proyecta luz.': '; black projects no light.',
-  'Vídeo o imagen': 'Video or image',
   'Pedir a Claude': 'Ask Claude',
   'Por ejemplo: un gato que camina por encima de la tele, resbala y se cae':
     'For example: a cat walks along the top of the TV, slips and falls off',
@@ -38,48 +19,23 @@ export const EN = {
   'Haiku 5.5, para pruebas': 'Haiku 5.5, for quick tests',
   'Recordar la clave en este navegador. No la actives en un ordenador compartido.':
     'Remember the key in this browser. Leave this off on a shared computer.',
-  'Enviar mi foto a Claude para que sepa dónde está cada cosa':
-    'Send my photo to Claude so it knows where everything is',
   'Crear animación': 'Create animation',
   'Cambiar la seleccionada': 'Change selected',
   Nieve: 'Snow',
-  Luces: 'Lights',
-  Fuegos: 'Fireworks',
   Texto: 'Text',
-  'Dibujar con luz': 'Draw with light',
-  'Tapar una zona': 'Block out an area',
   'Quitar zonas tapadas': 'Clear blocked areas',
-  'Alinea con el proyector': 'Line up the projector',
-  'Conecta el proyector como': 'Connect the projector as an',
-  'pantalla ampliada': 'extended display',
-  ', no duplicada (Ajustes del Sistema, Pantallas).': ', not mirrored (System Settings, Displays).',
-  'Abre la ventana del proyector con el botón.': 'Open the projector window with the button.',
-  'Si sale en tu ordenador,': 'If it opens on your computer,',
-  'arrástrala al proyector': 'drag it to the projector',
   '.': '.',
-  'Haz clic dentro para ponerla a pantalla completa.': 'Click inside it to go full screen.',
-  'Abrir ventana del proyector': 'Open projector window',
-  Anterior: 'Previous',
-  Saltar: 'Skip',
-  'Repetir todo': 'Start over',
   '¡Función!': 'Showtime!',
   'Empezar desde el principio': 'Play from the start',
   Pausar: 'Pause',
   'Apagar luz': 'Lights off',
-  'Ver puntos': 'Show points',
   Sonido: 'Sound',
   Brillo: 'Brightness',
   espacio: 'space',
   'pausa,': 'pause,',
   'apaga la luz,': 'lights off,',
-  'puntos,': 'points,',
   'desde el principio,': 'from the start,',
   'pantalla completa.': 'full screen.',
-  'Convierte tu pared en una pantalla': 'Turn your wall into a screen',
-  'Sube una foto de lo que quieres iluminar. Todo se queda en tu ordenador, salvo que le pidas una animación a Claude.':
-    'Upload a photo of what you want to light up. Everything stays on your computer unless you ask Claude for an animation.',
-  'Probar con un ejemplo': 'Try an example',
-  'Seguir donde lo dejé': 'Pick up where I left off',
   Deshacer: 'Undo',
   'Ver a oscuras': 'Preview in the dark',
   Capas: 'Layers',
@@ -97,19 +53,11 @@ export const EN = {
   'Aparece (s)': 'Appears at (s)',
   'Se va (s)': 'Leaves at (s)',
   nunca: 'never',
-  'Los tiempos se aplican en el paso 5.': 'Timings apply in step 5.',
-  'Ocupar toda la foto': 'Fill the photo',
-  'Deformar esquinas': 'Bend corners',
   'Guardar como vídeo': 'Save as video',
-  'Lo de arriba tapa lo de abajo. Arrastra para cambiar el orden.':
-    'Items at the top cover the ones below. Drag to change the order.',
-  'Aquí aparecerá cada cosa que añadas. Lo último queda encima.':
-    'Everything you add shows up here. The newest goes on top.',
   Bloquear: 'Lock',
   Desbloquear: 'Unlock',
   Ocultar: 'Hide',
   Mostrar: 'Show',
-  'Luces en los puntos': 'Twinkle lights',
   'Fuegos artificiales': 'Fireworks',
   'Dibujo de luz': 'Light drawing',
   'Animación de Claude': 'Claude animation',
@@ -123,18 +71,10 @@ export const EN = {
     "That photo won't open. If it's an iPhone HEIC, open it in Preview and export it as JPEG.",
   'Este navegador no tiene WebGL activado. Prueba con Chrome.':
     'WebGL is off in this browser. Try Chrome.',
-  'Este vídeo se hizo con tu foto: lo he colocado en su sitio.':
-    "This video was made from your photo, so it's already in place.",
   'Pon la ventana del proyector a pantalla completa con el botón verde.':
     'Use the green button to make the projector window full screen.',
   'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.':
     'Your browser blocked the window. Allow pop-ups in the address bar and try again.',
-  'Primero sube una foto.': 'Upload a photo first.',
-  'Marca al menos 4 puntos.': 'Mark at least 4 points.',
-  'Añade algo que proyectar.': 'Add something to project.',
-  'Alinea al menos 4 puntos.': 'Line up at least 4 points.',
-  'Se borrará la foto, los puntos y los vídeos de este proyecto. ¿Empezar de nuevo?':
-    'This deletes the photo, points and videos in this project. Start a new one?',
   'No hay conexión con Claude. Revisa internet o los bloqueadores del navegador.':
     "Can't reach Claude. Check your internet or any browser blockers.",
   'La clave no es válida.': "That key isn't valid.",
@@ -164,51 +104,16 @@ export const EN = {
   'Ese archivo no es una copia de Lumbre.': "That file isn't a Lumbre copy.",
   'El navegador no puede leer «{n}». Usa la versión .mp4; los .mov para MapMap no sirven aquí.':
     "The browser can't read “{n}”. Use the .mp4 version; the .mov files for MapMap don't work here.",
-  '1 punto': '1 point',
-  '{n} puntos': '{n} points',
-  'Marca al menos {n} más.': 'Mark at least {n} more.',
-  'Ya puedes seguir. Con 7 o más, bien repartidos, encaja mejor.':
-    'You can continue. Seven or more, well spread out, fit better.',
-  'Muy bien. Comprueba que estén repartidos por arriba, abajo y los lados.':
-    "Great. Check they're spread across the top, bottom and sides.",
   Cancelar: 'Cancel',
-  'Cancelar dibujo': 'Cancel drawing',
-  'Haz clic en la ventana del proyector': 'Click the projector window',
-  'Antes, arrástrala a la pantalla del proyector si no está ahí.':
-    "Drag it to the projector's screen first if it isn't there.",
-  'Busca el punto {i} de {n} en la pared': 'Find point {i} of {n} on the wall',
-  'Lleva el ratón hasta el proyector, pon la cruz amarilla <b>encima del objeto real</b> y haz clic. Pasará solo al siguiente.':
-    'Move the mouse onto the projector, put the yellow cross <b>over the real object</b> and click. It moves on to the next one by itself.',
-  'Todo alineado': 'All lined up',
-  'Mira la pared. Si algo no cae en su sitio, elige ese punto con <b>Anterior</b> o en la vista de la derecha y haz clic otra vez, o muévelo con las flechas del teclado.':
-    'Look at the wall. If something is off, pick that point with <b>Previous</b> or in the view on the right and click again, or nudge it with the arrow keys.',
   Reanudar: 'Resume',
   'Encender luz': 'Lights on',
   'Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.':
     "Turn off the lights and close the blinds. This window doesn't show on the wall.",
   'La función dura {n} s y se repite.': 'The show lasts {n} s and loops.',
-  'Mantén pulsado y dibuja sobre la foto.': 'Hold down and draw on the photo.',
   'Haz clic en las esquinas de la zona y ciérrala en el primer punto.':
     'Click the corners of the area and close it on the first point.',
-  'Clic para añadir. Arrastra para corregir.': 'Click to add. Drag to adjust.',
-  'Arrastra para mover. Esquinas: tamaño. Círculo de arriba: girar.':
-    'Drag to move. Corners: resize. Top circle: rotate.',
-  'Añade un vídeo, una imagen o un efecto.': 'Add a video, an image or an effect.',
-  'Esto es lo que ve el proyector.': 'This is what the projector sees.',
-  'Así debería verse en la pared.': 'This is how it should look on the wall.',
-  'Marca zonas en la pared y elige qué se ve en cada una.':
-    'Mark areas on the wall and choose what plays in each one.',
   'Añadir vídeos o imágenes': 'Add videos or images',
-  'Marcar una zona': 'Mark a zone',
-  'Zona redonda': 'Round zone',
-  'Zonas y capas': 'Zones and layers',
   Biblioteca: 'Library',
-  'Al hacer clic:': 'On click:',
-  'Capa nueva': 'New layer',
-  'Cambiar «{n}»': 'Replace “{n}”',
-  'Cambiar zona': 'Replace zone',
-  'Arrastra un vídeo encima de una zona para ponerlo ahí.':
-    'Drag a video onto a zone to put it there.',
   'Zona {n}': 'Zone {n}',
   Vacía: 'Empty',
   'Contenido anterior': 'Previous content',
@@ -234,23 +139,15 @@ export const EN = {
     'Click the corners of the zone. Close it on the first point or press Enter.',
   'Elige una zona y cambia su vídeo con la biblioteca o con las flechas del teclado.':
     'Pick a zone and change its video from the library or with the arrow keys.',
-  'Marca una zona o añade un vídeo.': 'Mark a zone or add a video.',
-  'Aquí aparecerán tus zonas. Lo último queda encima.':
-    'Your zones show up here. The newest goes on top.',
-  'Marca una zona o añade algo que proyectar.': 'Mark a zone or add something to project.',
   'flechas cambian el vídeo de la zona.': "arrows change the zone's video.",
-  Dibujo: 'Drawing',
   Usar: 'Use',
   'Pon algo en tus zonas: están vacías.': 'Your zones are empty. Put something in them.',
   Fusión: 'Merged',
   'Fusionar con la de abajo': 'Merge with the one below',
-  'Fusionar {n} capas': 'Merge {n} layers',
   Separar: 'Split',
   'Elige al menos dos capas con contenido.': 'Pick at least two layers with content.',
   'Fusionadas. La pieza nueva también está en la biblioteca.':
     'Merged. The new piece is in your library too.',
-  'Lo de arriba tapa lo de abajo. Arrastra para cambiar el orden. Con Mayúsculas eliges varias para fusionarlas.':
-    'Items at the top cover the ones below. Drag to change the order. Shift-click to pick several and merge them.',
   'Contorno de neón': 'Neon outline',
   Fuego: 'Fire',
   Lluvia: 'Rain',
@@ -273,7 +170,6 @@ export const EN = {
   'Hojas de otoño': 'Autumn leaves',
   Purpurina: 'Glitter',
   'Color liso': 'Solid color',
-  'Pintar una zona': 'Paint a zone',
   Pincel: 'Brush',
   Pintar: 'Paint',
   'Borrar trazo': 'Erase',
@@ -284,24 +180,17 @@ export const EN = {
   Todo: 'All',
   'Lo mío': 'Mine',
   Efectos: 'Effects',
-  'Pinta sobre la foto la forma que quieras iluminar.':
-    'Paint the shape you want to light up on the photo.',
   'Pinta algo antes de terminar.': 'Paint something first.',
   'Zona lista. Elige un efecto o un vídeo de la biblioteca.':
     'Zone ready. Pick an effect or a video from the library.',
   'Aún no hay vídeos ni imágenes tuyos. Añádelos o arrástralos aquí.':
     'No videos or images of yours yet. Add them or drag them here.',
-  'Unir puntos': 'Join points',
-  Puntos: 'Points',
   'Cómo se unen': 'How they join',
   Recta: 'Straight',
   Curva: 'Curve',
   'Seguir surco': 'Follow groove',
-  'Haz clic punto a punto y se unen solos.': 'Click point by point and they join up by themselves.',
   'Nueva línea': 'New line',
   'Cerrar línea': 'Close line',
-  'Intro: línea nueva. Mayús + clic en una línea: añadir un punto. Supr: borrar el punto elegido.':
-    'Enter: new line. Shift-click a line: add a point. Delete: remove the selected point.',
   'Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.':
     'Click to mark. Drag a point to move it. Pinch or use + to zoom in.',
   Líneas: 'Lines',
@@ -324,7 +213,6 @@ export const EN = {
   Acercar: 'Zoom in',
   Alejar: 'Zoom out',
   'Ver entera': 'Fit photo',
-  'Nueva zona': 'New zone',
   Rectángulo: 'Rectangle',
   Círculo: 'Circle',
   Triángulo: 'Triangle',
@@ -333,20 +221,13 @@ export const EN = {
   Estrella: 'Star',
   Corazón: 'Heart',
   Hexágono: 'Hexagon',
-  'Esquinas libres': 'Free corners',
   Rehacer: 'Redo',
-  'Arrastra sobre la foto para dibujar la forma. Con Mayúsculas, sale proporcionada.':
-    'Drag on the photo to draw the shape. Hold Shift to keep it even.',
-  Pasos: 'Steps',
   Foto: 'Photo',
   Crear: 'Create',
-  Alinear: 'Line up',
   Función: 'Show',
-  'Siguiente: alinear': 'Next: line up',
   Herramientas: 'Tools',
   Mover: 'Move',
   Forma: 'Shape',
-  Esquinas: 'Corners',
   'A mano': 'Freehand',
   Tapar: 'Block',
   Cerrar: 'Close',
@@ -358,8 +239,6 @@ export const EN = {
   '{n} capas elegidas': '{n} layers selected',
   'Agrupar las mantiene separadas para moverlas juntas. Fusionar las convierte en una sola.':
     'Grouping keeps them separate so you can move them together. Merging turns them into one.',
-  'Mueve, gira o cambia de tamaño todo el grupo desde la foto. Doble clic en una capa para tocar solo esa.':
-    'Move, rotate or resize the whole group on the photo. Double-click a layer to change just that one.',
   Borde: 'Border',
   'Forma y mezcla': 'Shape and blending',
   Tiempo: 'Timing',
@@ -367,8 +246,6 @@ export const EN = {
   'Clic: cambiar «{n}»': 'Click: replace “{n}”',
   'Clic: añadir. O arrástralo a una zona.': 'Click to add, or drag onto a zone.',
   'Poner en «{n}»': 'Put in “{n}”',
-  'Dibuja una zona con una forma o elige algo de la biblioteca.':
-    'Draw a zone with a shape or pick something from the library.',
   'Abrir grupo': 'Open group',
   'Cerrar grupo': 'Close group',
   'Puntero de luz (L)': 'Light pointer (L)',
@@ -405,25 +282,74 @@ export const EN = {
   'Zoom dentro de la zona': 'Zoom inside the zone',
   'Giro dentro de la zona': 'Rotation inside the zone',
   Restablecer: 'Reset',
-  'Arrastra para mover. Esquinas: tamaño. Lados: estirar. Círculo de arriba: girar. Flechas: ajustar.':
-    'Drag to move. Corners: resize. Sides: stretch. Top circle: rotate. Arrow keys: nudge.',
   'Arrastra para mover el contenido dentro de la zona. Rueda: zoom.':
     'Drag to move the content inside the zone. Scroll to zoom.',
-  'Proyectar sin foto': 'Project without a photo',
-  '¿No necesitas que encaje con nada?': "Don't need to match anything?",
-  'Empieza con un lienzo vacío: añade imágenes o vídeos y dibuja encima.':
-    'Start with a blank canvas: add pictures or videos and draw on top.',
-  'Siguiente: función': 'Next: show',
-  'Abre la ventana del proyector, arrástrala a su pantalla y haz clic dentro.':
-    'Open the projector window, drag it to its screen and click inside it.',
   Halo: 'Glow',
   'Puntas y esquinas rectas': 'Square ends and corners',
   'Añadir dibujo (JSON)': 'Add drawing (JSON)',
-  'Alinear con sus propios puntos': 'Line up with its own points',
   'Proyector {size}': 'Projector {size}',
-  'Proyector {size}: no llena la pantalla': 'Projector {size}: not filling the screen',
-  'La ventana del proyector ocupa toda su pantalla.':
-    'The projector window fills its whole screen.',
-  'Lleva la ventana del proyector a su pantalla y pulsa F dentro de ella para llenarla.':
-    'Move the projector window to its screen and press F inside it to fill it.',
+  Montar: 'Set up',
+  Rejilla: 'Grid',
+  'Luz blanca': 'White light',
+  'Foto de la pared': 'Photo of the wall',
+  'Abrir copia': 'Open a copy',
+  Ajustar: 'Fit',
+  Polígono: 'Polygon',
+  '4 esquinas': '4 corners',
+  Malla: 'Mesh',
+  'Curva suave': 'Smooth curve',
+  Enderezar: 'Straighten',
+  'Esto es la pantalla de tu proyector': "This is your projector's screen",
+  'Lo que pongas aquí sale en la pared, en el mismo sitio y al momento.':
+    'Whatever you put here shows up on the wall, in the same place and right away.',
+  'Abrir proyector': 'Open projector',
+  'También puedes elegir un efecto de abajo o dibujar con las herramientas.':
+    'You can also pick an effect below or draw with the tools.',
+  'Enviar a Claude una imagen del lienzo para que sepa dónde está cada cosa':
+    'Send Claude a picture of the canvas so it knows where everything is',
+  'Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo esa.':
+    'Move, rotate or resize the whole group. Double-click a layer to work on just that one.',
+  'Ocupar toda la pantalla': 'Fill the whole screen',
+  'Los tiempos solo cuentan en la función.': 'Times only apply during the show.',
+  'El proyector está mostrando una rejilla con cuatro números.':
+    'The projector is showing a grid with four numbers.',
+  'Haz una foto con el móvil': 'Take a photo with your phone',
+  'desde cerca del proyector': 'from close to the projector',
+  ', con la rejilla entera dentro. Da igual si sale más pared.':
+    ', with the whole grid in it. It does not matter if more wall shows.',
+  'Pásala al ordenador y elígela aquí.': 'Send it to your computer and choose it here.',
+  'Arrastra cada número a su': 'Drag each number to its',
+  'esquina de la rejilla': 'corner of the grid',
+  'en la foto. Lo que quede fuera se recorta.': 'in the photo. Whatever is outside gets cropped.',
+  'Quitar la foto': 'Remove the photo',
+  'La foto es solo una guía en esta pantalla. Nunca se proyecta.':
+    'The photo is only a guide on this screen. It is never projected.',
+  Modo: 'Mode',
+  'En la pared': 'On the wall',
+  'Menos puntos': 'Fewer points',
+  'Más puntos': 'More points',
+  'No he podido recuperar el proyecto anterior.': 'I could not restore your last project.',
+  'Se borrará todo lo de este proyecto. ¿Empezar de nuevo?':
+    'Everything in this project will be deleted. Start over?',
+  'Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.':
+    'Done: what you see is exactly what the projector covers. Draw on top.',
+  'Falta la pantalla completa': 'Not full screen yet',
+  'El proyector ya está listo.': 'The projector is ready.',
+  'Lleva la ventana del proyector a su pantalla y haz clic dentro, o pulsa F.':
+    'Move the projector window to its screen and click inside it, or press F.',
+  'Elige qué quieres ajustar: haz clic en ello.': 'Click on what you want to fit.',
+  'Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.':
+    'Look at the wall and drag the points. Use the arrow keys for small steps.',
+  'Aquí aparecerá todo lo que añadas. Lo de arriba tapa lo de abajo.':
+    'Everything you add will appear here. Layers on top cover the ones below.',
+  'Abre el proyector con el botón de arriba.': 'Open the projector with the button at the top.',
+  'Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.':
+    'Drag to draw the shape. Hold Shift to keep its proportions.',
+  'Pinta la forma que quieras iluminar.': 'Paint the shape you want to light up.',
+  'Mantén pulsado y dibuja.': 'Hold down and draw.',
+  'Así se ve en la pared.': 'This is how it looks on the wall.',
+  'Este rectángulo es la pantalla del proyector.': "This rectangle is the projector's screen.",
+  'Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, usa Ajustar.':
+    'Drag to move. Corners: size. To match it to the wall, use Fit.',
+  'Luces de colores': 'Colored lights',
 };

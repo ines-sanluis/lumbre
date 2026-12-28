@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { EN } from '../src/i18n/en.js';
-import { openCreateStep } from './helpers.js';
+import { openApp } from './helpers.js';
 
 test('every string used in the code has an English translation', async () => {
   const missing = [];
@@ -15,8 +15,8 @@ test('every string used in the code has an English translation', async () => {
 });
 
 test('switches between English and Spanish', async ({ page }) => {
-  await openCreateStep(page);
-  await expect(page.locator('#next')).toHaveText('Next: line up');
+  await openApp(page);
+  await expect(page.locator('#open')).toHaveText('Open projector');
   await page.click('[data-l="es"]');
-  await expect(page.locator('#next')).toHaveText('Siguiente: alinear');
+  await expect(page.locator('#open')).toHaveText('Abrir proyector');
 });

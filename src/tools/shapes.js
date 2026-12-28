@@ -142,7 +142,6 @@ export function addShapeZone(k, q) {
   if (k === 'round') o.round = true;
   else if (k !== 'rect') o.poly = shapeOutline(k, q.w / q.h);
   state.shapeTool = null;
-  state.bendCorners = false;
   addLayer(mediaById(null), o);
   scheduleSave();
 }

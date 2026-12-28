@@ -67,7 +67,7 @@ export function init() {
     let n;
     while ((n = w.nextNode())) {
       const k = n.data.replace(/\s+/g, ' ').trim();
-      if (/\p{L}{2}/u.test(k) && !n.parentElement.closest('script,style,kbd,#lang,h1'))
+      if (/\p{L}{2}/u.test(k) && !n.parentElement.closest('script,style,#lang,h1'))
         translatable.push([n, k, n.data.replace(/\s+/g, ' ').replace(k, '\u0001')]);
     }
     $$('[placeholder],[aria-label]').forEach((event) =>

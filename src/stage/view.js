@@ -1,17 +1,15 @@
 /**
- * The stage: size, zoom and conversions between screen, photo and projector.
+ * The stage: size, zoom and conversions between screen and canvas.
  */
-import { $, loupeCanvas, overlaySvg, photoCanvas, previewCanvas, stageEl } from '../core/dom.js';
+import { $, loupeCanvas, overlaySvg, guideCanvas, previewCanvas, stageEl } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
-import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { singleLayer } from '../layers/transform.js';
 import { clamp, pointInPolygon } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
-import { projectorAspect } from '../projector/warp.js';
 import { renderOverlay } from './overlay.js';
 
-/** Where the photo sits on the stage, in CSS pixels: x, y, w, h and s (scale). */
+/** Where the canvas sits on the stage, in CSS pixels: x, y, w, h and s (scale). */
 export let view = {
   x: 0,
   y: 0,
@@ -20,21 +18,12 @@ export let view = {
   h: 0,
 };
 
-/**
- * True while the stage shows what the projector sees (Line up step with the window
- * open).
- */
-export const isAligning = () =>
-  state.step === 4 && runtime.projectorWindow && !runtime.projectorWindow.closed;
-
-/** Sizes and places the stage canvases for the current zoom, and redraws the photo. */
+/** Sizes and places the stage canvases for the current zoom, and redraws the photo of the wall. */
 export function layoutStage() {
-  if (!state.photo) return;
   const W = stageEl.clientWidth,
     H = stageEl.clientHeight,
-    io = isAligning(),
-    a = io ? projectorAspect() : state.photoWidth / state.photoHeight,
-    z = io ? 1 : state.zoom,
+    a = state.canvasWidth / state.canvasHeight,
+    z = state.zoom,
     w = Math.min(W, H * a) * z,
     h = w / a,
     ps = (v, D, d) => (d <= D ? (D - d) / 2 : Math.max(D - d, Math.min(0, D / 2 - v * d)));
@@ -43,15 +32,14 @@ export function layoutStage() {
     y: ps(state.panY, H, h),
     w,
     h,
-    s: w / state.photoWidth,
+    s: w / state.canvasWidth,
   };
   if (w > W) state.panX = (W / 2 - view.x) / w;
   if (h > H) state.panY = (H / 2 - view.y) / h;
   stageEl.classList.toggle('zoom', z > 1);
-  $('#zm').hidden = io;
   $('#z1').textContent = Math.round(z * 100) + '%';
   const d = Math.min(2, devicePixelRatio || 1, 3200 / Math.max(w, h));
-  for (const c of [photoCanvas, previewCanvas]) {
+  for (const c of [guideCanvas, previewCanvas]) {
     c.style.cssText = `left:${view.x}px;top:${view.y}px;width:${w}px;height:${h}px`;
     const q = [Math.round(w * d), Math.round(h * d)];
     if (c.width !== q[0] || c.height !== q[1]) {
@@ -61,17 +49,12 @@ export function layoutStage() {
   }
   overlaySvg.setAttribute('width', W);
   overlaySvg.setAttribute('height', H);
-  const ctx = photoCanvas.getContext('2d');
+  const ctx = guideCanvas.getContext('2d');
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
-  if (!isAligning()) {
-    ctx.filter =
-      state.step >= 3 && !state.lineTool && !state.brush
-        ? state.darkPreview
-          ? 'brightness(.3)'
-          : 'brightness(.75)'
-        : 'none';
-    ctx.drawImage(state.photo, 0, 0, photoCanvas.width, photoCanvas.height);
+  ctx.fillRect(0, 0, guideCanvas.width, guideCanvas.height);
+  if (state.guide) {
+    ctx.filter = state.darkPreview && !state.lineTool && !state.brush ? 'brightness(.3)' : 'none';
+    ctx.drawImage(state.guide.canvas, 0, 0, guideCanvas.width, guideCanvas.height);
     ctx.filter = 'none';
   }
   renderOverlay();
@@ -94,33 +77,29 @@ export function zoomAt(z, cx, cy) {
 }
 
 /**
- * Draws a region of the scene, in photo pixels, over a canvas of the given size. Without
- * a photo, the scene is whatever is being projected.
+ * Draws a region of the wall, in canvas pixels, over another canvas. Without a photo of
+ * the wall, it is whatever is being projected.
  */
 export function drawScene(ctx, x, y, w, h, width, height) {
-  const source = state.freeform ? previewCanvas : state.photo;
-  const scale = source.width / state.photoWidth;
+  const source = state.guide ? state.guide.canvas : previewCanvas;
+  const scale = source.width / state.canvasWidth;
   ctx.drawImage(source, x * scale, y * scale, w * scale, h * scale, 0, 0, width, height);
 }
 
-/** Photo pixels -> stage CSS pixels. */
-export const photoToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s];
+/** Canvas pixels -> stage CSS pixels. */
+export const canvasToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s];
 
-/** Pointer event -> photo pixels. */
-export const eventToPhoto = (event) => {
+/** Pointer event -> canvas pixels. Works in both windows. */
+export const eventToCanvas = (event) => {
+  if (event.view && event.view !== window)
+    return [
+      (event.clientX / event.view.innerWidth) * state.canvasWidth,
+      (event.clientY / event.view.innerHeight) * state.canvasHeight,
+    ];
   const bounds = stageEl.getBoundingClientRect();
   return [
     (event.clientX - bounds.left - view.x) / view.s,
     (event.clientY - bounds.top - view.y) / view.s,
-  ];
-};
-
-/** Pointer event -> projector coordinates (0..1), while aligning. */
-export const eventToProjector = (event) => {
-  const bounds = stageEl.getBoundingClientRect();
-  return [
-    (event.clientX - bounds.left - view.x) / view.w,
-    (event.clientY - bounds.top - view.y) / view.h,
   ];
 };
 
@@ -129,11 +108,10 @@ export function init() {
   stageEl.addEventListener(
     'wheel',
     (event) => {
-      if (!state.photo || isAligning()) return;
       event.preventDefault();
       {
-        const o = state.editInside && state.step === 3 && singleLayer();
-        if (o && pointInPolygon(eventToPhoto(event), o.quad)) {
+        const o = state.editInside && !state.live && singleLayer();
+        if (o && pointInPolygon(eventToCanvas(event), o.quad)) {
           if (!state.wheelTimer) recordUndo();
           clearTimeout(state.wheelTimer);
           state.wheelTimer = setTimeout(() => {

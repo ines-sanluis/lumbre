@@ -3,49 +3,107 @@ import { expect } from '@playwright/test';
 
 export const APP_URL = 'file://' + fileURLToPath(new URL('../dist/lumbre.html', import.meta.url));
 
-/** Clicks a spot of the photo, given as fractions of its size. */
-export async function photoPosition(page, x, y) {
+/** Clicks a spot of the canvas, given as fractions of its size. */
+export async function canvasPosition(page, x, y) {
   const box = await page.locator('#gl').boundingBox();
   return { x: box.x + box.width * x, y: box.y + box.height * y };
 }
 
-export async function clickPhoto(page, x, y, options) {
-  const p = await photoPosition(page, x, y);
+export async function clickCanvas(page, x, y, options) {
+  const p = await canvasPosition(page, x, y);
   await page.mouse.click(p.x, p.y, options);
 }
 
-export async function dragPhoto(page, from, to) {
-  const a = await photoPosition(page, ...from);
-  const b = await photoPosition(page, ...to);
+export async function dragCanvas(page, from, to) {
+  const a = await canvasPosition(page, ...from);
+  const b = await canvasPosition(page, ...to);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
 }
 
-/** Opens the app with the example scene and goes to the Create step. */
-export async function openCreateStep(page) {
+/** Opens the app. Returns the list where page errors are collected. */
+export async function openApp(page) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(APP_URL);
-  await page.click('#demo');
-  await expect(page.locator('#stage')).toBeVisible();
-  for (const [x, y] of [
-    [0.1, 0.15],
-    [0.9, 0.15],
-    [0.9, 0.85],
-    [0.1, 0.85],
-  ])
-    await clickPhoto(page, x, y);
-  await page.click('[data-go="3"]');
-  await expect(page.locator('#tools')).toBeVisible();
+  await expect(page.locator('#empty')).toBeVisible();
   return errors;
+}
+
+/** Opens the projector window at a given size, as if it were full screen. */
+export async function openProjector(page, context, width, height) {
+  const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
+  await projector.setViewportSize({ width, height });
+  await projector.click('#i');
+  await expect(page.locator('#open')).toHaveText(`Projector ${width}×${height}`);
+  return projector;
+}
+
+/** Center of a handle of the Fit tool: '#ov' is the stage and '#s' the wall. */
+export const handle = (page, svg, index) =>
+  page.evaluate(
+    ([svg, index]) => {
+      const [, dot] = document.querySelectorAll(`${svg} g[data-w="${index}"] circle`);
+      const box = dot.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    },
+    [svg, index],
+  );
+
+export async function dragHandle(page, svg, index, to) {
+  // A handle in a corner of the screen is centered just outside the window.
+  const { width, height } = page.viewportSize(),
+    [x, y] = await handle(page, svg, index),
+    from = [Math.min(x, width - 1), Math.min(y, height - 1)];
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  // The handle keeps its distance to the pointer.
+  await page.mouse.move(to[0] + from[0] - x, to[1] + from[1] - y, { steps: 4 });
+  await page.mouse.up();
+}
+
+/** Color of some pixels of the page, as [r, g, b]. */
+export async function pixels(page, points) {
+  const shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(
+    async ([data, points]) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      return points.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3));
+    },
+    [shot, points],
+  );
+}
+
+/** PNG file of a single color. */
+export async function colorPicture(page, color, width = 1600, height = 900) {
+  const data = await page.evaluate(
+    ([color, width, height]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+      return canvas.toDataURL('image/png').split(',')[1];
+    },
+    [color, width, height],
+  );
+  return { name: 'color.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') };
 }
 
 export async function drawShape(page, shape, from, to) {
   await page.click('#tshape');
   await page.click(`[data-sh="${shape}"]`);
-  await dragPhoto(page, from, to);
+  await dragCanvas(page, from, to);
 }
 
 /** Reads a plain summary of the layers. */
@@ -58,6 +116,7 @@ export const layers = (page) =>
       border: layer.border?.c,
       groupId: layer.groupId,
       quad: layer.quad,
+      mesh: layer.mesh,
       lines: layer.lines,
     })),
   );

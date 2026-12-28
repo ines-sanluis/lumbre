@@ -20,7 +20,7 @@ import { render } from './render.js';
 export function renderLibrary() {
   const layer = state.layers[state.selectedLayer],
     can = layer && layer.kind !== 'trazo' && !layer.lock,
-    sw = can && (layer.kind === 'vacia' || state.clickReplaces[state.step]);
+    sw = can && (layer.kind === 'vacia' || state.clickReplaces[state.live ? 'live' : 'edit']);
   $('#trh').textContent =
     state.libraryTab === 1 && !state.media.length
       ? tr('Aún no hay vídeos ni imágenes tuyos. Añádelos o arrástralos aquí.')
@@ -34,11 +34,7 @@ export function renderLibrary() {
       ...(state.libraryTab < 2 ? state.media : []),
       ...(state.libraryTab !== 1 ? EFFECT_KINDS.map((k) => mediaById('fx:' + k)) : []),
     ],
-    key =
-      state.libraryTab +
-      all.map((m) => m.id + (m.th ? 't' : '')).join() +
-      language +
-      state.points.length,
+    key = state.libraryTab + all.map((m) => m.id + (m.th ? 't' : '')).join() + language,
     box = $('#cards');
   if (key !== runtime.libraryKey) {
     runtime.libraryKey = key;
@@ -159,7 +155,7 @@ export function renderLibrary() {
     box.scrollLeft = sl;
   }
   $$('#cards .sw').forEach((w) => {
-    const bk = isBulkSelection() && state.step === 3;
+    const bk = isBulkSelection() && !state.live;
     w.hidden = !bk && (!can || sw);
     if (bk)
       w.textContent = tr('Poner en {n} capas', {

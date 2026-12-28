@@ -60,9 +60,9 @@ export async function generateAnimation(edit) {
         code: g.code,
         el: document.createElement('canvas'),
       };
-      const k = 1280 / Math.max(state.photoWidth, state.photoHeight);
-      layer.el.width = Math.round(state.photoWidth * k);
-      layer.el.height = Math.round(state.photoHeight * k);
+      const k = 1280 / Math.max(state.canvasWidth, state.canvasHeight);
+      layer.el.width = Math.round(state.canvasWidth * k);
+      layer.el.height = Math.round(state.canvasHeight * k);
       say(tr('Probando la animación…'));
       startAnimation(layer);
       const iv = setInterval(() => requestFrame(layer, (performance.now() - now) / 1000), 30);

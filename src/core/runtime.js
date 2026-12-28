@@ -11,8 +11,12 @@ export const runtime = {
   projectorRenderer: null,
   /** Mouse position in the projector window, or null. */
   projectorMouse: null,
-  /** Its 2D canvas for crosshairs and the pointer. */
+  /** Its 2D canvas for the test grid and the pointer. */
   projectorOverlay: null,
+  /** SVG with the handles in the projector window. */
+  projectorSvg: null,
+  /** Cage around the lines or the group being fitted, or null. */
+  cage: null,
   /** Next id for layers, media and groups. */
   nextId: 1,
   /** What is being dragged on the stage, or null. */

@@ -6,7 +6,8 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { resizeEffectCanvas } from './content.js';
 import { isLocked, isShown, selectedLayers } from './groups.js';
-import { coversPhoto } from './kinds.js';
+import { coversCanvas } from './kinds.js';
+import { layerOutline } from './mesh.js';
 import { layerPolylines } from '../lines/geometry.js';
 import {
   distance,
@@ -19,6 +20,7 @@ import {
 import { homography } from '../math/linear.js';
 import { scheduleSave } from '../project/storage.js';
 import { renderOverlay } from '../stage/overlay.js';
+import { moveCage } from '../tools/warp.js';
 import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 
@@ -48,7 +50,7 @@ export function selectionBox() {
   const P = selected
     .filter(isShown)
     .flatMap((layer) =>
-      layer.kind === 'trazo' ? linePoints(layer) : coversPhoto(layer) ? [] : layer.quad,
+      layer.kind === 'trazo' ? linePoints(layer) : coversCanvas(layer) ? [] : layerOutline(layer),
     );
   if (!P.length) return null;
   const X = P.map((p) => p[0]),
@@ -63,7 +65,7 @@ export function selectionBox() {
 
 /** Polylines of a line layer after its own transform. */
 export const placedLines = (layer) => {
-  const project = homography(rectQuad(0, 0, state.photoWidth, state.photoHeight), layer.quad);
+  const project = homography(rectQuad(0, 0, state.canvasWidth, state.canvasHeight), layer.quad);
   return layerPolylines(layer).map((l) => ({ c: l.c, p: l.p.map((p) => project(p[0], p[1])) }));
 };
 
@@ -73,24 +75,13 @@ export const linePoints = (layer) => placedLines(layer).flatMap((l) => l.p);
 /** Thickness of a line layer after its own transform, in photo pixels. */
 export const placedLineWidth = (layer) =>
   (layer.lineWidth || 0.003) *
-  Math.max(state.photoWidth, state.photoHeight) *
-  Math.sqrt(quadArea(layer.quad) / 2 / (state.photoWidth * state.photoHeight));
+  Math.max(state.canvasWidth, state.canvasHeight) *
+  Math.sqrt(quadArea(layer.quad) / 2 / (state.canvasWidth * state.canvasHeight));
 
-/** Alignment points that move along with the selected group. */
-const groupPoints = () =>
-  state.selectedGroup
-    ? [
-        ...state.points.filter((point) => point.groupId === state.selectedGroup),
-        ...(state.groups.find((g) => g.id === state.selectedGroup)?.points || []),
-      ]
-    : [];
-
-const movePoint = (point, [x, y]) => Object.assign(point, { x, y });
-
-/** True when a photo point is close enough to a line to select it. */
+/** True when a canvas point is close enough to a line to select it. */
 export const isNearLine = (i, p) => {
   const L = linePoints(i),
-    d = 12 / view.s + (i.lineWidth || 0.003) * state.photoWidth;
+    d = 12 / view.s + (i.lineWidth || 0.003) * state.canvasWidth;
   for (let k = 0; k < L.length; k++) if (distance(L[k], p) < d) return true;
   return false;
 };
@@ -100,7 +91,7 @@ export const transformableLayers = () => {
   const selected = selectedLayers();
   return selected.filter(
     (layer) =>
-      !layer.lock && (selected.length === 1 || !coversPhoto(layer) || layer.kind === 'trazo'),
+      !layer.lock && (selected.length === 1 || !coversCanvas(layer) || layer.kind === 'trazo'),
   );
 };
 
@@ -113,7 +104,7 @@ export function transformSelection(T) {
     layer.quad = layer.quad.map(T);
     resizeEffectCanvas(layer);
   });
-  groupPoints().forEach((point) => movePoint(point, T([point.x, point.y])));
+  moveCage(T);
   render();
   scheduleSave();
 }
@@ -149,7 +140,7 @@ export function startTransform(event, p, only) {
     c,
     a: Math.atan2(p[1] - c[1], p[0] - c[0]),
     M: transformableLayers().map((layer) => [layer, layer.quad.map((v) => [...v])]),
-    points: groupPoints().map((point) => [point, [point.x, point.y]]),
+    cage: runtime.cage?.quad,
   };
   return true;
 }
@@ -184,19 +175,22 @@ export function updateTransform(event, p) {
   }
   d.box = d.q.map(T);
   for (const [i, q] of d.M) i.quad = q.map(T);
-  for (const [point, from] of d.points) movePoint(point, T(from));
+  if (d.cage) {
+    runtime.cage.quad = d.cage;
+    moveCage(T);
+  }
   renderOverlay();
 }
 
-/** Smallest unlocked zone under a photo point. */
+/** Smallest unlocked zone under a point of the canvas. */
 export function layerAt(p) {
   let k = null;
   state.layers.forEach((layer) => {
     if (
       isShown(layer) &&
       !isLocked(layer) &&
-      !coversPhoto(layer) &&
-      pointInPolygon(p, layer.quad) &&
+      !coversCanvas(layer) &&
+      pointInPolygon(p, layerOutline(layer)) &&
       (!k || quadArea(layer.quad) <= quadArea(k.quad))
     )
       k = layer;

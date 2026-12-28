@@ -37,7 +37,7 @@ export const showTime = () => (showLoops() ? runtime.playhead % showLength() : r
  * step.
  */
 export function timingOpacity(layer) {
-  if (state.step !== 5 || !(layer.a || layer.b)) return 1;
+  if (!state.live || !(layer.a || layer.b)) return 1;
   const t = showTime(),
     a = layer.a || 0,
     b = layer.b || 1e9;
@@ -92,15 +92,10 @@ export function init() {
     layersAndParts().forEach(restartDrawing);
     allVideos().forEach((v) => (v.currentTime = 0));
     state.blackout = false;
-    state.showPoints = false;
     setPlaying(true);
   };
   $('#black').onclick = () => {
     state.blackout = !state.blackout;
-    render();
-  };
-  $('#marks').onclick = () => {
-    state.showPoints = !state.showPoints;
     render();
   };
   $('#snd').onclick = () => {

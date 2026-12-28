@@ -94,9 +94,9 @@ export function blockedAreasMask() {
   if (blockMaskVersion === state.maskVersion && blockMask) return blockMask;
   blockMask = document.createElement('canvas');
   blockMask.width = 1024;
-  blockMask.height = Math.round((1024 * state.photoHeight) / state.photoWidth);
+  blockMask.height = Math.round((1024 * state.canvasHeight) / state.canvasWidth);
   const ctx = blockMask.getContext('2d'),
-    k = 1024 / state.photoWidth;
+    k = 1024 / state.canvasWidth;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, blockMask.width, blockMask.height);
   ctx.fillStyle = '#000';
