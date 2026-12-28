@@ -9,6 +9,7 @@ import { renderScenes } from '../show/scenes.js';
 import { layoutStage } from '../stage/view.js';
 import { renderWarp } from '../tools/warp.js';
 import { renderProjectorInfo } from '../projector/window.js';
+import { renderGridButtons } from '../projector/grid.js';
 import { renderLineStyles } from './line-styles.js';
 import { renderTimeline } from './timeline.js';
 import { renderSteps } from './steps.js';
@@ -40,6 +41,7 @@ export function render() {
   renderTools();
   renderWarp();
   renderLineStyles();
+  renderGridButtons();
   renderTimeline();
   renderShow();
   renderStageButtons();

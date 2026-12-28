@@ -104,11 +104,12 @@ export class Renderer {
       gl.texParameteri(gl.TEXTURE_2D, a, b);
     return t;
   }
-  draw(map, gain, items = state.layers, plain = false) {
+  draw(map, gain, items = state.layers, plain = false, onWhite = false) {
     const gl = this.gl,
       N = this.N;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0, 0, 0, 1);
+    const back = onWhite ? 1 : 0;
+    gl.clearColor(back, back, back, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (!state.canvasWidth || gain <= 0) return;
     gl.activeTexture(gl.TEXTURE1);

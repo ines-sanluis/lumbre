@@ -494,4 +494,11 @@ export const EN = {
   'Cuándo se va': 'When it leaves',
   'Haz clic para cambiar el nombre': 'Click to change the name',
   'Cambiar el nombre': 'Rename',
+  'Colores de la rejilla': 'Grid colors',
+  'Fondo negro': 'Black background',
+  'Fondo blanco': 'White background',
+  Rejilla: 'Grid',
+  'Mostrar u ocultar la rejilla (G)': 'Show or hide the grid (G)',
+  'Fondo blanco y líneas negras': 'White background and black lines',
+  Invertir: 'Invert',
 };

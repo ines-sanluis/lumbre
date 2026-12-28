@@ -1340,7 +1340,8 @@ body[data-step=fit] #stage {
     display: none;
   }
 }
-#wall {
+#wall,
+#grd {
   flex: none;
 }
 #wall button {
@@ -1706,11 +1707,42 @@ body.timed #stage {
   pointer-events: none;
   z-index: 2;
 }
+#gdc {
+  margin: 4px 0 14px;
+}
+#gdc button {
+  gap: 8px;
+}
+#gdc i {
+  --line: #fff;
+  width: 30px;
+  height: 20px;
+  flex: none;
+  border: 1.5px solid var(--line);
+  outline: 1px solid var(--ln);
+  background:
+    linear-gradient(var(--line), var(--line)) center / 1.5px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1.5px no-repeat,
+    #000;
+}
+#gdc [data-grid=white] i {
+  --line: #000;
+  background-color: #fff;
+}
+#opts {
+  flex: 1;
+}
+#hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>2.5.0</small></h1>
+      <h1>Lumbre <small>2.6.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -1808,6 +1840,10 @@ body.timed #stage {
             <p id="pthree"></p>
           </li>
         </ol>
+        <div id="gdc" class="two" role="group" aria-label="Colores de la rejilla">
+          <button class="sm" data-grid="black"><i></i>Fondo negro</button
+          ><button class="sm" data-grid="white"><i></i>Fondo blanco</button>
+        </div>
         <p id="pok" class="note">
           Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
           ves entero, mueve el proyector ahora: después no se puede tocar.
@@ -1926,6 +1962,12 @@ body.timed #stage {
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
+        <span class="seg" id="grd" role="group" aria-label="Rejilla" hidden
+          ><button class="sm" id="gdt" title="Mostrar u ocultar la rejilla (G)">Rejilla</button
+          ><button class="sm" id="gdi" title="Fondo blanco y líneas negras" hidden>
+            Invertir
+          </button></span
+        >
         <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
           ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
             Contenido</button
@@ -2843,7 +2885,14 @@ body.timed #stage {
     "Cu\xE1ndo aparece": "When it appears",
     "Cu\xE1ndo se va": "When it leaves",
     "Haz clic para cambiar el nombre": "Click to change the name",
-    "Cambiar el nombre": "Rename"
+    "Cambiar el nombre": "Rename",
+    "Colores de la rejilla": "Grid colors",
+    "Fondo negro": "Black background",
+    "Fondo blanco": "White background",
+    Rejilla: "Grid",
+    "Mostrar u ocultar la rejilla (G)": "Show or hide the grid (G)",
+    "Fondo blanco y l\xEDneas negras": "White background and black lines",
+    Invertir: "Invert"
   };
 
   // src/core/state.js
@@ -2874,6 +2923,8 @@ body.timed #stage {
     drawingZone: false,
     media: [],
     scenes: [],
+    /** The grid: whether it is over the content, and whether it is black on white. */
+    grid: { over: false, inverted: false },
     /** Right panel: 'layers' or 'library'. */
     sideTab: "library",
     libraryTab: 0,
@@ -4018,10 +4069,11 @@ body.timed #stage {
         gl.texParameteri(gl.TEXTURE_2D, a, b);
       return t;
     }
-    draw(map, gain, items = state.layers, plain = false) {
+    draw(map, gain, items = state.layers, plain = false, onWhite = false) {
       const gl = this.gl, N = this.N;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-      gl.clearColor(0, 0, 0, 1);
+      const back = onWhite ? 1 : 0;
+      gl.clearColor(back, back, back, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (!state.canvasWidth || gain <= 0) return;
       gl.activeTexture(gl.TEXTURE1);
@@ -4369,6 +4421,66 @@ body.timed #stage {
     scheduleSave();
   }
 
+  // src/projector/grid.js
+  var SAVED_KEY = "lumbre-grid";
+  var isGridOver = () => state.grid.over && ["add", "fit"].includes(state.step);
+  var isOnWhite = () => isGridOver() && state.grid.inverted;
+  function gridOverlay() {
+    if (!isGridOver()) return "";
+    const { inverted } = state.grid, [color, edge] = inverted ? ["#000", "#fff"] : ["#fff", "#000"], { x, y, w, h } = view;
+    let thin = "";
+    for (let i = 1; i < 16; i++) if (i !== 8) thin += `M${x + w * i / 16} ${y}v${h}`;
+    for (let i = 1; i < 9; i++) thin += `M${x} ${y + h * i / 9}h${w}`;
+    const strong = `M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}M${x + 1} ${y + 1}h${w - 2}v${h - 2}h${2 - w}z`, path = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
+    let drawn = "";
+    if (inverted)
+      for (const layer of state.layers) {
+        if (layer.kind !== "trazo" || !isShown(layer)) continue;
+        const width = (layer.lineWidth || 3e-3) * Math.max(state.canvasWidth, state.canvasHeight) * view.s;
+        for (const line of placedLines(layer))
+          drawn += `<path d="M${line.p.map((p) => canvasToStage(...p).join(" ")).join("L")}${line.c ? "z" : ""}" fill="none" stroke="#000" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    return `<g class="grid" pointer-events="none">${drawn}<g opacity=".55">${path(thin, edge, 2)}${path(thin, color, 1)}</g>${path(strong, edge, 3.5)}${path(strong, color, 1.5)}</g>`;
+  }
+  function toggleGrid() {
+    if (!["add", "fit"].includes(state.step)) return;
+    state.grid.over = !state.grid.over;
+    render();
+  }
+  function setInverted(inverted) {
+    state.grid.inverted = inverted;
+    try {
+      localStorage.setItem(SAVED_KEY, inverted ? "white" : "black");
+    } catch (e) {
+    }
+    render();
+    layoutStage();
+  }
+  function renderGridButtons() {
+    const { over, inverted } = state.grid, mark = (button, on) => {
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", on);
+    };
+    $("#grd").hidden = !["add", "fit"].includes(state.step);
+    mark($("#gdt"), over);
+    $("#gdi").hidden = !over;
+    mark($("#gdi"), inverted);
+    $$("#gdc button").forEach(
+      (button) => mark(button, button.dataset.grid === "white" === inverted)
+    );
+  }
+  function init4() {
+    try {
+      state.grid.inverted = localStorage.getItem(SAVED_KEY) === "white";
+    } catch (e) {
+    }
+    $("#gdt").onclick = toggleGrid;
+    $("#gdi").onclick = () => setInverted(!state.grid.inverted);
+    $$("#gdc button").forEach(
+      (button) => button.onclick = () => setInverted(button.dataset.grid === "white")
+    );
+  }
+
   // src/show/scenes.js
   var captureScene = () => state.layers.map((layer) => ({
     id: layer.id,
@@ -4438,7 +4550,7 @@ body.timed #stage {
       b.append(row);
     });
   }
-  function init4() {
+  function init5() {
     $("#scadd").onclick = () => {
       state.scenes.push({
         st: captureScene(),
@@ -4512,7 +4624,7 @@ body.timed #stage {
     }
     addLayer(mediaById(null), o);
   }
-  function init5() {
+  function init6() {
     $("#pen").onclick = () => {
       state.freehandPath = state.freehandPath ? null : [];
       state.areaPoints = null;
@@ -4631,7 +4743,7 @@ body.timed #stage {
     }
     render();
   }
-  function init6() {
+  function init7() {
     $("#zpaint").onclick = () => state.brush ? finishBrush(false) : startBrush();
     $("#repaint").onclick = () => {
       const layer = state.layers[state.selectedLayer];
@@ -4888,7 +5000,7 @@ body.timed #stage {
     }
     if (k === "+" || k === "-") $(k === "+" ? "#z2" : "#z0").click();
   }
-  function init7() {
+  function init8() {
     $("#nodes").onclick = () => state.lineTool ? finishLines("quiet") : startLines();
     $("#nedit").onclick = () => {
       const layer = state.layers[state.selectedLayer];
@@ -5072,7 +5184,7 @@ body.timed #stage {
     $("#mshr").disabled = !target;
   }
   var warpHint = () => !warpTarget() ? tr("Haz clic en lo que quieras ajustar.") : tr("Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.");
-  function init8() {
+  function init9() {
     $$("#wrp [data-mesh]").forEach(
       (b) => b.onclick = () => {
         state.meshMode = !!+b.dataset.mesh;
@@ -5228,7 +5340,7 @@ body.timed #stage {
     addLayer(mediaById(null), o);
     scheduleSave();
   }
-  function init9() {
+  function init10() {
     for (const k in SHAPE_NAMES) {
       const button = document.createElement("button");
       button.dataset.sh = k;
@@ -5255,7 +5367,7 @@ body.timed #stage {
       overlaySvg.style.cursor = "default";
       return;
     }
-    let h = "";
+    let h = gridOverlay();
     const out = (layer, c) => {
       let P = layerOutline(layer);
       if (layer.poly || layer.round) {
@@ -5578,7 +5690,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     isGenerating = false;
     render();
   }
-  function init10() {
+  function init11() {
     $("#aib").onclick = () => {
       $("#ai").hidden = !$("#ai").hidden;
       render();
@@ -5615,7 +5727,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     state.drawingZone = false;
     state.warpHandle = -1;
   }
-  function init11() {
+  function init12() {
     $("#tools").addEventListener(
       "click",
       () => {
@@ -5716,7 +5828,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         show: tr("Siguiente: funci\xF3n")
       }[next];
   }
-  function init12() {
+  function init13() {
     $$("#nav button").forEach((b, i) => b.onclick = () => setStep(STEPS[i]));
     $("#next").onclick = () => setStep(STEPS[STEPS.indexOf(state.step) + 1]);
     for (const [id, tab] of [
@@ -5912,7 +6024,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
     openGuide();
   }
-  function init13() {
+  function init14() {
     const dialog = $("#help");
     $("#hopen").onclick = () => openGuide();
     document.addEventListener("click", (event) => {
@@ -5955,6 +6067,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if ($("#gdlg").open || $("#help").open) return;
     const k = event.key.toLowerCase();
     if (k === "l" && !event.metaKey && !event.ctrlKey) return togglePointer();
+    if (k === "g" && !event.metaKey && !event.ctrlKey) return toggleGrid();
     if (k === "escape" && state.shapeTool) {
       state.shapeTool = runtime.drag = null;
       return render();
@@ -6055,7 +6168,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (k === "f" && runtime.projectorWindow && !runtime.projectorWindow.closed && event.view === runtime.projectorWindow)
       toggleFullscreen();
   }
-  function init14() {
+  function init15() {
     addEventListener("keydown", onKeyDown);
   }
 
@@ -6289,7 +6402,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     svg.addEventListener("pointerup", onPointerUp);
     svg.addEventListener("pointercancel", onPointerUp);
   }
-  function init15() {
+  function init16() {
     connectSurface(overlaySvg);
     overlaySvg.addEventListener("pointerleave", () => {
       if (!runtime.drag) loupeCanvas.hidden = true;
@@ -6351,18 +6464,18 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
   }
   function drawGrid(ctx, w, h) {
-    const u = h / 1080, line = (...p) => {
+    const u = h / 1080, [back, light, soft] = state.grid.inverted ? ["#fff", "#000", "#6b7776"] : ["#000", "#fff", "#8fa3a2"], line = (...p) => {
       ctx.beginPath();
       for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
       ctx.stroke();
     };
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = back;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#8fa3a2";
+    ctx.strokeStyle = soft;
     ctx.lineWidth = 2 * u;
     for (let i = 1; i < 16; i++) line(w * i / 16, 0, w * i / 16, h);
     for (let i = 1; i < 9; i++) line(0, h * i / 9, w, h * i / 9);
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = light;
     ctx.lineWidth = 4 * u;
     line(w / 2, 0, w / 2, h);
     line(0, h / 2, w, h / 2);
@@ -6442,7 +6555,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const wall = wallMode();
     renderer.draw(
       (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
-      state.live && state.blackout || wall !== "show" ? 0 : state.brightness
+      state.live && state.blackout || wall !== "show" ? 0 : state.brightness,
+      void 0,
+      false,
+      isOnWhite()
     );
     const ctx = overlay.getContext("2d");
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -6561,7 +6677,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     await moveToProjector();
   }
-  function init16() {
+  function init17() {
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
     $("#pclose").onclick = () => runtime.projectorWindow?.close();
@@ -6650,7 +6766,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (event.clientY - bounds.top - view.y) / view.s
     ];
   };
-  function init17() {
+  function init18() {
     stageEl.addEventListener(
       "wheel",
       (event) => {
@@ -7182,7 +7298,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     event.target.value = "";
     return files;
   };
-  function init18() {
+  function init19() {
     for (const id of ["#f3", "#e3"]) $(id).onchange = (event) => addFiles(chosenFiles(event));
     for (const id of ["#fj", "#ej"]) $(id).onchange = (event) => addDrawings(chosenFiles(event));
     addEventListener("dragover", (event) => {
@@ -8372,7 +8488,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         button.setAttribute("aria-pressed", on);
       }
   }
-  function init19() {
+  function init20() {
     $$("select.lines").forEach(replaceMenu);
   }
 
@@ -8471,7 +8587,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     runtime.multiSelection = /* @__PURE__ */ new Set();
     render();
   }
-  function init20() {
+  function init21() {
     const timeline = $("#tl");
     timeline.addEventListener("pointerdown", startDrag);
     timeline.addEventListener("pointermove", moveDrag);
@@ -8674,7 +8790,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/media/record.js
   var isRecording = false;
-  function init21() {
+  function init22() {
     $("#rec").onclick = async () => {
       const layer = state.layers[state.selectedLayer];
       if (!layer || isRecording) return;
@@ -9046,7 +9162,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     scheduleSave();
   }
-  function init22() {
+  function init23() {
     $("#lup1").onclick = () => moveSelection(1);
     $("#ldn1").onclick = () => moveSelection(-1);
     {
@@ -9263,7 +9379,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (d) => d.classList.toggle("now", !!layer && String(layer.mediaId) === d.dataset.id)
     );
   }
-  function init23() {
+  function init24() {
     $$("[data-tab]").forEach(
       (b) => b.onclick = () => {
         state.libraryTab = +b.dataset.tab;
@@ -9490,7 +9606,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return tr("Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, pasa a Ajustar.");
   }
   function renderHint() {
-    $("#hint").textContent = hintText();
+    $("#hint").textContent = $("#hint").title = hintText();
   }
 
   // src/ui/render.js
@@ -9508,6 +9624,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     renderTools();
     renderWarp();
     renderLineStyles();
+    renderGridButtons();
     renderTimeline();
     renderShow();
     renderStageButtons();
@@ -9547,7 +9664,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $$("button.ic[aria-label],#zm button").forEach((b) => b.title = b.getAttribute("aria-label"));
     render();
   }
-  function init24() {
+  function init25() {
     try {
       language = localStorage.getItem("lumbre-lang") || ((navigator.language || "es").startsWith("es") ? "es" : "en");
     } catch (e) {
@@ -9690,12 +9807,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (run.frames === FRAMES_TO_ACCEPT) run.accept();
     }
   }
-  function init25() {
+  function init26() {
     addEventListener("message", onSandboxMessage);
   }
 
   // src/project/controls.js
-  function init26() {
+  function init27() {
     $("#exp").onclick = async () => {
       toast(tr("Preparando la copia\u2026"));
       const o = serializeProject();
@@ -9740,7 +9857,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/stage/controls.js
-  function init27() {
+  function init28() {
     $("#undo").onclick = () => {
       if (state.lineTool) {
         const h = state.lineTool.h.pop();
@@ -9803,7 +9920,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         ...o
       };
   };
-  function init28() {
+  function init29() {
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
     bindLayerInput("#tst", "change", (layer, input) => {
       layer.style = input.value;
@@ -9982,7 +10099,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/bulk-panel.js
-  function init29() {
+  function init30() {
     for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw"]) {
       $(q).addEventListener("focus", () => runtime.bulkUndoRecorded = false);
       $(q).addEventListener("change", () => {
@@ -10090,40 +10207,45 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     for (const layer of state.layers) if (layer.parts && layer.on) drawMergedLayer(layer);
     runtime.mainRenderer?.draw(
       (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
-      state.live && state.blackout ? 0 : state.brightness
+      state.live && state.blackout ? 0 : state.brightness,
+      void 0,
+      false,
+      // With a photo of the wall, white would cover it.
+      isOnWhite() && !state.guide
     );
     requestAnimationFrame(frame);
   }
   async function start() {
-    init24();
-    init17();
-    init15();
-    init14();
     init25();
-    init10();
-    init21();
-    init26();
     init18();
     init16();
-    init3();
-    init12();
-    init13();
-    init19();
-    init20();
-    init8();
-    init();
-    init4();
-    init27();
-    init23();
-    init28();
-    init22();
+    init15();
+    init26();
     init11();
-    init29();
-    init2();
-    init5();
-    init7();
-    init6();
+    init22();
+    init27();
+    init19();
+    init17();
+    init3();
+    init13();
+    init14();
+    init20();
+    init4();
+    init21();
     init9();
+    init();
+    init5();
+    init28();
+    init24();
+    init29();
+    init23();
+    init12();
+    init30();
+    init2();
+    init6();
+    init8();
+    init7();
+    init10();
     new ResizeObserver(() => layoutStage()).observe(stageEl);
     new ResizeObserver(() => {
       stageEl.style.top = Math.max(62, $("#bar").offsetHeight + 20) + "px";

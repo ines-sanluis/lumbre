@@ -8,6 +8,7 @@ import { coversCanvas } from '../layers/kinds.js';
 import { layerMap, layerOutline } from '../layers/mesh.js';
 import { selectionBox } from '../layers/transform.js';
 import { joinSegments, lineSegments } from '../lines/geometry.js';
+import { gridOverlay } from '../projector/grid.js';
 import { drawScene, canvasToStage, view } from './view.js';
 import { brushRadius } from '../tools/brush.js';
 import { currentLine } from '../tools/lines.js';
@@ -21,7 +22,7 @@ export function renderOverlay() {
     overlaySvg.style.cursor = 'default';
     return;
   }
-  let h = '';
+  let h = gridOverlay();
   const out = (layer, c) => {
     let P = layerOutline(layer);
     if (layer.poly || layer.round) {

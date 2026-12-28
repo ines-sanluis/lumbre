@@ -106,6 +106,10 @@
             <p id="pthree"></p>
           </li>
         </ol>
+        <div id="gdc" class="two" role="group" aria-label="Colores de la rejilla">
+          <button class="sm" data-grid="black"><i></i>Fondo negro</button
+          ><button class="sm" data-grid="white"><i></i>Fondo blanco</button>
+        </div>
         <p id="pok" class="note">
           Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
           ves entero, mueve el proyector ahora: después no se puede tocar.
@@ -224,6 +228,12 @@
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
+        <span class="seg" id="grd" role="group" aria-label="Rejilla" hidden
+          ><button class="sm" id="gdt" title="Mostrar u ocultar la rejilla (G)">Rejilla</button
+          ><button class="sm" id="gdi" title="Fondo blanco y líneas negras" hidden>
+            Invertir
+          </button></span
+        >
         <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
           ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
             Contenido</button

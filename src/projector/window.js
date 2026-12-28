@@ -17,6 +17,7 @@ import { connectSurface } from '../stage/pointer.js';
 import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 import { fitCanvasTo } from './canvas.js';
+import { isOnWhite } from './grid.js';
 import {
   canvasRect,
   enterFullscreen,
@@ -99,18 +100,21 @@ export async function toggleFullscreen() {
 /** Test grid: its border is the limit of what the projector covers. */
 export function drawGrid(ctx, w, h) {
   const u = h / 1080,
+    [back, light, soft] = state.grid.inverted
+      ? ['#fff', '#000', '#6b7776']
+      : ['#000', '#fff', '#8fa3a2'],
     line = (...p) => {
       ctx.beginPath();
       for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
       ctx.stroke();
     };
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = back;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#8fa3a2';
+  ctx.strokeStyle = soft;
   ctx.lineWidth = 2 * u;
   for (let i = 1; i < 16; i++) line((w * i) / 16, 0, (w * i) / 16, h);
   for (let i = 1; i < 9; i++) line(0, (h * i) / 9, w, (h * i) / 9);
-  ctx.strokeStyle = '#fff';
+  ctx.strokeStyle = light;
   ctx.lineWidth = 4 * u;
   line(w / 2, 0, w / 2, h);
   line(0, h / 2, w, h / 2);
@@ -211,6 +215,9 @@ export function drawProjector() {
   renderer.draw(
     (x, y) => [x / state.canvasWidth, y / state.canvasHeight],
     (state.live && state.blackout) || wall !== 'show' ? 0 : state.brightness,
+    undefined,
+    false,
+    isOnWhite(),
   );
   const ctx = overlay.getContext('2d');
   ctx.setTransform(d, 0, 0, d, 0, 0);

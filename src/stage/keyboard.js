@@ -10,6 +10,7 @@ import { cycleContent } from '../layers/content.js';
 import { groupSelection, selectedLayers, ungroupSelection } from '../layers/groups.js';
 import { transformSelection } from '../layers/transform.js';
 import { toggleFullscreen } from '../projector/window.js';
+import { toggleGrid } from '../projector/grid.js';
 import { togglePointer } from '../show/pointer.js';
 import { applyScene } from '../show/scenes.js';
 import { renderOverlay } from './overlay.js';
@@ -39,6 +40,7 @@ export function onKeyDown(event) {
   if ($('#gdlg').open || $('#help').open) return;
   const k = event.key.toLowerCase();
   if (k === 'l' && !event.metaKey && !event.ctrlKey) return togglePointer();
+  if (k === 'g' && !event.metaKey && !event.ctrlKey) return toggleGrid();
   if (k === 'escape' && state.shapeTool) {
     state.shapeTool = runtime.drag = null;
     return render();

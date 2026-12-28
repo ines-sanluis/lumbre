@@ -307,5 +307,5 @@ function hintText() {
 
 /** Help line above the stage. */
 export function renderHint() {
-  $('#hint').textContent = hintText();
+  $('#hint').textContent = $('#hint').title = hintText();
 }

@@ -30,6 +30,8 @@ export const state = {
   drawingZone: false,
   media: [],
   scenes: [],
+  /** The grid: whether it is over the content, and whether it is black on white. */
+  grid: { over: false, inverted: false },
   /** Right panel: 'layers' or 'library'. */
   sideTab: 'library',
   libraryTab: 0,

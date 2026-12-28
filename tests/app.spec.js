@@ -544,6 +544,30 @@ test('shows a timeline in the show when something has a time', async ({ page }) 
   expect(await times()).toEqual([[2, 8]]);
 });
 
+test('inverts the grid, and shows or hides it while adding things', async ({ page, context }) => {
+  const errors = await openApp(page);
+  const projector = await openProjector(page, context, 1600, 900);
+  await openStep(page, 'projector');
+  // Between two lines of the grid.
+  const back = async () => (await pixels(projector, [[350, 150]]))[0];
+  expect(await back()).toEqual([0, 0, 0]);
+  await page.click('[data-grid="white"]');
+  await expect.poll(back).toEqual([255, 255, 255]);
+  await openStep(page, 'add');
+  await expect.poll(back).toEqual([0, 0, 0]);
+  await page.click('#gdt');
+  await expect(projector.locator('#s .grid')).toBeAttached();
+  await expect.poll(back).toEqual([255, 255, 255]);
+  await page.click('#gdi');
+  await expect.poll(back).toEqual([0, 0, 0]);
+  await page.keyboard.press('g');
+  await expect(projector.locator('#s .grid')).toHaveCount(0);
+  await page.keyboard.press('g');
+  await openStep(page, 'show');
+  await expect(projector.locator('#s .grid')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('walks through the four steps', async ({ page, context }) => {
   const errors = await openApp(page);
   await openStep(page, 'projector');

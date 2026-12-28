@@ -1340,7 +1340,8 @@ body[data-step='fit'] #stage {
     display: none;
   }
 }
-#wall {
+#wall,
+#grd {
   flex: none;
 }
 #wall button {
@@ -1711,4 +1712,37 @@ body.timed #stage {
   background: #ff6b86;
   pointer-events: none;
   z-index: 2;
+}
+/* Colors of the grid */
+#gdc {
+  margin: 4px 0 14px;
+}
+#gdc button {
+  gap: 8px;
+}
+#gdc i {
+  --line: #fff;
+  width: 30px;
+  height: 20px;
+  flex: none;
+  border: 1.5px solid var(--line);
+  outline: 1px solid var(--ln);
+  background:
+    linear-gradient(var(--line), var(--line)) center / 1.5px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1.5px no-repeat,
+    #000;
+}
+#gdc [data-grid='white'] i {
+  --line: #000;
+  background-color: #fff;
+}
+/* The help text gives way to the buttons next to it. */
+#opts {
+  flex: 1;
+}
+#hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
