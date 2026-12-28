@@ -10,23 +10,22 @@ import { addAnimation, importMedia, mediaById, mediaRegistry } from '../media/li
 import { setCanvasSize } from '../projector/canvas.js';
 import { setGuide } from '../projector/guide-photo.js';
 import { render } from '../ui/render.js';
-import { modernizeLayer } from '../show/animation.js';
+import { DRAWING_SECONDS } from '../lines/draw.js';
 import { convertPhotoProject } from './convert.js';
 import { PROJECT_VERSION, renameOldFields } from './migrate.js';
 
 /** Returns the project in the current format, whatever its version. */
 async function upgradeProject(saved) {
   const project =
-      (saved.v ?? 0) >= PROJECT_VERSION ? saved : await convertPhotoProject(renameOldFields(saved)),
-    // Before there was a timeline, shows with times repeated unless something was drawn once.
-    show = project.show ?? {
-      len: null,
-      loop:
-        project.items.some((item) => item.a || item.b) &&
-        !project.items.some((item) => item.style === 'unavez'),
-    };
-  return { ...project, show, items: project.items.map(modernizeLayer) };
+    (saved.v ?? 0) >= PROJECT_VERSION ? saved : await convertPhotoProject(renameOldFields(saved));
+  return { ...project, items: project.items.map(withLineStyle) };
 }
+
+/** Version 2.4 kept "drawn once" as an animation of the layer instead of a line style. */
+const withLineStyle = (item) =>
+  item.kind === 'trazo' && item.anim?.in?.k === 'draw'
+    ? { ...item, style: 'unavez', speed: DRAWING_SECONDS / item.anim.in.d }
+    : item;
 
 /** Encodes a blob as a data URL. */
 export const blobToDataUrl = (b) =>
@@ -63,7 +62,6 @@ export const serializeProject = () => ({
   masks: state.blockedAreas,
   groups: state.groups,
   scenes: state.scenes,
-  show: state.show,
   autoB: state.defaultBorder,
   media: state.media.map(({ id, kind, name, blob, code, dur, ...m }) =>
     kind === 'mix'
@@ -121,7 +119,6 @@ export async function restoreProject(saved) {
     state.guide = null;
     if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
     state.blockedAreas = o.masks || [];
-    state.show = { ...o.show };
     if (o.media) {
       state.groups = o.groups || [];
       runtime.nextId =

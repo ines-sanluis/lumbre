@@ -21,7 +21,7 @@ import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
 import { isProjectorOpen } from '../projector/placement.js';
-import { showLength } from '../show/playback.js';
+import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { warpHint } from '../tools/warp.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
 import { renderLayerList } from './layers-panel.js';
@@ -141,7 +141,12 @@ export function renderBulk() {
       layer.kind === 'trazo' ? '~' : layer.mediaId == null ? '' : String(layer.mediaId),
     );
     $('#kcon').value = md === undefined || md === '~' ? '?' : md;
-    $('#kcon').disabled = selected.every((layer) => layer.kind === 'trazo');
+    $('#kconl').hidden = selected.every((layer) => layer.kind === 'trazo');
+    const L = selected.filter((layer) => layer.kind === 'trazo'),
+      style = L[0]?.style || 'corre';
+    $('#kln').hidden = !L.length;
+    $('#klst').value = L.every((layer) => (layer.style || 'corre') === style) ? style : '';
+    $('#klagain').hidden = !L.some((layer) => layer.style === 'unavez');
     const nb = B.filter((layer) => layer.border).length;
     $('#kbon').checked = nb > 0 && nb === B.length;
     $('#kbon').indeterminate = nb > 0 && nb < B.length;
@@ -171,6 +176,7 @@ export function renderLayer() {
     $('#lnbox').hidden = layer.kind !== 'trazo';
     $('#nedit').hidden = !layer.lines;
     setValue('#tst', layer.style || 'corre');
+    $('#tagain').hidden = layer.style !== 'unavez';
     setValue('#tw', layer.lineWidth || 0.003);
     setValue('#tg', layer.glow ?? 1);
     $('#tsharp').checked = !!layer.sharp;
@@ -195,6 +201,8 @@ export function renderLayer() {
     $('#tion').checked = !!layer.tint;
     if (layer.tint) setValue('#ticl', layer.tint);
     $('#fitl').hidden = coversCanvas(layer) && !layer.fit;
+    setValue('#ta', layer.a || '');
+    setValue('#tb', layer.b || '');
     $('#lup1').disabled = state.selectedLayer === state.layers.length - 1 && !layer.groupId;
     $('#ldn1').disabled = state.selectedLayer === 0 && !layer.groupId;
     $('#mrg').disabled = layersToMerge().length < 2;
@@ -251,7 +259,7 @@ export function renderShow() {
     $(i).classList.toggle('on', v);
   $('#stxt').textContent = isProjectorOpen()
     ? tr('Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.') +
-      (state.show.loop
+      (hasTiming() && showLoops()
         ? ' ' +
           tr('La función dura {n} s y se repite.', {
             n: Math.round(showLength()),
@@ -287,8 +295,6 @@ function hintText() {
     return state.guide
       ? tr('Esto es lo que cubre el proyector.')
       : tr('Así se ve la rejilla. En la pared tiene que verse entera.');
-  if (state.step === 'animate')
-    return tr('Arrastra las barras para decidir cuándo aparece cada cosa.');
   if (state.live) return tr('Así se ve en la pared.');
   if (state.warping) return warpHint();
   if (state.editInside && singleLayer())

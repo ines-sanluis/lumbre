@@ -6,7 +6,9 @@ import { runtime } from '../core/runtime.js';
 import { DEFAULT_EFFECT_COLOR } from '../effects/effects.js';
 import { contentFromValue, editSelected } from '../layers/bulk.js';
 import { placeContent, setLayerColor } from '../layers/content.js';
+import { selectedLayers } from '../layers/groups.js';
 import { hasOwnColor } from '../layers/kinds.js';
+import { restartDrawing } from '../show/playback.js';
 import { setBorderOrCreate } from './properties.js';
 import { render } from './render.js';
 
@@ -54,6 +56,13 @@ export function init() {
     editSelected((layer) =>
       event.target.checked ? setBorderOrCreate(layer, {}) : (layer.border = undefined),
     );
+  $('#klst').onchange = (event) =>
+    editSelected((layer) => {
+      if (layer.kind !== 'trazo') return;
+      layer.style = event.target.value;
+      restartDrawing(layer);
+    });
+  $('#klagain').onclick = () => selectedLayers().forEach(restartDrawing);
   $('#kbs').onchange = (event) =>
     editSelected((layer) =>
       setBorderOrCreate(layer, {

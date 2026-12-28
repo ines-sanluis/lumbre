@@ -16,15 +16,17 @@ import { Renderer } from './render/renderer.js';
 import { drawZoneBorder, linesAreSettled } from './lines/draw.js';
 import {
   advanceClock,
-  currentPose,
-  followShow,
+  hasTiming,
   layersAndParts,
+  restartDrawing,
   showTime,
+  timingOpacity,
+  wasVisible,
 } from './show/playback.js';
 import { drawPointerOnStage } from './show/pointer.js';
 import { layoutStage } from './stage/view.js';
+import { init as initLineStyles } from './ui/line-styles.js';
 import { init as initTimeline, movePlayhead } from './ui/timeline.js';
-import { init as initAnimatePanel } from './ui/animate-panel.js';
 import { drawLayerThumbs } from './ui/layers-panel.js';
 
 import { init as initI18nIndex } from './i18n/index.js';
@@ -59,8 +61,17 @@ import { init as initToolsShapes } from './tools/shapes.js';
 export function frame() {
   const t = advanceClock();
   drawPointerOnStage();
-  followShow();
   movePlayhead();
+  if (state.live && hasTiming())
+    for (const layer of state.layers) {
+      const v = timingOpacity(layer) > 0;
+      if (v && wasVisible.get(layer.id) === false) {
+        if (layer.kind === 'video') layer.el.currentTime = 0;
+        if (layer.kind === 'trazo' || layer.border) restartDrawing(layer);
+      }
+      wasVisible.set(layer.id, v);
+    }
+  else wasVisible.clear();
   drawLayerThumbs();
   for (const layer of state.layers)
     if (layer.old && layer.old.at && performance.now() - layer.old.at > 520) {
@@ -71,17 +82,14 @@ export function frame() {
   for (const layer of layersAndParts())
     if (layer.kind === 'mix') continue;
     else if (layer.on && layer.kind === 'gen')
-      requestFrame(layer, state.live ? Math.max(0, showTime() - (layer.a || 0)) : t);
+      requestFrame(layer, state.live && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t);
     else if (layer.on && isGenerated(layer)) {
       const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
       layer.lastEffectTick = t;
       layer.effectTime =
         (layer.effectTime == null ? (layer.kind === 'trazo' ? 0 : t) : layer.effectTime) +
         Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
-      if (layer.kind === 'trazo') {
-        layer.reveal = state.layers.includes(layer) ? (currentPose(layer)?.reveal ?? 0) : 1;
-        if (linesAreSettled(layer)) continue;
-      }
+      if (layer.kind === 'trazo' && linesAreSettled(layer)) continue;
       drawEffect(layer, layer.effectTime);
       layer.drawing = (layer.drawing || 0) + 1;
     }
@@ -108,8 +116,8 @@ async function start() {
   initShowPointer();
   initUiSteps();
   initUiGuide();
+  initLineStyles();
   initTimeline();
-  initAnimatePanel();
   initToolsWarp();
   initGuidePhoto();
   initShowScenes();

@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import {
   APP_URL,
-  canvasPosition,
   clickCanvas,
   colorPicture,
   dragCanvas,
@@ -317,101 +316,29 @@ test('keeps the glow of the lines when saving a copy', async ({ page }) => {
   expect(await page.evaluate(() => lumbre.state.layers[0].glow)).toBe(0);
 });
 
-test('draws lines once and keeps them, also in files with the old style', async ({ page }) => {
+test('draws lines once, keeps them, and draws them again on request', async ({ page }) => {
   await openApp(page);
   await page.click('#nodes');
   await clickCanvas(page, 0.2, 0.5);
   await clickCanvas(page, 0.8, 0.5);
   await page.click('#ndok');
-  const old = JSON.parse(await readFile(await saveCopy(page)));
-  delete old.show;
-  Object.assign(old.items[0], { style: 'unavez', speed: 2 });
-  await page.setInputFiles('#fp', {
-    name: 'old.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(old)),
-  });
-  await expect
-    .poll(() => page.evaluate(() => lumbre.state.layers[0]?.anim?.in))
-    .toEqual({ k: 'draw', d: 2.5 });
-  const end = async () =>
-    (await pixels(page, [Object.values(await canvasPosition(page, 0.78, 0.5))]))[0][1];
-  // Whole while setting up, and drawn little by little in the show.
-  await expect.poll(end).toBeGreaterThan(100);
-  await openStep(page, 'animate');
-  expect(await end()).toBeLessThan(50);
-  await expect.poll(end).toBeGreaterThan(100);
-  await page.waitForTimeout(2500);
-  expect(await end()).toBeGreaterThan(100);
-});
-
-/** Pauses the timeline at a second. */
-const goTo = (page, second) =>
-  page.evaluate((t) => {
-    const ruler = document.querySelector('#tlruler').getBoundingClientRect(),
-      x = ruler.left + (t / +document.querySelector('#tllen').value) * ruler.width;
-    return [x, ruler.top + 5];
-  }, second);
-
-test('moves and trims a layer on the timeline', async ({ page }) => {
-  await openApp(page);
-  await drawShape(page, 'rect', [0.3, 0.3], [0.6, 0.6]);
-  await openStep(page, 'animate');
-  await page.click('#tlplay');
-  const drag = async (locator, seconds) => {
-    const box = await page.locator(locator).boundingBox(),
-      ruler = await page.locator('#tlruler').boundingBox(),
-      x = box.x + box.width / 2,
-      y = box.y + box.height / 2;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + (seconds * ruler.width) / 10, y, { steps: 5 });
-    await page.mouse.up();
-  };
-  const times = () => page.evaluate(() => lumbre.state.layers.map(({ a, b }) => [a ?? 0, b ?? 0]));
-  await drag('.bar .edge.r', -4);
-  expect(await times()).toEqual([[0, 6]]);
-  await drag('.bar', 2);
-  expect(await times()).toEqual([[2, 8]]);
-  await drag('.bar .edge.l', 1);
-  expect(await times()).toEqual([[3, 8]]);
-  await page.keyboard.press('Control+z');
-  expect(await times()).toEqual([[2, 8]]);
-  // Out of its time, it is not on the wall.
-  const middle = [Object.values(await canvasPosition(page, 0.45, 0.45))];
-  const at = async (second) => {
-    await page.mouse.click(...(await goTo(page, second)));
-    await page.waitForTimeout(150);
-    return (await pixels(page, middle))[0].some((v) => v > 20);
-  };
-  expect(await at(1)).toBe(false);
-  expect(await at(5)).toBe(true);
-  expect(await at(9)).toBe(false);
-});
-
-test('animates a layer from the panel, and arranges several', async ({ page }) => {
-  const errors = await openApp(page);
-  await drawShape(page, 'rect', [0.1, 0.3], [0.3, 0.6]);
-  await drawShape(page, 'rect', [0.6, 0.3], [0.8, 0.6]);
-  await openStep(page, 'animate');
-  for (const [part, kinds] of [
-    ['in', ['fade', 'wipe', 'grow', 'slide']],
-    ['loop', ['pulse', 'float']],
-    ['out', ['fade', 'none', 'stay']],
-  ])
-    for (const kind of kinds) {
-      await page.click(`[data-part="${part}"] [data-anim="${kind}"]`);
-      expect(await page.evaluate((p) => lumbre.state.layers[1].anim[p].k, part)).toBe(kind);
-    }
-  await page.click('#aseq');
-  expect(await page.evaluate(() => lumbre.state.layers.map((layer) => layer.a ?? 0))).toEqual([
-    0, 1,
-  ]);
-  await page.click('#aall');
-  expect(await page.evaluate(() => lumbre.state.layers.map((layer) => layer.a ?? 0))).toEqual([
-    0, 0,
-  ]);
-  expect(errors).toEqual([]);
+  await page.click('#lnbox [data-style="unavez"]');
+  // Brightness near the end of the line, which is the last part to be drawn.
+  const endIsLit = () =>
+    page.evaluate(() => {
+      const { el } = lumbre.state.layers[0];
+      const ctx = el.getContext('2d');
+      return ctx.getImageData(el.width * 0.78, el.height * 0.5, 1, 1).data[1] > 100;
+    });
+  expect(await endIsLit()).toBe(false);
+  await expect.poll(endIsLit, { timeout: 9000 }).toBe(true);
+  // The looping style would have faded out and started again by now.
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(1000);
+    expect(await endIsLit()).toBe(true);
+  }
+  await page.click('#tagain');
+  await expect.poll(endIsLit, { timeout: 1000 }).toBe(false);
 });
 
 test('adds saved drawings as layers of the open project', async ({ page }) => {
@@ -528,7 +455,7 @@ test('renames uploaded content, also in the layers that use it', async ({ page }
   expect(copy.media[0].name).toBe('Rueda');
 });
 
-test('renames layers and groups in the list and on the timeline', async ({ page }) => {
+test('renames layers and groups in the list', async ({ page }) => {
   const errors = await openApp(page);
   await drawShape(page, 'rect', [0.1, 0.3], [0.3, 0.6]);
   await drawShape(page, 'rect', [0.6, 0.3], [0.8, 0.6]);
@@ -554,13 +481,8 @@ test('renames layers and groups in the list and on the timeline', async ({ page 
   await page.keyboard.type('Petroglifo');
   await page.keyboard.press('Enter');
   expect((await names())[1]).toEqual(['Petroglifo']);
-  await openStep(page, 'animate');
-  await page.locator('.tlrow button', { hasText: 'Petroglifo' }).dblclick();
-  await page.keyboard.type('Piedra');
-  await page.keyboard.press('Enter');
-  expect((await names())[1]).toEqual(['Piedra']);
   await page.keyboard.press('Control+z');
-  expect((await names())[1]).toEqual(['Petroglifo']);
+  expect((await names())[1]).not.toEqual(['Petroglifo']);
   expect(errors).toEqual([]);
 });
 
@@ -573,7 +495,56 @@ test('switches the light pointer off when changing step', async ({ page }) => {
   expect(await page.evaluate(() => lumbre.state.pointer.on)).toBe(false);
 });
 
-test('walks through the five steps', async ({ page, context }) => {
+test('chooses the animation of all the lines of a group', async ({ page }) => {
+  await openApp(page);
+  for (const y of [0.3, 0.6]) {
+    await page.click('#nodes');
+    await clickCanvas(page, 0.2, y);
+    await clickCanvas(page, 0.8, y);
+    await page.click('#ndok');
+  }
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+g');
+  await page.click('#kln [data-style="unavez"]');
+  expect(await page.evaluate(() => lumbre.state.layers.map((layer) => layer.style))).toEqual([
+    'unavez',
+    'unavez',
+  ]);
+  await expect(page.locator('#kln [data-style="unavez"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#klagain')).toBeVisible();
+});
+
+test('shows a timeline in the show when something has a time', async ({ page }) => {
+  await openApp(page);
+  await drawShape(page, 'rect', [0.3, 0.3], [0.6, 0.6]);
+  await openStep(page, 'show');
+  await expect(page.locator('#tl')).toBeHidden();
+  await openStep(page, 'add');
+  await openTab(page, 'layers');
+  await page.locator('#s4 summary').click();
+  await page.fill('#ta', '2');
+  await page.fill('#tb', '6');
+  await openStep(page, 'show');
+  const width = (await page.locator('#tlruler').boundingBox()).width;
+  const drag = async (selector, seconds) => {
+    const box = await page.locator(selector).boundingBox(),
+      x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + (seconds * width) / 10, y, { steps: 4 });
+    await page.mouse.up();
+  };
+  const times = () => page.evaluate(() => lumbre.state.layers.map(({ a, b }) => [a, b]));
+  await drag('.bar', 1);
+  expect(await times()).toEqual([[3, 7]]);
+  await drag('.edge.b', 1);
+  expect(await times()).toEqual([[3, 8]]);
+  await drag('.edge.a', -1);
+  expect(await times()).toEqual([[2, 8]]);
+});
+
+test('walks through the four steps', async ({ page, context }) => {
   const errors = await openApp(page);
   await openStep(page, 'projector');
   const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
@@ -591,10 +562,8 @@ test('walks through the five steps', async ({ page, context }) => {
   // The only layer is already chosen, and its handles are also on the wall.
   await expect(projector.locator('#s [data-w]').first()).toBeAttached();
   await page.click('#next');
-  await expect(page.locator('#tl')).toBeVisible();
-  await expect(projector.locator('#s [data-w]')).toHaveCount(0);
-  await page.click('#next');
   await expect(page.locator('#start')).toBeVisible();
+  await expect(projector.locator('#s [data-w]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

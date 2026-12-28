@@ -9,9 +9,9 @@ export const DRAWING_SECONDS = 5;
 
 /**
  * Draws glowing lines with one of the styles: still, running light, self-drawing,
- * self-drawing once, pulsing or dashed. `reveal` (0..1) is how much of them has been drawn.
+ * self-drawing once, pulsing or dashed.
  */
-export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false, reveal = 1) {
+export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false) {
   const N = Ls.map((l) => {
       let L = 0;
       const a = l.p.map((p, i) => (L += i ? distance(p, l.p[i - 1]) : 0));
@@ -28,15 +28,14 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = fals
   ctx.lineCap = sty === 'raya' || sharp ? 'butt' : 'round';
   ctx.lineJoin = sharp ? 'miter' : 'round';
   ctx.strokeStyle = col;
-  const draws = sty === 'dibuja' || sty === 'unavez' || reveal < 1;
+  const draws = sty === 'dibuja' || sty === 'unavez';
   let g = 1,
     D = T;
   if (sty === 'unavez') D = T * Math.min(1, t / DRAWING_SECONDS);
-  D *= reveal;
   if (sty === 'late') g = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4));
   if (sty === 'dibuja') {
     const f = modulo(t, 8);
-    D = T * Math.min(1, f / DRAWING_SECONDS, reveal);
+    D = T * Math.min(1, f / DRAWING_SECONDS);
     if (f > 7.2) g = Math.max(0, 1 - (f - 7.2) / 0.8);
   }
   const path = (l) => {
@@ -69,7 +68,7 @@ export function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = fals
     }
   }
   ctx.setLineDash([]);
-  if (sty === 'corre' && reveal === 1) {
+  if (sty === 'corre') {
     ctx.globalCompositeOperation = 'lighter';
     for (const l of N) {
       if (l.L < 2) continue;
@@ -155,7 +154,6 @@ export function linesAreSettled(layer) {
       layer.sharp,
       layer.join,
       layer.style,
-      layer.reveal,
       el.width,
     ],
     last = layer.settledLook;

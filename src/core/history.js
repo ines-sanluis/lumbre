@@ -36,7 +36,6 @@ export const LAYER_FIELDS = [
   'name',
   'text',
   'color',
-  'anim',
   'a',
   'b',
   'lock',
@@ -48,7 +47,6 @@ export const snapshot = () =>
   JSON.stringify({
     m: state.blockedAreas,
     gr: state.groups,
-    sh: state.show,
     q: state.layers.map((layer) => [
       layer.id,
       layer.quad,
@@ -87,7 +85,6 @@ export function travel(from, to) {
     old = state.layers;
   const kg = state.selectedGroup;
   state.groups = data.gr || [];
-  state.show = data.sh || state.show;
   state.blockedAreas = data.m;
   state.layers = data.q
     .map(([id, q, v]) => {

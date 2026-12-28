@@ -199,14 +199,6 @@ function press(event) {
     runtime.drag = { kind: 'freehand' };
     return true;
   }
-  if (state.step === 'animate') {
-    const layer = state.layers[pickLayer(point)];
-    clearSelection();
-    if (layer?.groupId) selectGroup(layer.groupId);
-    else state.selectedLayer = state.layers.indexOf(layer);
-    render();
-    return false;
-  }
   if (state.live) {
     state.selectedLayer = state.layers.indexOf(layerAt(point));
     render();

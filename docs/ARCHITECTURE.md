@@ -21,7 +21,7 @@ The data model is described in [core/types.js](../src/core/types.js).
 
 ## Steps
 
-`state.step` is `projector`, `add`, `fit`, `animate` or `show`. [ui/steps.js](../src/ui/steps.js) changes it with `setStep()`, which also sets `state.live` and `state.warping`. The step is written to `data-step` on the body, and the styles use it to lay out the columns. The guide is in [ui/guide.js](../src/ui/guide.js).
+`state.step` is `projector`, `add`, `fit` or `show`. [ui/steps.js](../src/ui/steps.js) changes it with `setStep()`, which also sets `state.live` and `state.warping`. The step is written to `data-step` on the body, and the styles use it to lay out the columns. The guide is in [ui/guide.js](../src/ui/guide.js).
 
 ## Coordinates
 
@@ -57,11 +57,9 @@ Effects, text, lines and borders are drawn on 2D canvases, which are then used a
 
 [lines/groove.js](../src/lines/groove.js) compares fine and coarse blurs of the photo of the wall to find where it is darker or lighter than its surroundings. The path between two nodes is the cheapest route over that map (Dijkstra), then smoothed.
 
-## Animations and timeline
+## Line styles and times
 
-A layer has `a` and `b`, the seconds when it appears and leaves, and `anim`, with an entrance (`in`), a movement (`loop`) and an exit (`out`). [show/animation.js](../src/show/animation.js) turns that into a pose for any second, with no memory of earlier frames, so the timeline can jump anywhere. The renderer applies the pose to the grid of the layer, after its mesh. To add an animation, add its name to `ANIMATIONS`, what it does to `applyRamp` or `applyLoop`, its label to [ui/animate-panel.js](../src/ui/animate-panel.js) and its icon to the styles.
-
-Time only counts in the Animate and Show steps (`state.live`). [ui/timeline.js](../src/ui/timeline.js) draws the bars. The length of the show and whether it repeats are in `state.show`.
+A line has a `style`, which [lines/draw.js](../src/lines/draw.js) draws. The menus of styles in the HTML have the class `lines`, and [ui/line-styles.js](../src/ui/line-styles.js) shows them as pictures. A layer can also have `a` and `b`, the seconds when it appears and leaves. They only count in the show, where [ui/timeline.js](../src/ui/timeline.js) draws them.
 
 ## Animations written by Claude
 

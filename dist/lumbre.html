@@ -903,12 +903,6 @@ body[data-step=show] {
 body[data-step=fit] {
   grid-template-columns: 330px minmax(0, 1fr) 270px;
 }
-body[data-step=animate] {
-  grid-template-columns: 330px minmax(0, 1fr);
-}
-body[data-step=animate] #stage {
-  bottom: 262px;
-}
 body[data-step=projector] {
   grid-template-columns: 380px minmax(0, 1fr);
 }
@@ -1494,69 +1488,153 @@ body[data-step=fit] #stage {
 #grpb:disabled {
   display: none;
 }
+.rn {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  height: 30px;
+  margin: 0;
+  padding: 2px 8px;
+  font: inherit;
+  color: var(--tx);
+  background: var(--bg);
+  border: 1.5px solid var(--ok);
+  border-radius: 7px;
+}
+.lst {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 0 0 12px;
+}
+.lst button {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.lst svg {
+  width: 100%;
+  height: 34px;
+  border-radius: 6px;
+  background: #000;
+}
+.lst path {
+  fill: none;
+  stroke: #ffc845;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.lst [data-style=corre] path {
+  opacity: 0.45;
+}
+.lst [data-style=corre] path + path {
+  opacity: 1;
+  stroke: #fff;
+  stroke-dasharray: 18 82;
+  animation: l-run 2.2s linear infinite;
+}
+.lst [data-style=unavez] path {
+  stroke-dasharray: 100 110;
+  animation: l-once 5s ease-out infinite;
+}
+.lst [data-style=dibuja] path {
+  stroke-dasharray: 100 110;
+  animation: l-loop 2.2s linear infinite;
+}
+.lst [data-style=late] path {
+  animation: l-pulse 1.8s ease-in-out infinite;
+}
+.lst [data-style=raya] path {
+  stroke-dasharray: 7 7;
+  stroke-linecap: butt;
+  animation: l-dash 0.8s linear infinite;
+}
+@keyframes l-run {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes l-once {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  30%, 100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes l-loop {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes l-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes l-dash {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lst path {
+    animation: none !important;
+  }
+}
 #tl {
+  --name: 130px;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 246px;
-  display: flex;
-  flex-direction: column;
+  height: 170px;
+  overflow-y: auto;
+  padding: 4px 22px 10px 16px;
   background: var(--s1);
   border-top: 1px solid var(--ln);
 }
-.tlh {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-}
-.tlh .sp {
-  flex: 1;
-}
-.tlh .ck {
-  margin: 0;
-}
-.tlh .in input {
-  width: 74px;
-  margin: 0;
-  padding: 4px 8px;
-}
-#tlplay {
-  background: var(--btn);
-  color: var(--ink);
-}
-#tlplay .pl {
-  fill: currentColor;
-}
-#tlplay:not(.playing) .pa,
-#tlplay.playing .pl {
-  display: none;
-}
-#tltime {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  min-width: 58px;
-}
-#tlbody {
-  --name: 150px;
-  position: relative;
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 18px 10px 14px;
-  touch-action: pan-y;
+body.timed #stage {
+  bottom: 186px;
 }
 .tlrow {
   display: grid;
   grid-template-columns: var(--name) minmax(0, 1fr);
   align-items: center;
-  height: 36px;
+  height: 32px;
+}
+.tlrow > span {
+  padding-right: 10px;
+  font-size: 13.5px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tlrow.head {
   position: sticky;
-  top: 0;
-  z-index: 3;
-  height: 24px;
+  top: -4px;
+  z-index: 1;
+  height: 26px;
   background: var(--s1);
 }
 #tlruler {
@@ -1575,337 +1653,67 @@ body[data-step=fit] #stage {
   color: var(--mut);
   pointer-events: none;
 }
-.tlrow > button {
-  border: 0;
-  padding: 0 10px 0 0;
-  min-height: 30px;
-  display: block;
-  text-align: left;
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--mut);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tlrow.sel > button {
-  color: var(--tx);
-  font-weight: 700;
-}
-.tlrow {
-  position: relative;
-}
-.tgl + button {
-  padding-left: 20px;
-}
-.tlrow > button.tgl {
-  position: absolute;
-  left: -6px;
-  width: 24px;
-  padding: 0;
-  text-align: center;
-  z-index: 1;
-}
-.tlrow.inner > button {
-  padding-left: 32px;
-  font-size: 13px;
-}
-.tlrow.off {
-  opacity: 0.45;
-}
 .trk {
   position: relative;
-  height: 28px;
-  border-radius: 7px;
+  height: 24px;
+  border-radius: 6px;
   background: var(--bg);
 }
 .bar {
-  --c: #74e0b4;
   position: absolute;
-  top: 0;
-  bottom: 0;
-  min-width: 10px;
-  border-radius: 7px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--c) 34%, var(--s1));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent);
-  cursor: grab;
-}
-.bar.line {
-  --c: #ffc845;
-}
-.bar.open {
-  border-radius: 7px 0 0 7px;
-  mask-image:
-    linear-gradient(
-      90deg,
-      #000 calc(100% - 40px),
-      #0006);
-}
-.sel .bar {
-  background: color-mix(in srgb, var(--c) 52%, var(--s1));
-  box-shadow: inset 0 0 0 2px var(--c);
-}
-.bar span {
-  position: absolute;
-  inset: 0 14px;
+  inset: 0 auto 0 0;
+  padding: 0 14px;
   font-size: 12px;
-  line-height: 28px;
   font-weight: 600;
+  line-height: 24px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ok) 40%, var(--s1));
+  cursor: grab;
 }
-.bar .ramp {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: #0f171999;
-  cursor: ew-resize;
+.bar.open {
+  border-radius: 6px 0 0 6px;
 }
-.bar .ramp.in {
-  left: 0;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-.bar .ramp.out {
-  right: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-}
-.bar .edge {
+.edge {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 9px;
   cursor: ew-resize;
 }
-.bar .edge::after {
+.edge::after {
   content: "";
   position: absolute;
-  inset: 8px 3px;
+  inset: 6px 3px;
   border-radius: 2px;
-  background: var(--c);
+  background: var(--ok);
 }
-.edge.l {
+.edge.a {
   left: 0;
 }
-.edge.r {
+.edge.b {
   right: 0;
 }
 #tlhead {
   --t: 0;
   position: absolute;
   top: 0;
-  height: 100%;
-  min-height: 100%;
-  left: calc(14px + var(--name) + (100% - 32px - var(--name)) * var(--t));
+  bottom: 0;
+  left: calc(16px + var(--name) + (100% - 38px - var(--name)) * var(--t));
   width: 2px;
-  margin-left: -1px;
   background: #ff6b86;
   pointer-events: none;
-  z-index: 4;
-}
-#tlhead::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -5px;
-  border: 6px solid transparent;
-  border-top: 9px solid #ff6b86;
-}
-#tlempty {
-  color: var(--mut);
-  text-align: center;
-  margin: 30px 0;
-}
-.agrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin: 10px 0 14px;
-}
-#abox button {
-  flex-direction: column;
-  gap: 5px;
-  padding: 7px 3px 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.2;
-  justify-content: flex-start;
-}
-#abox button.on {
-  background: var(--s2);
-}
-#abox span {
-  width: 100%;
-  height: 38px;
-  border-radius: 6px;
-  background: var(--bg);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-#abox i {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  background: #ffc845;
-}
-#abox [data-anim=draw] i {
-  width: 38px;
-  height: 12px;
-  border-radius: 0;
-  background: none;
-  border-bottom: 4px solid #ffc845;
-}
-#abox [data-anim=fade] i {
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      #ffc845);
-}
-#abox [data-anim=grow] i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  outline: 1.5px dashed #ffc845;
-  outline-offset: 4px;
-}
-#abox [data-part=out] [data-anim=none] i {
-  background: none;
-  border: 2px dashed #ffc84588;
-}
-#abox [data-part=out] [data-anim=fade] i {
-  background:
-    linear-gradient(
-      90deg,
-      #ffc845,
-      transparent);
-}
-#abox [data-anim=wipe] i {
-  background:
-    linear-gradient(
-      90deg,
-      #ffc845 50%,
-      #ffc84533 50%);
-}
-#abox [data-anim=slide] i {
-  box-shadow: -9px 0 #ffc84566, -18px 0 #ffc84533;
-}
-#abox [data-anim=float] i {
-  box-shadow: 0 -6px #ffc84555, 0 6px #ffc84555;
-}
-#abox [data-anim=pulse] i {
-  background: radial-gradient(#ffc845, #ffc84544);
-}
-#abox button:hover i,
-#abox button.on i {
-  animation: var(--k, none) 1.7s infinite ease-out;
-}
-#abox [data-part=out] button i {
-  animation-direction: reverse !important;
-}
-#abox [data-anim=fade] {
-  --k: k-fade;
-}
-#abox [data-anim=draw],
-#abox [data-anim=wipe] {
-  --k: k-wipe;
-}
-#abox [data-anim=grow] {
-  --k: k-grow;
-}
-#abox [data-anim=slide] {
-  --k: k-left;
-}
-#abox [data-anim=pulse] {
-  --k: k-pulse;
-}
-#abox [data-anim=float] {
-  --k: k-float;
-}
-@keyframes k-fade {
-  0% {
-    opacity: 0;
-  }
-  55% {
-    opacity: 1;
-  }
-}
-@keyframes k-wipe {
-  0% {
-    clip-path: inset(-9px 100% -9px 0);
-  }
-  60%, 100% {
-    clip-path: inset(-9px 0 -9px 0);
-  }
-}
-@keyframes k-grow {
-  0% {
-    scale: 0;
-  }
-  50% {
-    scale: 1;
-  }
-}
-@keyframes k-left {
-  0% {
-    translate: -60px;
-  }
-  50% {
-    translate: 0;
-  }
-}
-@keyframes k-pulse {
-  50% {
-    opacity: 0.25;
-  }
-}
-@keyframes k-float {
-  25% {
-    translate: 0 -7px;
-  }
-  75% {
-    translate: 0 7px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #abox button i {
-    animation: none !important;
-  }
-}
-.rn {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  min-height: 0;
-  height: 30px;
-  margin: 0;
-  padding: 2px 8px;
-  font: inherit;
-  color: var(--tx);
-  background: var(--bg);
-  border: 1.5px solid var(--ok);
-  border-radius: 7px;
-}
-.tlrow .rn {
-  width: calc(100% - 10px);
-  font-size: 14px;
-}
-.tgl + .rn {
-  margin-left: 18px;
-  width: calc(100% - 28px);
+  z-index: 2;
 }
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>2.4.1</small></h1>
+      <h1>Lumbre <small>2.5.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
-        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Animar</span></button
-        ><button><i>5</i><span>Función</span></button>
+        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
       </nav>
       <span class="sp"></span>
       <button class="sm" id="pchip" title="Estado del proyector"></button>
@@ -2046,24 +1854,6 @@ body[data-step=fit] #stage {
         </ul>
         <button class="sm" data-guide>Ver cómo se hace</button>
       </div>
-      <div id="panim" class="panel" hidden>
-        <h2>Anima cada capa</h2>
-        <p id="awho" class="note"></p>
-        <div id="abox">
-          <h3>Al aparecer</h3>
-          <div class="agrid" data-part="in"></div>
-          <h3>Mientras está</h3>
-          <div class="agrid" data-part="loop"></div>
-          <h3>Al final</h3>
-          <div class="agrid" data-part="out"></div>
-        </div>
-        <h3 id="asort">Ordenarlas todas</h3>
-        <div class="two">
-          <button class="sm" id="aseq">Una tras otra</button
-          ><button class="sm" id="aall">Todas a la vez</button>
-        </div>
-        <button class="sm" data-guide style="margin-top: 16px">Ver cómo se hace</button>
-      </div>
       <div id="showp" hidden>
         <h2>¡Función!</h2>
         <p id="stxt"></p>
@@ -2197,27 +1987,12 @@ body[data-step=fit] #stage {
         </div>
       </div>
       <section id="tl" aria-label="Línea de tiempo" hidden>
-        <div class="tlh">
-          <button class="ic" id="tlstart" aria-label="Volver al principio">
-            <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z" /></svg></button
-          ><button class="ic" id="tlplay">
-            <svg viewBox="0 0 24 24">
-              <path class="pl" d="M7 4.500l12 7.500-12 7.500z" />
-              <path class="pa" d="M8 5v14M16 5v14" />
-            </svg></button
-          ><output id="tltime"></output><span class="sp"></span
-          ><label class="ck"><input type="checkbox" id="tlloop" />Repetir al terminar</label
-          ><label class="in">Duración (s)<input type="number" id="tllen" min="1" step="1" /></label>
+        <div class="tlrow head">
+          <span>Segundos</span>
+          <div id="tlruler"></div>
         </div>
-        <div id="tlbody">
-          <div class="tlrow head">
-            <span></span>
-            <div id="tlruler"></div>
-          </div>
-          <div id="tlrows"></div>
-          <p id="tlempty">Aún no hay nada que animar. Añade algo en el paso 2.</p>
-          <div id="tlhead"></div>
-        </div>
+        <div id="tlrows"></div>
+        <div id="tlhead"></div>
       </section>
       <div id="ai" hidden>
         <div class="row" style="justify-content: space-between; margin-bottom: 8px">
@@ -2319,6 +2094,21 @@ body[data-step=fit] #stage {
         </div>
         <div id="bulk" class="ed" hidden>
           <b class="bt">Cambiar todas a la vez</b>
+          <div id="kln">
+            <label class="fl"
+              >Animación de las líneas<select id="klst" class="lines">
+                <option value="" hidden>Varios</option>
+                <option value="fija">Fija</option>
+                <option value="unavez">Se dibuja una vez</option>
+                <option value="dibuja">Se dibuja en bucle</option>
+                <option value="corre">Luz que corre</option>
+                <option value="late">Late</option>
+                <option value="raya">Rayas en marcha</option>
+              </select></label
+            ><button class="sm" id="klagain" style="margin-bottom: 10px" hidden>
+              Dibujar otra vez
+            </button>
+          </div>
           <div class="fl">
             <span>Color</span>
             <div class="sws" id="ksw">
@@ -2326,7 +2116,7 @@ body[data-step=fit] #stage {
             </div>
           </div>
           <button class="sm" id="korig" style="margin-bottom: 10px">Colores originales</button>
-          <label class="fl">Contenido<select id="kcon"></select></label>
+          <label class="fl" id="kconl">Contenido<select id="kcon"></select></label>
           <label class="fl" id="kopl"
             >Opacidad<input type="range" id="kop" min="0" max="1" step=".02"
           /></label>
@@ -2339,14 +2129,14 @@ body[data-step=fit] #stage {
               <input type="color" id="kbc" value="#ff4fd8" aria-label="Color del borde" />
             </div>
             <label class="fl"
-              >Animación<select id="kbs">
+              >Animación<select id="kbs" class="lines">
                 <option value="" hidden>Varios</option>
                 <option value="fija">Fija</option>
+                <option value="unavez">Se dibuja una vez</option>
+                <option value="dibuja">Se dibuja en bucle</option>
                 <option value="corre">Luz que corre</option>
-                <option value="dibuja">Se dibuja sola, en bucle</option>
-                <option value="unavez">Se dibuja una vez y se queda</option>
                 <option value="late">Late</option>
-                <option value="raya">Discontinua en marcha</option>
+                <option value="raya">Rayas en marcha</option>
               </select></label
             ><label class="fl"
               >Grosor<input type="range" id="kbw" min=".006" max=".14" step=".002"
@@ -2421,14 +2211,16 @@ body[data-step=fit] #stage {
             </div>
             <div id="lnbox" hidden>
               <label class="fl"
-                >Animación<select id="tst">
+                >Animación<select id="tst" class="lines">
                   <option value="fija">Fija</option>
+                  <option value="unavez">Se dibuja una vez</option>
+                  <option value="dibuja">Se dibuja en bucle</option>
                   <option value="corre">Luz que corre</option>
-                  <option value="dibuja">Se dibuja sola, en bucle</option>
-
                   <option value="late">Late</option>
-                  <option value="raya">Discontinua en marcha</option>
+                  <option value="raya">Rayas en marcha</option>
                 </select></label
+              ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
+                Dibujar otra vez</button
               ><label class="fl"
                 >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
               ><label class="fl"
@@ -2480,13 +2272,13 @@ body[data-step=fit] #stage {
                 <input type="color" id="bcol" aria-label="Color del borde" />
               </div>
               <label class="fl"
-                >Animación<select id="bst">
+                >Animación<select id="bst" class="lines">
                   <option value="fija">Fija</option>
+                  <option value="unavez">Se dibuja una vez</option>
+                  <option value="dibuja">Se dibuja en bucle</option>
                   <option value="corre">Luz que corre</option>
-                  <option value="dibuja">Se dibuja sola, en bucle</option>
-                  <option value="unavez">Se dibuja una vez y se queda</option>
                   <option value="late">Late</option>
-                  <option value="raya">Discontinua en marcha</option>
+                  <option value="raya">Rayas en marcha</option>
                 </select></label
               ><label class="fl"
                 >Grosor<input type="range" id="bw" min=".006" max=".14" step=".002" /></label
@@ -2509,7 +2301,17 @@ body[data-step=fit] #stage {
               </select></label
             >
           </details>
-          <button class="full" id="goanim" style="margin-top: 12px">Animar esta capa</button>
+          <details class="sec" id="s4">
+            <summary>Tiempo</summary>
+            <div class="two">
+              <label class="fl"
+                >Aparece (s)<input type="number" id="ta" min="0" step=".5" placeholder="0" /></label
+              ><label class="fl"
+                >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
+              /></label>
+            </div>
+            <p>Lo verás en una línea de tiempo en Función.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -2669,6 +2471,9 @@ body[data-step=fit] #stage {
     "Tapa, con el negro transparente": "Covers, black is transparent",
     "Tapa todo, tambi\xE9n con el negro": "Covers everything, black too",
     "Suma su luz a lo de abajo": "Adds its light to what's below",
+    "Aparece (s)": "Appears at (s)",
+    "Se va (s)": "Leaves at (s)",
+    nunca: "never",
     "Guardar como v\xEDdeo": "Save as video",
     Bloquear: "Lock",
     Desbloquear: "Unlock",
@@ -2790,10 +2595,8 @@ body[data-step=fit] #stage {
     Animaci\u00F3n: "Animation",
     Fija: "Still",
     "Luz que corre": "Running light",
-    "Se dibuja sola, en bucle": "Draws itself, on a loop",
-    "Se dibuja una vez y se queda": "Draws itself once and stays",
+    "Dibujar otra vez": "Draw it again",
     Late: "Pulses",
-    "Discontinua en marcha": "Moving dashes",
     "Poner borde": "Add a border",
     "Color del borde": "Border color",
     "Usar este borde en las zonas nuevas": "Use this border on new zones",
@@ -2829,6 +2632,7 @@ body[data-step=fit] #stage {
     "Agrupar las mantiene separadas para moverlas juntas. Fusionar las convierte en una sola.": "Grouping keeps them separate so you can move them together. Merging turns them into one.",
     Borde: "Border",
     "Forma y mezcla": "Shape and blending",
+    Tiempo: "Timing",
     "Clic: rellenar \xAB{n}\xBB": "Click: fill \u201C{n}\u201D",
     "Clic: cambiar \xAB{n}\xBB": "Click: replace \u201C{n}\u201D",
     "Clic: a\xF1adir. O arr\xE1stralo a una zona.": "Click to add, or drag onto a zone.",
@@ -2966,6 +2770,7 @@ body[data-step=fit] #stage {
     "Mira la pared, no la pantalla. Arrastra las cuatro esquinas hasta que coincidan con el objeto real. Puedes hacerlo en el ordenador o llevar el rat\xF3n a la pared.": "Look at the wall, not at the screen. Drag the four corners until they match the real object. Do it on the computer, or take the mouse to the wall.",
     "Si tiene relieve, usa la malla": "If it is not flat, use the mesh",
     "La malla a\xF1ade puntos por dentro. Mueve solo los que no encajen. Empieza con pocos y a\xF1ade m\xE1s si hacen falta.": "The mesh adds points inside. Move only the ones that are off. Start with a few and add more if you need them.",
+    "4. Funci\xF3n": "4. Show",
     "Desaparecen los puntos y las l\xEDneas de ayuda, y queda solo tu proyecci\xF3n. Desde ah\xED la empiezas de cero, apagas la luz o cambias de escena.": "The points and helper lines go away, and only your projection is left. From there you start it over, turn the light off or change scenes.",
     "Si algo no va": "If something is not working",
     "No sale nada en la pared": "Nothing shows up on the wall",
@@ -3025,48 +2830,18 @@ body[data-step=fit] #stage {
     "Al poner la pantalla completa se me apaga la otra pantalla": "Going full screen turns my other screen black",
     "Pasa en Mac con un ajuste desactivado. En Ajustes del Sistema, Escritorio y Dock, activa \xABLas pantallas tienen espacios separados\xBB, cierra la sesi\xF3n y vuelve a entrar.": "On a Mac, this happens when a setting is off. In System Settings, Desktop & Dock, turn on \u201CDisplays have separate Spaces\u201D, then log out and back in.",
     "Puede estar detr\xE1s de otra. Ci\xE9rrala con el bot\xF3n del paso 1 y \xE1brela de nuevo: tu trabajo no se pierde. Si Chrome est\xE1 a pantalla completa, sal antes.": "It may be behind another one. Close it with the button in step 1 and open it again: your work is not lost. If Chrome is in full screen, leave it first.",
-    Animar: "Animate",
-    "Anima cada capa": "Animate each layer",
-    "Ordenarlas todas": "Arrange them all",
-    "Una tras otra": "One after another",
-    "Todas a la vez": "All at once",
+    "Se dibuja una vez": "Draws once",
+    "Se dibuja en bucle": "Draws in a loop",
+    "Rayas en marcha": "Moving dashes",
+    "Animaci\xF3n de las l\xEDneas": "Line animation",
+    "Lo ver\xE1s en una l\xEDnea de tiempo en Funci\xF3n.": "You will see it on a timeline in Show.",
     "L\xEDnea de tiempo": "Timeline",
-    "Volver al principio": "Back to the start",
-    Reproducir: "Play",
-    "Repetir al terminar": "Repeat at the end",
-    "Duraci\xF3n (s)": "Length (s)",
-    "A\xFAn no hay nada que animar. A\xF1ade algo en el paso 2.": "There is nothing to animate yet. Add something in step 2.",
-    "Animar esta capa": "Animate this layer",
-    "De golpe": "At once",
-    "Se dibuja": "Draws itself",
-    Crece: "Grows",
-    Gira: "Spins",
-    "Se destapa": "Uncovers",
-    Quieta: "Still",
-    Flota: "Floats",
-    "Elige una capa en la l\xEDnea de tiempo o en la imagen.": "Choose a layer on the timeline or in the picture.",
-    "Animando: {n}": "Animating: {n}",
-    fin: "end",
-    "Lo que tarda en entrar": "How long it takes to come in",
-    "Lo que tarda en salir": "How long it takes to leave",
+    Segundos: "Seconds",
+    "{a} a {b} s": "{a} to {b} s",
+    "desde {a} s": "from {a} s",
+    siempre: "always",
     "Cu\xE1ndo aparece": "When it appears",
     "Cu\xE1ndo se va": "When it leaves",
-    "Siguiente: animar": "Next: animate",
-    "Arrastra las barras para decidir cu\xE1ndo aparece cada cosa.": "Drag the bars to decide when each thing appears.",
-    "4. Anima cada capa": "4. Animate each layer",
-    "Elige c\xF3mo entra, c\xF3mo se mueve y c\xF3mo sale cada cosa. Abajo tienes la l\xEDnea de tiempo: arrastra una barra para decidir cu\xE1ndo aparece y sus bordes para que dure m\xE1s o menos.": "Choose how each thing comes in, moves and leaves. The timeline is below: drag a bar to decide when it appears, and its edges to make it last longer or shorter.",
-    "5. Funci\xF3n": "5. Show",
-    "Ver las capas del grupo": "Show the layers of the group",
-    "Cada capa a su tiempo": "Each layer in its own time",
-    "Ordenar las capas del grupo": "Arrange the layers of the group",
-    "Al aparecer": "When it appears",
-    "Mientras est\xE1": "While it is there",
-    "Al final": "At the end",
-    "Poco a poco": "Little by little",
-    "Entra de lado": "Slides in",
-    "Se queda": "Stays",
-    "Se apaga": "Fades out",
-    Desaparece: "Disappears",
     "Haz clic para cambiar el nombre": "Click to change the name",
     "Cambiar el nombre": "Rename"
   };
@@ -3080,9 +2855,9 @@ body[data-step=fit] #stage {
     guide: null,
     layers: [],
     blockedAreas: [],
-    /** 'projector', 'add', 'fit', 'animate' or 'show'. Change it with setStep(). */
+    /** 'projector', 'add', 'fit' or 'show'. Change it with setStep(). */
     step: "projector",
-    /** True in the animate and show steps, where time counts and nothing can be moved. */
+    /** True in the show step. */
     live: false,
     /** What the projector shows while setting up: 'show', 'grid' or 'white'. */
     wall: "show",
@@ -3099,8 +2874,6 @@ body[data-step=fit] #stage {
     drawingZone: false,
     media: [],
     scenes: [],
-    /** Length of the show in seconds, or null to work it out, and whether it repeats. */
-    show: { len: null, loop: false },
     /** Right panel: 'layers' or 'library'. */
     sideTab: "library",
     libraryTab: 0,
@@ -3565,88 +3338,134 @@ body[data-step=fit] #stage {
     return true;
   }
 
-  // src/show/animation.js
-  var ANIMATIONS = {
-    in: ["none", "fade", "draw", "wipe", "grow", "slide"],
-    loop: ["none", "pulse", "float"],
-    out: ["stay", "fade", "none"]
-  };
-  var DEFAULT_SECONDS = 0.6;
-  var startOf = (layer) => layer.a || 0;
-  var endOf = (layer) => layer.b || Infinity;
-  function partOf(layer, part) {
-    const chosen = layer.anim?.[part];
-    if (part === "loop") return chosen ?? { k: "none" };
-    if (part === "out" && !layer.b) return { k: "stay", d: 0 };
-    return chosen ?? { k: (part === "in" ? layer.a : layer.b) ? "fade" : "none", d: DEFAULT_SECONDS };
-  }
-  function rampsOf(layer) {
-    const seconds2 = (part) => {
-      const { k, d } = partOf(layer, part);
-      return k === "none" ? 0 : d;
-    }, [a, b] = [seconds2("in"), seconds2("out")], fit = Math.min(1, (endOf(layer) - startOf(layer)) / (a + b || 1));
-    return [a * fit, b * fit];
-  }
-  var boxes = /* @__PURE__ */ new WeakMap();
-  function boxOf(layer) {
-    const from = [layer.quad, layer.mesh, layer.lines, layer.path, layer.kind, state.canvasWidth], known = boxes.get(layer);
-    if (known && known.from.every((v, i) => v === from[i])) return known.box;
-    const points = layer.kind === "trazo" ? linePoints(layer) : coversCanvas(layer) ? [
-      [0, 0],
-      [state.canvasWidth, state.canvasHeight]
-    ] : layerOutline(layer);
-    const box = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const [x, y] of points) {
-      if (x < box[0]) box[0] = x;
-      if (y < box[1]) box[1] = y;
-      if (x > box[2]) box[2] = x;
-      if (y > box[3]) box[3] = y;
+  // src/lines/draw.js
+  var DRAWING_SECONDS = 5;
+  function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false) {
+    const N = Ls.map((l) => {
+      let L = 0;
+      const a = l.p.map((p, i) => L += i ? distance(p, l.p[i - 1]) : 0);
+      if (l.c && l.p.length > 1) L += distance(l.p[0], l.p[l.p.length - 1]);
+      return {
+        p: l.p,
+        c: l.c,
+        a,
+        L
+      };
+    }), T = N.reduce((q, l) => q + l.L, 0) || 1;
+    ctx.save();
+    ctx.lineCap = sty === "raya" || sharp ? "butt" : "round";
+    ctx.lineJoin = sharp ? "miter" : "round";
+    ctx.strokeStyle = col;
+    const draws = sty === "dibuja" || sty === "unavez";
+    let g = 1, D = T;
+    if (sty === "unavez") D = T * Math.min(1, t / DRAWING_SECONDS);
+    if (sty === "late") g = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4));
+    if (sty === "dibuja") {
+      const f = modulo(t, 8);
+      D = T * Math.min(1, f / DRAWING_SECONDS);
+      if (f > 7.2) g = Math.max(0, 1 - (f - 7.2) / 0.8);
     }
-    boxes.set(layer, { from, box });
-    return box;
-  }
-  function pivotBox(layer) {
-    if (!layer.anim?.g || !layer.groupId) return boxOf(layer);
-    return groupMembers(layer.groupId).map(boxOf).reduce((a, b) => [
-      Math.min(a[0], b[0]),
-      Math.min(a[1], b[1]),
-      Math.max(a[2], b[2]),
-      Math.max(a[3], b[3])
-    ]);
-  }
-  function applyRamp(pose, kind, p) {
-    const eased = 1 - (1 - p) ** 3;
-    if (kind === "fade") pose.opacity *= p;
-    else if (kind === "draw") pose.reveal = p;
-    else if (kind === "wipe") pose.wipe = p;
-    else if (kind === "grow") pose.scale *= eased;
-    else if (kind === "slide") pose.dx -= (1 - eased) * Math.max(0, pose.box[2]);
-  }
-  function applyLoop(pose, kind, t) {
-    if (kind === "pulse") pose.opacity *= 0.7 + 0.3 * Math.cos(t * Math.PI);
-    else if (kind === "float") pose.dy -= state.canvasHeight * 0.03 * Math.sin(t * Math.PI * 0.6);
-  }
-  function poseAt(layer, t) {
-    const a = startOf(layer), b = endOf(layer);
-    if (t < a || t >= b) return null;
-    const box = pivotBox(layer), pose = { opacity: 1, scale: 1, dx: 0, dy: 0, reveal: 1, wipe: 1, box }, [enter, leave] = rampsOf(layer);
-    if (enter) applyRamp(pose, partOf(layer, "in").k, clamp((t - a) / enter, 0, 1));
-    if (leave) applyRamp(pose, partOf(layer, "out").k, clamp((b - t) / leave, 0, 1));
-    applyLoop(pose, partOf(layer, "loop").k, t - a);
-    return pose;
-  }
-  function applyPose({ box, scale, dx, dy }, x, y) {
-    const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
-    return [cx + (x - cx) * scale + dx, cy + (y - cy) * scale + dy];
-  }
-  function modernizeLayer(item) {
-    if (item.kind !== "trazo" || item.style !== "unavez") return item;
-    const seconds2 = 5 / (item.speed > 0 ? item.speed : 1);
-    return {
-      ...item,
-      style: "fija",
-      anim: { ...item.anim, in: { k: "draw", d: +Math.min(60, seconds2).toFixed(1) } }
+    const path = (l) => {
+      ctx.beginPath();
+      l.p.forEach((p) => ctx.lineTo(p[0], p[1]));
+      if (l.c) ctx.closePath();
     };
+    for (const [m, o] of [
+      [4.2, 0.14 * glowK],
+      [2.3, 0.3 * glowK],
+      [1, sty === "corre" ? 0.55 : 1]
+    ]) {
+      if (!o) continue;
+      ctx.lineWidth = lw * m;
+      ctx.globalAlpha = o * g;
+      let u = 0;
+      for (const l of N) {
+        if (draws) {
+          const v = Math.min(l.L, D - u);
+          u += l.L;
+          if (v <= 0) continue;
+          ctx.setLineDash(v < l.L ? [v, l.L * 2 + 9] : []);
+        } else if (sty === "raya") {
+          ctx.setLineDash([lw * 5, lw * 4]);
+          ctx.lineDashOffset = -t * lw * 7;
+        } else ctx.setLineDash([]);
+        path(l);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    if (sty === "corre") {
+      ctx.globalCompositeOperation = "lighter";
+      for (const l of N) {
+        if (l.L < 2) continue;
+        const n = Math.max(1, Math.min(6, Math.round(l.L / (lw * 70)))), w = l.L * 0.16 / n;
+        for (let i = 0; i < n; i++) {
+          const q = modulo(t * 0.13 + i / n, 1) * l.L;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineCap = "round";
+          for (const [m, o] of [
+            [2.4, 0.3],
+            [1.15, 1]
+          ]) {
+            ctx.lineWidth = lw * m;
+            ctx.globalAlpha = o;
+            ctx.setLineDash([w, l.L - w]);
+            ctx.lineDashOffset = -q;
+            path(l);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  function drawZoneBorder(layer, t) {
+    if (!layer.border) {
+      layer.borderCanvas = null;
+      return;
+    }
+    const a = Math.max(0.05, Math.min(20, quadAspect(layer.quad))), k = 1e3 / Math.max(a, 1), w = Math.max(8, Math.round(a * k)), h = Math.max(8, Math.round(k));
+    const c0 = layer.borderCanvas || (layer.borderCanvas = document.createElement("canvas"));
+    if (Math.abs(c0.width - w) > 4 || Math.abs(c0.height - h) > 4) {
+      c0.width = w;
+      c0.height = h;
+    }
+    const W = c0.width, H = c0.height, ctx = c0.getContext("2d"), L = zoneOutlines(layer).map((l) => ({
+      p: l.map((p) => [p[0] * W, p[1] * H]),
+      c: true
+    }));
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.beginPath();
+    for (const l of L) {
+      l.p.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.closePath();
+    }
+    ctx.clip("evenodd");
+    drawLightLines(
+      ctx,
+      L,
+      layer.border.c,
+      layer.border.w * Math.sqrt(W * H) * 2,
+      layer.border.s,
+      t - (layer.borderStart || 0),
+      0.5
+    );
+    ctx.restore();
+  }
+  function linesAreSettled(layer) {
+    const still = layer.style === "fija" || layer.style === "unavez" && layer.effectTime > DRAWING_SECONDS + 0.2, { lines, path, el } = layer, look = [
+      layer.color,
+      layer.lineWidth,
+      layer.glow,
+      layer.sharp,
+      layer.join,
+      layer.style,
+      el.width
+    ], last = layer.settledLook;
+    layer.settledLook = still ? { lines, path, el, look: look.join() } : null;
+    return !!last && still && last.lines === lines && last.path === path && last.el === el && last.look === look.join();
   }
 
   // src/project/convert.js
@@ -3724,12 +3543,10 @@ body[data-step=fit] #stage {
 
   // src/project/storage.js
   async function upgradeProject(saved) {
-    const project = (saved.v ?? 0) >= PROJECT_VERSION ? saved : await convertPhotoProject(renameOldFields(saved)), show2 = project.show ?? {
-      len: null,
-      loop: project.items.some((item) => item.a || item.b) && !project.items.some((item) => item.style === "unavez")
-    };
-    return { ...project, show: show2, items: project.items.map(modernizeLayer) };
+    const project = (saved.v ?? 0) >= PROJECT_VERSION ? saved : await convertPhotoProject(renameOldFields(saved));
+    return { ...project, items: project.items.map(withLineStyle) };
   }
+  var withLineStyle = (item) => item.kind === "trazo" && item.anim?.in?.k === "draw" ? { ...item, style: "unavez", speed: DRAWING_SECONDS / item.anim.in.d } : item;
   var blobToDataUrl = (b) => new Promise((r) => {
     const f = new FileReader();
     f.onload = () => r(f.result);
@@ -3755,7 +3572,6 @@ body[data-step=fit] #stage {
     masks: state.blockedAreas,
     groups: state.groups,
     scenes: state.scenes,
-    show: state.show,
     autoB: state.defaultBorder,
     media: state.media.map(
       ({ id, kind, name, blob, code, dur, ...m }) => kind === "mix" ? {
@@ -3808,7 +3624,6 @@ body[data-step=fit] #stage {
       state.guide = null;
       if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
       state.blockedAreas = o.masks || [];
-      state.show = { ...o.show };
       if (o.media) {
         state.groups = o.groups || [];
         runtime.nextId = 1 + Math.max(
@@ -4040,30 +3855,25 @@ body[data-step=fit] #stage {
   }
 
   // src/show/playback.js
-  var REST_SECONDS = 2;
-  var showLength = () => state.show.len || Math.max(
-    10,
-    ...state.layers.filter((layer) => layer.on).map(
-      (layer) => Math.ceil(
-        Math.max(
-          layer.b || 0,
-          startOf(layer) + rampsOf(layer)[0] + REST_SECONDS,
-          startOf(layer) + (layer.kind === "video" ? layer.el?.duration || 0 : layer.dur || 0)
-        )
+  var hasTiming = () => state.layers.some((layer) => layer.on && (layer.a || layer.b));
+  function showLength() {
+    return Math.max(
+      1,
+      ...state.layers.filter((layer) => layer.on).map(
+        (layer) => layer.b || (layer.a || 0) + (layer.kind === "video" ? layer.el.duration || 10 : layer.dur || 10)
       )
-    ).filter(isFinite)
+    );
+  }
+  var showLoops = () => !state.layers.some(
+    (layer) => layer.on && (layer.style === "unavez" || layer.border?.s === "unavez")
   );
-  var showTime = () => state.show.loop ? runtime.playhead % showLength() : runtime.playhead;
-  var STILL = {
-    opacity: 1,
-    scale: 1,
-    dx: 0,
-    dy: 0,
-    reveal: 1,
-    wipe: 1,
-    box: [0, 0, 0, 0]
-  };
-  var currentPose = (layer) => state.live ? poseAt(layer, showTime()) : STILL;
+  var showTime = () => showLoops() ? runtime.playhead % showLength() : runtime.playhead;
+  function timingOpacity(layer) {
+    if (!state.live || !(layer.a || layer.b)) return 1;
+    const t = showTime(), a = layer.a || 0, b = layer.b || 1e9;
+    if (t < a || t >= b) return 0;
+    return Math.min(1, a ? (t - a) / 0.4 : 1, (b - t) / 0.4);
+  }
   var layersAndParts = () => state.layers.flatMap((layer) => layer.parts ? [layer, ...layer.parts] : [layer]);
   var allVideos = () => layersAndParts().filter((layer) => layer.kind === "video").map((layer) => layer.el);
   var lastTick = performance.now();
@@ -4084,38 +3894,25 @@ body[data-step=fit] #stage {
     layer.lastEffectTick = null;
     layer.borderStart = runtime.playhead;
   }
+  var wasVisible = /* @__PURE__ */ new Map();
   function seek(t) {
     runtime.playhead = t;
-    lastShowTime = t;
+    wasVisible.clear();
     for (const layer of layersAndParts()) {
-      if (layer.kind === "video") {
-        const into = Math.max(0, t - startOf(layer)), length = layer.el.duration;
-        layer.el.currentTime = length ? into % length : 0;
-      }
-      restartDrawing(layer);
-    }
-  }
-  var wasThere = /* @__PURE__ */ new Map();
-  var lastShowTime = 0;
-  function followShow() {
-    if (!state.live) return wasThere.clear();
-    const t = showTime();
-    if (t < lastShowTime - 0.05) seek(t);
-    lastShowTime = t;
-    for (const layer of state.layers) {
-      const there = !!currentPose(layer);
-      if (there && wasThere.get(layer.id) === false) {
-        if (layer.kind === "video") layer.el.currentTime = 0;
-        restartDrawing(layer);
-      }
-      wasThere.set(layer.id, there);
+      const since = Math.max(0, t - (layer.a || 0));
+      if (layer.kind === "video") layer.el.currentTime = since % (layer.el.duration || 1);
+      if (layer.kind === "trazo") layer.effectTime = since * (layer.speed ?? 1);
+      layer.borderStart = layer.a || 0;
     }
   }
   function init2() {
     $("#gop").oninput = (event) => state.brightness = +event.target.value;
     $("#play").onclick = () => setPlaying(!state.playing);
     $("#start").onclick = () => {
-      seek(0);
+      runtime.playhead = 0;
+      wasVisible.clear();
+      layersAndParts().forEach(restartDrawing);
+      allVideos().forEach((v) => v.currentTime = 0);
       state.blackout = false;
       setPlaying(true);
     };
@@ -4131,7 +3928,6 @@ body[data-step=fit] #stage {
   }
 
   // src/render/renderer.js
-  var WHOLE = { opacity: 1, scale: 1, dx: 0, dy: 0, wipe: 1, box: [0, 0, 0, 0] };
   var Renderer = class {
     constructor(cv) {
       this.canvas = cv;
@@ -4151,14 +3947,14 @@ body[data-step=fit] #stage {
         p,
         sh(
           gl.VERTEX_SHADER,
-          "attribute vec2 a,u,m;attribute float r;varying vec2 U,M;varying float R;void main(){U=u;M=m;R=r;gl_Position=vec4(a,0.,1.);}"
+          "attribute vec2 a,u,m;varying vec2 U,M;void main(){U=u;M=m;gl_Position=vec4(a,0.,1.);}"
         )
       );
       gl.attachShader(
         p,
         sh(
           gl.FRAGMENT_SHADER,
-          "precision mediump float;varying vec2 U,M;varying float R;uniform float h;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r*(1.-smoothstep(h-.06,h,R));c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}"
+          "precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}"
         )
       );
       gl.linkProgram(p);
@@ -4176,10 +3972,10 @@ body[data-step=fit] #stage {
       this.cnt = ix.length;
       this.vb = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
-      ["a", "u", "m", "r"].forEach((n, i) => {
+      ["a", "u", "m"].forEach((n, i) => {
         const l = gl.getAttribLocation(p, n);
         gl.enableVertexAttribArray(l);
-        gl.vertexAttribPointer(l, n === "r" ? 1 : 2, gl.FLOAT, false, 28, i * 8);
+        gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 24, i * 8);
       });
       gl.uniform1i(gl.getUniformLocation(p, "T"), 0);
       gl.uniform1i(gl.getUniformLocation(p, "K"), 1);
@@ -4189,7 +3985,6 @@ body[data-step=fit] #stage {
       this.ut = gl.getUniformLocation(p, "t");
       this.uw = gl.getUniformLocation(p, "w");
       this.uz = gl.getUniformLocation(p, "z");
-      this.uh = gl.getUniformLocation(p, "h");
       gl.uniform1i(gl.getUniformLocation(p, "Z"), 2);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -4209,7 +4004,7 @@ body[data-step=fit] #stage {
         new Uint8Array([255, 255, 255, 255])
       );
       this.mv = -1;
-      this.v = new Float32Array((N + 1) * (N + 1) * 7);
+      this.v = new Float32Array((N + 1) * (N + 1) * 6);
     }
     tex() {
       const gl = this.gl, t = gl.createTexture();
@@ -4223,29 +4018,8 @@ body[data-step=fit] #stage {
         gl.texParameteri(gl.TEXTURE_2D, a, b);
       return t;
     }
-    /** Sends the grid of a layer, bent by its mesh and moved by its animation. */
-    place(layer, map, pose) {
-      const { gl, N, v } = this, project = layerMap(layer);
-      if (!project) return false;
-      const [left, , right] = pose.box, width = right - left || 1;
-      let q = 0;
-      for (let j = 0; j <= N; j++)
-        for (let i = 0; i <= N; i++) {
-          const at = project(i / N, j / N), [x, y] = applyPose(pose, at[0], at[1]), e = map(x, y);
-          v[q++] = e[0] * 2 - 1;
-          v[q++] = 1 - e[1] * 2;
-          v[q++] = i / N;
-          v[q++] = j / N;
-          v[q++] = x / state.canvasWidth;
-          v[q++] = y / state.canvasHeight;
-          v[q++] = (at[0] - left) / width;
-        }
-      gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
-      gl.uniform1f(this.uh, pose.wipe < 1 ? pose.wipe * 1.06 : 1e6);
-      return true;
-    }
     draw(map, gain, items = state.layers, plain = false) {
-      const { gl } = this;
+      const gl = this.gl, N = this.N;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -4261,8 +4035,8 @@ body[data-step=fit] #stage {
       const seen = /* @__PURE__ */ new Set(), now = performance.now();
       for (const layer of items) {
         if (!isShown(layer)) continue;
-        const pose = plain ? WHOLE : currentPose(layer);
-        if (!pose || pose.opacity <= 0 || pose.scale === 0) continue;
+        const vz = timingOpacity(layer);
+        if (vz <= 0) continue;
         let zt = this.wt;
         if (layer.poly || layer.round || layer.paint) {
           const k = "z" + layer.id + "." + (layer.paintVersion || 0);
@@ -4282,7 +4056,7 @@ body[data-step=fit] #stage {
           [o, 1 - u],
           [layer, u]
         ] : [[layer, 1]]) {
-          if (k <= 0 || src === layer && !layer.ready || src.kind === "vacia" && (state.step === "show" || plain))
+          if (k <= 0 || src === layer && !layer.ready || src.kind === "vacia" && (state.live || plain))
             continue;
           const key = layer.id + "|" + src.contentVersion;
           seen.add(key);
@@ -4304,7 +4078,7 @@ body[data-step=fit] #stage {
           const tn = layer.tint && !hasOwnColor(src) ? layer.tint : null;
           gl.uniform4f(
             this.ut,
-            ...tn ? [1, 3, 5].map((q) => parseInt(tn.slice(q, q + 2), 16) / 255) : [0, 0, 0],
+            ...tn ? [1, 3, 5].map((q2) => parseInt(tn.slice(q2, q2 + 2), 16) / 255) : [0, 0, 0],
             tn ? 1 : 0
           );
           const iv = layer.inner || [0, 0, 1, 0];
@@ -4312,8 +4086,22 @@ body[data-step=fit] #stage {
           gl.uniform1f(this.uz, quadAspect(layer.quad));
           const fs = fitScale(layer, src);
           gl.uniform2f(this.us, fs[0], fs[1]);
-          if (!this.place(layer, map, pose)) continue;
-          gl.uniform1f(this.uo, layer.opacity * pose.opacity * k * groupOpacity(layer));
+          const project = layerMap(layer);
+          if (!project) continue;
+          const v = this.v;
+          let q = 0;
+          for (let j = 0; j <= N; j++)
+            for (let i = 0; i <= N; i++) {
+              const [x, y] = project(i / N, j / N), e = map(x, y);
+              v[q++] = e[0] * 2 - 1;
+              v[q++] = 1 - e[1] * 2;
+              v[q++] = i / N;
+              v[q++] = j / N;
+              v[q++] = x / state.canvasWidth;
+              v[q++] = y / state.canvasHeight;
+            }
+          gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+          gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
           gl.uniform1f(
             this.ub,
             {
@@ -4341,8 +4129,22 @@ body[data-step=fit] #stage {
           gl.uniform4f(this.ut, 0, 0, 0, 0);
           gl.uniform4f(this.uw, 0, 0, 1, 0);
           gl.uniform1f(this.uz, 1);
-          if (this.place(layer, map, pose)) {
-            gl.uniform1f(this.uo, layer.opacity * pose.opacity * groupOpacity(layer));
+          const project = layerMap(layer);
+          if (project) {
+            const v = this.v;
+            let q = 0;
+            for (let j = 0; j <= N; j++)
+              for (let i = 0; i <= N; i++) {
+                const [x, y] = project(i / N, j / N), e = map(x, y);
+                v[q++] = e[0] * 2 - 1;
+                v[q++] = 1 - e[1] * 2;
+                v[q++] = i / N;
+                v[q++] = j / N;
+                v[q++] = x / state.canvasWidth;
+                v[q++] = y / state.canvasHeight;
+              }
+            gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+            gl.uniform1f(this.uo, layer.opacity * vz * groupOpacity(layer));
             gl.uniform1f(this.ub, 1);
             gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
           }
@@ -5471,16 +5273,11 @@ body[data-step=fit] #stage {
       }
       return `<polygon points="${P.map((p) => canvasToStage(p[0], p[1])).join(" ")}" fill="none" stroke="${c}" stroke-width="2" pointer-events="none"/>`;
     };
-    if (!state.warping && state.step !== "animate")
+    if (!state.warping || state.live)
       state.layers.forEach((layer, k) => {
         if (layer.on && !coversCanvas(layer) && (state.live || layer.poly || layer.round))
           h += out(layer, k === state.selectedLayer ? "#74e0b4" : "#a3b5b480");
       });
-    if (state.step === "animate") {
-      for (const layer of selectedLayers())
-        if (!coversCanvas(layer))
-          h += out(layer, "#74e0b4").replace("fill=", 'stroke-dasharray="6 5" fill=');
-    }
     if (runtime.dropTarget)
       h += out(runtime.dropTarget, "#ffc845").replace('stroke-width="2"', 'stroke-width="6"');
     if (!state.live) {
@@ -5849,27 +5646,25 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/steps.js
-  var STEPS = ["projector", "add", "fit", "animate", "show"];
+  var STEPS = ["projector", "add", "fit", "show"];
   function setStep(step) {
     cancelTools();
     if (state.pointer.on && step !== state.step) switchPointerOff();
     state.step = step;
-    state.live = step === "show" || step === "animate";
+    state.live = step === "show";
     state.warping = step === "fit";
     state.wall = "show";
     state.blackout = false;
     state.editInside = false;
     loupeCanvas.hidden = true;
     if (step !== "add") $("#ai").hidden = true;
-    if ((step === "fit" || step === "animate") && !selectedLayers().length) {
+    if (step === "fit" && !selectedLayers().length) {
       const ids = new Set(state.layers.map((layer) => layer.groupId || layer.id));
       if (ids.size === 1) {
         if (state.layers[0].groupId) selectGroup(state.layers[0].groupId);
         else state.selectedLayer = 0;
       }
     }
-    if (state.live) seek(0);
-    if (!state.playing) setPlaying(true);
     if (step === "show") {
       if (state.selectedLayer < 0)
         state.selectedLayer = state.layers.findIndex((layer) => !coversCanvas(layer));
@@ -5883,8 +5678,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const done = {
       projector: isProjectorReady(),
       add: state.layers.some((layer) => !isEmptyZone(layer)),
-      fit: runtime.fitted,
-      animate: state.layers.some((layer) => layer.anim || layer.a || layer.b)
+      fit: runtime.fitted
     };
     document.body.dataset.step = state.step;
     $$("#nav button").forEach((b, i) => {
@@ -5900,7 +5694,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       ["#showp", "show"]
     ])
       $(id).hidden = state.step !== step;
-    $("#lay").hidden = state.step === "projector" || state.step === "animate";
+    $("#lay").hidden = state.step === "projector";
     const library = state.step !== "fit" && state.sideTab === "library";
     $("#tablib").hidden = state.step === "fit";
     $("#tray").hidden = !library;
@@ -5919,7 +5713,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#next").textContent = {
         add: tr("Siguiente: a\xF1adir"),
         fit: tr("Siguiente: ajustar"),
-        animate: tr("Siguiente: animar"),
         show: tr("Siguiente: funci\xF3n")
       }[next];
   }
@@ -5944,7 +5737,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   // src/ui/guide.js
   var SEEN_KEY = "lumbre-guide";
   var STAR = "M30 0l8 19 21 2-16 14 5 21-18-11-18 11 5-21L1 21l21-2z";
-  var loop = (attribute, values, seconds2 = 6) => `<animate attributeName="${attribute}" dur="${seconds2}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.15;.5;.85;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="${values}"/>`;
+  var loop = (attribute, values, seconds = 6) => `<animate attributeName="${attribute}" dur="${seconds}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.15;.5;.85;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="${values}"/>`;
   var slide = (values) => `<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.15;.5;.85;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="${values}"/>`;
   var scene = (screen, wall) => `<rect class="w" x="300" y="14" width="244" height="172" rx="6"/>
    <path class="beam" d="M262 171L322 38v124z"/>
@@ -5978,7 +5771,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   };
   var show = `<path class="s" d="${STAR}" transform="translate(70 34)">${loop("opacity", "0;0;1;1;0")}</path>
   <path class="n" pathLength="1" d="M14 92c30-50 50 30 84 0s50-40 88-16">${loop("stroke-dashoffset", "1;1;0;0;1")}</path>`;
-  var bars = `<rect class="v" x="12" y="30" width="150" height="22" rx="5"/><rect class="s" x="60" y="66" width="118" height="22" rx="5"/><path class="g" d="M0 8v104">${`<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" values="6 0;192 0"/>`}</path>`;
   var PAGES = [
     {
       title: () => tr("Lo que ves aqu\xED es lo que sale en la pared"),
@@ -6022,14 +5814,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       art: () => scene(mesh(), mesh())
     },
     {
-      title: () => tr("4. Anima cada capa"),
-      text: () => tr(
-        "Elige c\xF3mo entra, c\xF3mo se mueve y c\xF3mo sale cada cosa. Abajo tienes la l\xEDnea de tiempo: arrastra una barra para decidir cu\xE1ndo aparece y sus bordes para que dure m\xE1s o menos."
-      ),
-      art: () => scene(bars, show)
-    },
-    {
-      title: () => tr("5. Funci\xF3n"),
+      title: () => tr("4. Funci\xF3n"),
       text: () => tr(
         "Desaparecen los puntos y las l\xEDneas de ayuda, y queda solo tu proyecci\xF3n. Desde ah\xED la empiezas de cero, apagas la luz o cambias de escena."
       ),
@@ -6118,7 +5903,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     renderGuide();
     if (!$("#help").open) $("#help").showModal();
   }
-  var PAGE_OF_STEP = { projector: 1, add: 2, fit: 3, animate: 5, show: 6 };
+  var PAGE_OF_STEP = { projector: 1, add: 2, fit: 3, show: 5 };
   function openGuideOnFirstVisit() {
     try {
       if (localStorage.getItem(SEEN_KEY)) return;
@@ -6227,20 +6012,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       arrowup: [0, -1],
       arrowdown: [0, 1]
     }[k];
-    if (state.step === "animate") {
-      if (k === " ") {
-        event.preventDefault();
-        return $("#tlplay").click();
-      }
-      if (k === "r" || k === "home") return $("#tlstart").click();
-      if ((k === "arrowleft" || k === "arrowright") && event.target.type !== "range") {
-        event.preventDefault();
-        setPlaying(false);
-        const by = (event.shiftKey ? 1 : 0.1) * (k === "arrowleft" ? -1 : 1);
-        seek(Math.max(0, Math.min(showLength(), showTime() + by)));
-      }
-      if (k !== "f") return;
-    }
     if (state.live && (k === "arrowleft" || k === "arrowright") && event.target.type !== "range") {
       event.preventDefault();
       return cycleContent(k === "arrowleft" ? -1 : 1);
@@ -6414,14 +6185,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       state.freehandPath.push(point);
       runtime.drag = { kind: "freehand" };
       return true;
-    }
-    if (state.step === "animate") {
-      const layer = state.layers[pickLayer(point)];
-      clearSelection();
-      if (layer?.groupId) selectGroup(layer.groupId);
-      else state.selectedLayer = state.layers.indexOf(layer);
-      render();
-      return false;
     }
     if (state.live) {
       state.selectedLayer = state.layers.indexOf(layerAt(point));
@@ -7644,138 +7407,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     gen: "Animaci\xF3n de Claude"
   };
 
-  // src/lines/draw.js
-  var DRAWING_SECONDS = 5;
-  function drawLightLines(ctx, Ls, col, lw, sty, t, glowK = 1, sharp = false, reveal = 1) {
-    const N = Ls.map((l) => {
-      let L = 0;
-      const a = l.p.map((p, i) => L += i ? distance(p, l.p[i - 1]) : 0);
-      if (l.c && l.p.length > 1) L += distance(l.p[0], l.p[l.p.length - 1]);
-      return {
-        p: l.p,
-        c: l.c,
-        a,
-        L
-      };
-    }), T = N.reduce((q, l) => q + l.L, 0) || 1;
-    ctx.save();
-    ctx.lineCap = sty === "raya" || sharp ? "butt" : "round";
-    ctx.lineJoin = sharp ? "miter" : "round";
-    ctx.strokeStyle = col;
-    const draws = sty === "dibuja" || sty === "unavez" || reveal < 1;
-    let g = 1, D = T;
-    if (sty === "unavez") D = T * Math.min(1, t / DRAWING_SECONDS);
-    D *= reveal;
-    if (sty === "late") g = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4));
-    if (sty === "dibuja") {
-      const f = modulo(t, 8);
-      D = T * Math.min(1, f / DRAWING_SECONDS, reveal);
-      if (f > 7.2) g = Math.max(0, 1 - (f - 7.2) / 0.8);
-    }
-    const path = (l) => {
-      ctx.beginPath();
-      l.p.forEach((p) => ctx.lineTo(p[0], p[1]));
-      if (l.c) ctx.closePath();
-    };
-    for (const [m, o] of [
-      [4.2, 0.14 * glowK],
-      [2.3, 0.3 * glowK],
-      [1, sty === "corre" ? 0.55 : 1]
-    ]) {
-      if (!o) continue;
-      ctx.lineWidth = lw * m;
-      ctx.globalAlpha = o * g;
-      let u = 0;
-      for (const l of N) {
-        if (draws) {
-          const v = Math.min(l.L, D - u);
-          u += l.L;
-          if (v <= 0) continue;
-          ctx.setLineDash(v < l.L ? [v, l.L * 2 + 9] : []);
-        } else if (sty === "raya") {
-          ctx.setLineDash([lw * 5, lw * 4]);
-          ctx.lineDashOffset = -t * lw * 7;
-        } else ctx.setLineDash([]);
-        path(l);
-        ctx.stroke();
-      }
-    }
-    ctx.setLineDash([]);
-    if (sty === "corre" && reveal === 1) {
-      ctx.globalCompositeOperation = "lighter";
-      for (const l of N) {
-        if (l.L < 2) continue;
-        const n = Math.max(1, Math.min(6, Math.round(l.L / (lw * 70)))), w = l.L * 0.16 / n;
-        for (let i = 0; i < n; i++) {
-          const q = modulo(t * 0.13 + i / n, 1) * l.L;
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineCap = "round";
-          for (const [m, o] of [
-            [2.4, 0.3],
-            [1.15, 1]
-          ]) {
-            ctx.lineWidth = lw * m;
-            ctx.globalAlpha = o;
-            ctx.setLineDash([w, l.L - w]);
-            ctx.lineDashOffset = -q;
-            path(l);
-            ctx.stroke();
-          }
-        }
-      }
-      ctx.setLineDash([]);
-    }
-    ctx.restore();
-  }
-  function drawZoneBorder(layer, t) {
-    if (!layer.border) {
-      layer.borderCanvas = null;
-      return;
-    }
-    const a = Math.max(0.05, Math.min(20, quadAspect(layer.quad))), k = 1e3 / Math.max(a, 1), w = Math.max(8, Math.round(a * k)), h = Math.max(8, Math.round(k));
-    const c0 = layer.borderCanvas || (layer.borderCanvas = document.createElement("canvas"));
-    if (Math.abs(c0.width - w) > 4 || Math.abs(c0.height - h) > 4) {
-      c0.width = w;
-      c0.height = h;
-    }
-    const W = c0.width, H = c0.height, ctx = c0.getContext("2d"), L = zoneOutlines(layer).map((l) => ({
-      p: l.map((p) => [p[0] * W, p[1] * H]),
-      c: true
-    }));
-    ctx.clearRect(0, 0, W, H);
-    ctx.save();
-    ctx.beginPath();
-    for (const l of L) {
-      l.p.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-      ctx.closePath();
-    }
-    ctx.clip("evenodd");
-    drawLightLines(
-      ctx,
-      L,
-      layer.border.c,
-      layer.border.w * Math.sqrt(W * H) * 2,
-      layer.border.s,
-      t - (layer.borderStart || 0),
-      0.5
-    );
-    ctx.restore();
-  }
-  function linesAreSettled(layer) {
-    const still = layer.style === "fija" || layer.style === "unavez" && layer.effectTime > DRAWING_SECONDS + 0.2, { lines, path, el } = layer, look = [
-      layer.color,
-      layer.lineWidth,
-      layer.glow,
-      layer.sharp,
-      layer.join,
-      layer.style,
-      layer.reveal,
-      el.width
-    ], last = layer.settledLook;
-    layer.settledLook = still ? { lines, path, el, look: look.join() } : null;
-    return !!last && still && last.lines === lines && last.path === path && last.el === el && last.look === look.join();
-  }
-
   // src/effects/effects.js
   var DEFAULT_EFFECT_COLOR = {
     neon: "#ff4fd8",
@@ -8327,8 +7958,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         layer.style || "corre",
         t,
         layer.glow ?? 1,
-        layer.sharp,
-        layer.reveal ?? 1
+        layer.sharp
       );
     } else {
       ctx.globalCompositeOperation = "lighter";
@@ -8550,7 +8180,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     "name",
     "text",
     "color",
-    "anim",
     "a",
     "b",
     "lock",
@@ -8559,7 +8188,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   var snapshot = () => JSON.stringify({
     m: state.blockedAreas,
     gr: state.groups,
-    sh: state.show,
     q: state.layers.map((layer) => [
       layer.id,
       layer.quad,
@@ -8589,7 +8217,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const data = JSON.parse(h), old = state.layers;
     const kg = state.selectedGroup;
     state.groups = data.gr || [];
-    state.show = data.sh || state.show;
     state.blockedAreas = data.m;
     state.layers = data.q.map(([id, q, v]) => {
       const layer = layerRegistry.get(id);
@@ -8712,417 +8339,144 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     scheduleSave();
   }
 
-  // src/ui/rename.js
-  var DOUBLE_CLICK_MS2 = 450;
-  var renaming = null;
-  var lastClick = { target: null, at: 0 };
-  function isDoubleClick2(target) {
-    const at = performance.now(), double = lastClick.target === target && at - lastClick.at < DOUBLE_CLICK_MS2;
-    lastClick = { target: double ? null : target, at };
-    return double;
+  // src/ui/line-styles.js
+  var PATH = '<path d="M7 27C20 3 33 3 43 17S66 31 77 8" pathLength="100"/>';
+  var pickers = [];
+  function replaceMenu(select) {
+    const grid = document.createElement("div");
+    grid.className = "lst";
+    grid.setAttribute("role", "group");
+    const buttons = [...select.options].filter((option) => option.value).map((option) => {
+      const button = document.createElement("button"), name = document.createElement("span");
+      button.type = "button";
+      button.dataset.style = option.value;
+      button.innerHTML = `<svg viewBox="0 0 84 34" aria-hidden="true">${PATH}${option.value === "corre" ? PATH : ""}</svg>`;
+      button.append(name);
+      button.onclick = () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      grid.append(button);
+      return { button, name, option };
+    });
+    select.hidden = true;
+    select.closest("label").after(grid);
+    pickers.push({ select, buttons });
   }
-  var isTypingName = () => !!document.activeElement?.closest(".rn");
-  function startRename(target, place) {
-    renaming = { target, place };
-    render();
-    const field = document.querySelector(".rn");
-    field?.focus();
-    field?.select();
-  }
-  function renameField(target, place) {
-    if (renaming?.target !== target || renaming.place !== place) return null;
-    const field = document.createElement("input"), isGroup = state.groups.includes(target), old = isGroup ? target.name : layerName(target);
-    let done = false;
-    const finish = (keep) => {
-      if (done) return;
-      done = true;
-      renaming = null;
-      const name = field.value.trim();
-      if (keep && name !== old && (name || !isGroup)) {
-        recordUndo();
-        target.name = name;
-        scheduleSave();
+  function renderLineStyles() {
+    for (const { select, buttons } of pickers)
+      for (const { button, name, option } of buttons) {
+        const on = select.value === option.value;
+        name.textContent = option.textContent;
+        button.classList.toggle("on", on);
+        button.setAttribute("aria-pressed", on);
       }
-      field.blur();
-      render();
-    };
-    field.className = "rn";
-    field.type = "text";
-    field.maxLength = 60;
-    field.value = old;
-    field.setAttribute("aria-label", tr("Nombre"));
-    field.onclick = field.onpointerdown = (event) => event.stopPropagation();
-    field.onkeydown = (event) => {
-      event.stopPropagation();
-      if (event.key === "Enter" || event.key === "Escape") finish(event.key === "Enter");
-    };
-    field.onblur = () => finish(true);
-    return field;
+  }
+  function init19() {
+    $$("select.lines").forEach(replaceMenu);
   }
 
   // src/ui/timeline.js
-  var SNAP_PX = 7;
-  var MIN_SECONDS = 0.2;
-  var openGroups = /* @__PURE__ */ new Set();
-  function timelineUnits() {
-    const units = [], seen = /* @__PURE__ */ new Set();
-    for (const layer of [...state.layers].reverse()) {
-      if (!layer.groupId) units.push({ layers: [layer], name: layerName(layer) });
-      else if (!seen.has(layer.groupId)) {
-        seen.add(layer.groupId);
-        units.push({
-          groupId: layer.groupId,
-          layers: groupMembers(layer.groupId),
-          name: state.groups.find((g) => g.id === layer.groupId).name
-        });
-      }
-    }
-    return units;
-  }
-  var timelineRows = () => timelineUnits().flatMap(
-    (unit) => openGroups.has(unit.groupId) ? [
-      unit,
-      ...[...unit.layers].reverse().map((layer) => ({ layers: [layer], name: layerName(layer), inGroup: true }))
-    ] : [unit]
-  );
-  var isUniform = ({ layers }) => layers.every(
-    (layer) => startOf(layer) === startOf(layers[0]) && endOf(layer) === endOf(layers[0]) && ["in", "loop", "out"].every((part) => {
-      const [a, b] = [partOf(layer, part), partOf(layers[0], part)];
-      return a.k === b.k && a.d === b.d;
-    })
-  );
-  var unitStart = ({ layers }) => Math.min(...layers.map(startOf));
-  var unitEnd = ({ layers }) => Math.max(...layers.map(endOf));
-  var isSelected = ({ groupId, layers }) => groupId ? state.selectedGroup === groupId || !openGroups.has(groupId) && layers.includes(state.layers[state.selectedLayer]) : layers[0] === state.layers[state.selectedLayer];
-  var seconds = (t) => `${+t.toFixed(1)} s`;
-  var clock = (t) => `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, "0")}.${Math.floor(t * 10 % 10)}`;
+  var MIN_SECONDS = 0.5;
   var drag = null;
-  var visibleLength = () => drag?.length ?? showLength();
-  var renameTarget = ({ groupId, layers }) => groupId ? state.groups.find((g) => g.id === groupId) : layers[0];
-  function rulerStep(length, width) {
-    const least = length * 46 / Math.max(200, width);
-    return [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find((s) => s >= least) ?? 600;
-  }
+  var isVisible = () => state.step === "show" && (hasTiming() || !!drag);
+  var visibleLength = () => drag?.length ?? Math.max(10, Math.ceil(showLength() * 1.1));
   function drawRuler(length) {
-    const ruler = $("#tlruler"), step = rulerStep(length, ruler.clientWidth);
+    const step = [1, 2, 5, 10, 15, 30, 60, 120, 300].find((s) => length / s <= 12) ?? 600;
     let html = "";
-    for (let t = 0; t <= length + 1e-6; t += step)
-      html += `<i style="left:${t / length * 100}%">${t >= 60 ? clock(t).slice(0, -2) : +t.toFixed(1)}</i>`;
-    ruler.innerHTML = html;
-  }
-  function buildRow(unit, index, length) {
-    const row = document.createElement("div"), label = document.createElement("button"), track = document.createElement("div"), bar = document.createElement("div"), text = document.createElement("span"), a = unitStart(unit), b = Math.min(unitEnd(unit), length), span = Math.max(b - a, 1e-3), [first] = unit.layers, uniform = isUniform(unit), [enter, leave] = uniform ? rampsOf(first) : [0, 0], open = unitEnd(unit) === Infinity;
-    row.className = "tlrow" + (isSelected(unit) ? " sel" : "");
-    if (!unit.layers.some(isShown)) row.classList.add("off");
-    if (unit.inGroup) row.classList.add("inner");
-    if (unit.groupId) {
-      const open2 = openGroups.has(unit.groupId), toggle = document.createElement("button");
-      toggle.className = "tgl";
-      toggle.textContent = open2 ? "\u25BE" : "\u25B8";
-      toggle.dataset.g = unit.groupId;
-      toggle.title = tr("Ver las capas del grupo");
-      toggle.setAttribute("aria-label", toggle.title);
-      toggle.setAttribute("aria-expanded", open2);
-      row.append(toggle);
-    }
-    label.textContent = unit.name;
-    label.title = unit.name;
-    label.dataset.u = index;
-    track.className = "trk";
-    bar.className = "bar" + (open ? " open" : "") + (first.kind === "trazo" ? " line" : "");
-    bar.style.left = a / length * 100 + "%";
-    bar.style.width = span / length * 100 + "%";
-    bar.dataset.u = index;
-    bar.dataset.h = "move";
-    text.textContent = drag?.unit === index && drag.handle !== "scrub" ? `${seconds(a)} \u2013 ${open ? tr("fin") : seconds(unitEnd(unit))}` : !uniform ? tr("Cada capa a su tiempo") : ["in", "loop", "out"].filter((part) => part !== "out" || !open).map((part) => [part, partOf(first, part).k]).filter(([, kind]) => kind !== "none").map(([part, kind]) => animationName(part, kind)).join(" \xB7 ");
-    const add = (className, handle, style, title) => {
-      const el = document.createElement("b");
-      el.className = className;
-      el.dataset.u = index;
-      el.dataset.h = handle;
-      el.title = title;
-      Object.assign(el.style, style);
-      bar.append(el);
-    };
-    if (enter)
-      add("ramp in", "enter", { width: enter / span * 100 + "%" }, tr("Lo que tarda en entrar"));
-    if (leave)
-      add("ramp out", "leave", { width: leave / span * 100 + "%" }, tr("Lo que tarda en salir"));
-    bar.append(text);
-    add("edge l", "start", {}, tr("Cu\xE1ndo aparece"));
-    add("edge r", "end", {}, tr("Cu\xE1ndo se va"));
-    track.append(bar);
-    row.append(renameField(renameTarget(unit), "timeline") || label, track);
-    return row;
+    for (let t = 0; t <= length; t += step) html += `<i style="left:${t / length * 100}%">${t}</i>`;
+    $("#tlruler").innerHTML = html;
   }
   function renderTimeline() {
-    $("#tl").hidden = state.step !== "animate";
-    if (state.step !== "animate") return;
-    if (isTypingName()) return;
-    const length = visibleLength();
-    showPlayButton();
-    $("#tlloop").checked = state.show.loop;
-    if (document.activeElement !== $("#tllen")) $("#tllen").value = +length.toFixed(1);
-    const rows = $("#tlrows");
+    const visible = isVisible();
+    $("#tl").hidden = !visible;
+    document.body.classList.toggle("timed", visible);
+    if (!visible) return;
+    const length = visibleLength(), rows = $("#tlrows");
     rows.textContent = "";
-    timelineRows().forEach((unit, i) => rows.append(buildRow(unit, i, length)));
-    $("#tlempty").hidden = !!state.layers.length;
+    for (const layer of [...state.layers].reverse()) {
+      if (!layer.on) continue;
+      const row = document.createElement("div"), name = document.createElement("span"), track = document.createElement("div"), bar = document.createElement("div"), a = layer.a || 0, b = Math.min(layer.b || length, length);
+      row.className = "tlrow";
+      track.className = "trk";
+      bar.className = "bar" + (layer.b ? "" : " open");
+      name.textContent = name.title = layerName(layer);
+      bar.style.left = a / length * 100 + "%";
+      bar.style.width = Math.max(0, b - a) / length * 100 + "%";
+      bar.dataset.id = layer.id;
+      bar.dataset.h = "move";
+      bar.textContent = layer.b ? tr("{a} a {b} s", { a, b: layer.b }) : a ? tr("desde {a} s", { a }) : tr("siempre");
+      for (const [handle, title] of [
+        ["a", tr("Cu\xE1ndo aparece")],
+        ["b", tr("Cu\xE1ndo se va")]
+      ]) {
+        const edge = document.createElement("b");
+        edge.className = "edge " + handle;
+        edge.dataset.id = layer.id;
+        edge.dataset.h = handle;
+        edge.title = title;
+        bar.append(edge);
+      }
+      track.append(bar);
+      row.append(name, track);
+      rows.append(row);
+    }
     drawRuler(length);
     movePlayhead();
   }
-  function showPlayButton() {
-    const pause = state.playing && (state.show.loop || runtime.playhead < showLength()), button = $("#tlplay");
-    if (button.classList.toggle("playing", pause) !== (button.dataset.pause === "true")) {
-      button.dataset.pause = pause;
-      button.setAttribute("aria-label", pause ? tr("Pausar") : tr("Reproducir"));
-    }
-  }
   function movePlayhead() {
-    if (state.step !== "animate") return;
-    const t = Math.min(showTime(), visibleLength());
-    showPlayButton();
-    $("#tltime").textContent = clock(t);
-    $("#tlhead").style.setProperty("--t", t / visibleLength());
+    if (!$("#tl").hidden)
+      $("#tlhead").style.setProperty("--t", Math.min(1, showTime() / visibleLength()));
   }
   function timeAt(event) {
     const box = $("#tlruler").getBoundingClientRect();
-    return (event.clientX - box.left) / box.width * visibleLength();
+    return clamp((event.clientX - box.left) / box.width, 0, 1) * visibleLength();
   }
-  function snap(t, others) {
-    const near = SNAP_PX / $("#tlruler").clientWidth * visibleLength();
-    let best = null;
-    for (const mark of others)
-      if (Math.abs(mark - t) < near && (best == null || Math.abs(mark - t) < Math.abs(best - t)))
-        best = mark;
-    return best ?? Math.round(t * 10) / 10;
-  }
+  var toHalves = (t) => Math.round(t * 2) / 2;
   function startDrag(event) {
-    const { u, h, g } = event.target.dataset;
     if (event.button) return;
-    if (g) {
-      openGroups.has(+g) ? openGroups.delete(+g) : openGroups.add(+g);
-      return render();
-    }
-    if (u == null) {
-      if (!event.target.closest("#tlruler,.trk")) return;
-      drag = { handle: "scrub", length: showLength(), wasPlaying: state.playing };
-      setPlaying(false);
-      seek(clamp(timeAt(event), 0, drag.length));
-    } else {
-      const units = timelineRows(), unit = units[u];
-      if (unit.groupId) selectGroup(unit.groupId);
-      else {
-        state.selectedGroup = null;
-        state.selectedLayer = state.layers.indexOf(unit.layers[0]);
-      }
-      runtime.multiSelection = /* @__PURE__ */ new Set();
-      if (!h) {
-        if (isDoubleClick2(renameTarget(unit)))
-          addEventListener("pointerup", () => startRename(renameTarget(unit), "timeline"), {
-            once: true
-          });
-        return render();
-      }
-      drag = {
-        handle: h,
-        unit: +u,
-        from: timeAt(event),
-        length: showLength(),
-        a: unitStart(unit),
-        b: unitEnd(unit),
-        ramps: rampsOf(unit.layers[0]),
-        before: unit.layers.map((layer) => ({ layer, a: startOf(layer), b: endOf(layer) })),
-        marks: [
-          0,
-          showLength(),
-          Math.min(showTime(), showLength()),
-          ...units.filter((other) => other !== unit).flatMap((other) => [unitStart(other), unitEnd(other)]).filter(isFinite)
-        ]
-      };
-    }
-    $("#tlbody").setPointerCapture(event.pointerId);
+    const { id, h } = event.target.dataset, layer = state.layers.find((one) => String(one.id) === id), length = visibleLength();
+    if (layer) drag = { layer, handle: h, from: timeAt(event), a: layer.a || 0, b: layer.b, length };
+    else if (event.target.closest("#tlruler,.trk")) {
+      drag = { length };
+      seek(timeAt(event));
+    } else return;
+    $("#tl").setPointerCapture(event.pointerId);
     event.preventDefault();
-    render();
   }
-  var setStart = (layer, a) => layer.a = a > 1e-3 ? +a.toFixed(2) : void 0;
-  var setEnd = (layer, b) => layer.b = isFinite(b) ? +b.toFixed(2) : void 0;
   function moveDrag(event) {
     if (!drag) return;
-    const now = timeAt(event);
-    if (drag.handle === "scrub") return seek(clamp(now, 0, drag.length));
-    const { a, b, before, marks, length, handle } = drag, delta = now - drag.from;
+    const { layer, handle, from, a, b, length } = drag;
+    if (!layer) return seek(timeAt(event));
+    const by = toHalves(timeAt(event) - from);
     if (!drag.recorded) {
-      if (Math.abs(delta) * ($("#tlruler").clientWidth / length) < 3) return;
+      if (!by) return;
       recordUndo();
       drag.recorded = true;
     }
+    let start2 = a, end = b || length;
     if (handle === "move") {
-      let shift = snap(a + delta, marks) - a;
-      if (isFinite(b)) {
-        const byEnd = snap(b + delta, marks) - b;
-        if (marks.includes(b + byEnd) && !marks.includes(a + shift)) shift = byEnd;
-      }
-      shift = clamp(shift, -a, length - MIN_SECONDS - a);
-      for (const old of before) {
-        setStart(old.layer, old.a + shift);
-        setEnd(old.layer, old.b + shift);
-      }
-    } else if (handle === "start") {
-      const to = clamp(snap(a + delta, marks), 0, Math.min(b, length) - MIN_SECONDS);
-      for (const old of before) if (old.a === a || old.a < to) setStart(old.layer, to);
-    } else if (handle === "end") {
-      const to = Math.max(a + MIN_SECONDS, snap(Math.min(b, length) + delta, marks));
-      for (const old of before)
-        if (old.b === b || old.b > to) setEnd(old.layer, to >= length - 1e-3 ? Infinity : to);
-    } else {
-      const part = handle === "enter" ? "in" : "out", old = drag.ramps[part === "in" ? 0 : 1], room = Math.min(b, length) - a, d = clamp(Math.round((old + (part === "in" ? delta : -delta)) * 10) / 10, 0.1, room);
-      for (const { layer } of before)
-        layer.anim = { ...layer.anim, [part]: { ...partOf(layer, part), d } };
-    }
+      start2 = clamp(a + by, 0, length - MIN_SECONDS);
+      if (b) end = b + start2 - a;
+    } else if (handle === "a") start2 = clamp(a + by, 0, end - MIN_SECONDS);
+    else end = Math.max(a + MIN_SECONDS, end + by);
+    layer.a = start2 || void 0;
+    layer.b = (b || handle === "b") && end < length ? end : void 0;
     render();
   }
   function endDrag() {
     if (!drag) return;
-    const { handle, wasPlaying, recorded } = drag;
+    if (drag.recorded) scheduleSave();
     drag = null;
-    if (handle === "scrub") return setPlaying(wasPlaying);
-    if (recorded) scheduleSave();
+    runtime.multiSelection = /* @__PURE__ */ new Set();
     render();
   }
-  function arrange(oneByOne) {
-    if (!state.layers.length) return;
-    recordUndo();
-    const inside = state.selectedGroup && groupMembers(state.selectedGroup);
-    let at = inside ? unitStart({ layers: inside }) : 0;
-    const from = at;
-    if (inside && oneByOne) openGroups.add(state.selectedGroup);
-    for (const unit of inside ? inside.map((layer) => ({ layers: [layer] })) : timelineUnits().reverse()) {
-      const shift = at - unitStart(unit);
-      for (const layer of unit.layers) {
-        const [a, b] = [startOf(layer) + shift, endOf(layer) + shift];
-        setStart(layer, a);
-        setEnd(layer, b);
-      }
-      if (oneByOne) at += Math.max(1, ...unit.layers.map((layer) => rampsOf(layer)[0]));
-    }
-    state.show.len = null;
-    seek(from);
-    setPlaying(true);
-    scheduleSave();
-  }
-  function init19() {
-    const body = $("#tlbody");
-    body.addEventListener("pointerdown", startDrag);
-    body.addEventListener("pointermove", moveDrag);
-    body.addEventListener("pointerup", endDrag);
-    body.addEventListener("pointercancel", endDrag);
-    $("#tlplay").onclick = () => {
-      const ended = !state.show.loop && runtime.playhead >= showLength();
-      if (ended) seek(0);
-      setPlaying(ended || !state.playing);
-    };
-    $("#tlstart").onclick = () => {
-      seek(0);
-      setPlaying(true);
-    };
-    $("#tlloop").onchange = (event) => {
-      event.target.blur();
-      recordUndo();
-      runtime.playhead = Math.min(showTime(), showLength());
-      state.show.loop = event.target.checked;
-      render();
-      scheduleSave();
-    };
-    $("#tllen").onchange = (event) => {
-      recordUndo();
-      const value = +event.target.value;
-      state.show.len = value >= 1 ? Math.min(3600, value) : null;
-      event.target.blur();
-      render();
-      scheduleSave();
-    };
-    new ResizeObserver(() => state.step === "animate" && drawRuler(visibleLength())).observe(
-      $("#tlruler")
-    );
-  }
-
-  // src/ui/animate-panel.js
-  var animationName = (where, kind) => ({
-    in: {
-      none: tr("De golpe"),
-      fade: tr("Poco a poco"),
-      draw: tr("Se dibuja"),
-      wipe: tr("Se destapa"),
-      grow: tr("Crece"),
-      slide: tr("Entra de lado")
-    },
-    loop: {
-      none: tr("Quieta"),
-      pulse: tr("Late"),
-      float: tr("Flota")
-    },
-    out: {
-      stay: tr("Se queda"),
-      fade: tr("Se apaga"),
-      none: tr("Desaparece")
-    }
-  })[where][kind];
-  var secondsOf = (kind) => kind === "draw" ? 5 : 1;
-  function choose(part, kind) {
-    const layers = selectedLayers();
-    if (!layers.length) return;
-    recordUndo();
-    const length = showLength();
-    for (const layer of layers) {
-      const k = kind === "draw" && layer.kind !== "trazo" ? "wipe" : kind, old = partOf(layer, part), d = old.d && old.k === "draw" === (k === "draw") ? old.d : secondsOf(k);
-      layer.anim = {
-        ...layer.anim,
-        [part]: part === "loop" ? { k } : { k, d },
-        g: !!state.selectedGroup
-      };
-      if (part === "out") layer.b = kind === "stay" ? void 0 : layer.b || length;
-    }
-    scheduleSave();
-    const [first] = layers, [enter, leave] = rampsOf(first);
-    let from = startOf(first) - 0.25;
-    if (part === "loop") from = startOf(first) + enter;
-    if (part === "out") from = Math.min(endOf(first), showLength()) - leave - 0.6;
-    seek(Math.max(0, from));
-    setPlaying(true);
-  }
-  function renderAnimatePanel() {
-    $("#panim").hidden = state.step !== "animate";
-    if (state.step !== "animate") return;
-    const layers = selectedLayers(), [layer] = layers;
-    $("#awho").textContent = !layer ? tr("Elige una capa en la l\xEDnea de tiempo o en la imagen.") : tr("Animando: {n}", {
-      n: state.selectedGroup ? groupOf(layer).name : layerName(layer)
-    });
-    $("#asort").textContent = state.selectedGroup ? tr("Ordenar las capas del grupo") : tr("Ordenarlas todas");
-    $("#abox").hidden = !layer;
-    if (!layer) return;
-    const hasLines = layers.some((one) => one.kind === "trazo");
-    for (const grid of $$("#abox .agrid")) {
-      const { part } = grid.dataset, now = partOf(layer, part).k;
-      grid.textContent = "";
-      for (const kind of ANIMATIONS[part]) {
-        if (kind === "draw" && !hasLines) continue;
-        const button = document.createElement("button"), icon = document.createElement("span");
-        button.dataset.anim = kind;
-        button.className = now === kind ? "on" : "";
-        button.setAttribute("aria-pressed", now === kind);
-        icon.append(document.createElement("i"));
-        button.append(icon, animationName(part, kind));
-        grid.append(button);
-      }
-    }
-  }
   function init20() {
-    $("#abox").onclick = (event) => {
-      const button = event.target.closest("[data-anim]");
-      if (button) choose(button.parentElement.dataset.part, button.dataset.anim);
-    };
-    $("#aseq").onclick = () => arrange(true);
-    $("#aall").onclick = () => arrange(false);
+    const timeline = $("#tl");
+    timeline.addEventListener("pointerdown", startDrag);
+    timeline.addEventListener("pointermove", moveDrag);
+    timeline.addEventListener("pointerup", endDrag);
+    timeline.addEventListener("pointercancel", endDrag);
   }
 
   // src/layers/bulk.js
@@ -9367,6 +8721,54 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   var ICON_HIDDEN = '<path d="M3 3l18 18M6 7c-2.5 2-4 5-4 5s4 6.5 10 6.500c1.500 0 3-.4 4.300-1M10 5.700c.6-.1 1.300-.2 2-.2 6 0 10 6.500 10 6.500s-1 1.800-3 3.500"/>';
   var ICON_LOCKED = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
   var ICON_UNLOCKED = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>';
+
+  // src/ui/rename.js
+  var DOUBLE_CLICK_MS2 = 450;
+  var renaming = null;
+  var lastClick = { target: null, at: 0 };
+  function isDoubleClick2(target) {
+    const at = performance.now(), double = lastClick.target === target && at - lastClick.at < DOUBLE_CLICK_MS2;
+    lastClick = { target: double ? null : target, at };
+    return double;
+  }
+  var isTypingName = () => !!document.activeElement?.closest(".rn");
+  function startRename(target, place) {
+    renaming = { target, place };
+    render();
+    const field = document.querySelector(".rn");
+    field?.focus();
+    field?.select();
+  }
+  function renameField(target, place) {
+    if (renaming?.target !== target || renaming.place !== place) return null;
+    const field = document.createElement("input"), isGroup = state.groups.includes(target), old = isGroup ? target.name : layerName(target);
+    let done = false;
+    const finish = (keep) => {
+      if (done) return;
+      done = true;
+      renaming = null;
+      const name = field.value.trim();
+      if (keep && name !== old && (name || !isGroup)) {
+        recordUndo();
+        target.name = name;
+        scheduleSave();
+      }
+      field.blur();
+      render();
+    };
+    field.className = "rn";
+    field.type = "text";
+    field.maxLength = 60;
+    field.value = old;
+    field.setAttribute("aria-label", tr("Nombre"));
+    field.onclick = field.onpointerdown = (event) => event.stopPropagation();
+    field.onkeydown = (event) => {
+      event.stopPropagation();
+      if (event.key === "Enter" || event.key === "Escape") finish(event.key === "Enter");
+    };
+    field.onblur = () => finish(true);
+    return field;
+  }
 
   // src/ui/layers-panel.js
   var thumbsDrawnAt = 0;
@@ -9950,7 +9352,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         (layer) => layer.kind === "trazo" ? "~" : layer.mediaId == null ? "" : String(layer.mediaId)
       );
       $("#kcon").value = md === void 0 || md === "~" ? "?" : md;
-      $("#kcon").disabled = selected.every((layer) => layer.kind === "trazo");
+      $("#kconl").hidden = selected.every((layer) => layer.kind === "trazo");
+      const L = selected.filter((layer) => layer.kind === "trazo"), style = L[0]?.style || "corre";
+      $("#kln").hidden = !L.length;
+      $("#klst").value = L.every((layer) => (layer.style || "corre") === style) ? style : "";
+      $("#klagain").hidden = !L.some((layer) => layer.style === "unavez");
       const nb = B.filter((layer) => layer.border).length;
       $("#kbon").checked = nb > 0 && nb === B.length;
       $("#kbon").indeterminate = nb > 0 && nb < B.length;
@@ -9977,6 +9383,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#lnbox").hidden = layer.kind !== "trazo";
       $("#nedit").hidden = !layer.lines;
       setValue("#tst", layer.style || "corre");
+      $("#tagain").hidden = layer.style !== "unavez";
       setValue("#tw", layer.lineWidth || 3e-3);
       setValue("#tg", layer.glow ?? 1);
       $("#tsharp").checked = !!layer.sharp;
@@ -10001,6 +9408,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#tion").checked = !!layer.tint;
       if (layer.tint) setValue("#ticl", layer.tint);
       $("#fitl").hidden = coversCanvas(layer) && !layer.fit;
+      setValue("#ta", layer.a || "");
+      setValue("#tb", layer.b || "");
       $("#lup1").disabled = state.selectedLayer === state.layers.length - 1 && !layer.groupId;
       $("#ldn1").disabled = state.selectedLayer === 0 && !layer.groupId;
       $("#mrg").disabled = layersToMerge().length < 2;
@@ -10047,7 +9456,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       ["#dim", state.darkPreview]
     ])
       $(i).classList.toggle("on", v);
-    $("#stxt").textContent = isProjectorOpen() ? tr("Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.") + (state.show.loop ? " " + tr("La funci\xF3n dura {n} s y se repite.", {
+    $("#stxt").textContent = isProjectorOpen() ? tr("Apaga las luces y baja las persianas. Esta ventana no aparece en la pared.") + (hasTiming() && showLoops() ? " " + tr("La funci\xF3n dura {n} s y se repite.", {
       n: Math.round(showLength())
     }) : "") : tr("El proyector est\xE1 cerrado. \xC1brelo en el paso 1.");
   }
@@ -10071,8 +9480,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return state.drawingZone ? tr("Haz clic en las esquinas de la zona. Ci\xE9rrala en el primer punto o con Intro.") : tr("Haz clic en las esquinas de la zona y ci\xE9rrala en el primer punto.");
     if (state.step === "projector")
       return state.guide ? tr("Esto es lo que cubre el proyector.") : tr("As\xED se ve la rejilla. En la pared tiene que verse entera.");
-    if (state.step === "animate")
-      return tr("Arrastra las barras para decidir cu\xE1ndo aparece cada cosa.");
     if (state.live) return tr("As\xED se ve en la pared.");
     if (state.warping) return warpHint();
     if (state.editInside && singleLayer())
@@ -10100,7 +9507,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     renderLayer();
     renderTools();
     renderWarp();
-    renderAnimatePanel();
+    renderLineStyles();
     renderTimeline();
     renderShow();
     renderStageButtons();
@@ -10397,9 +9804,17 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       };
   };
   function init28() {
-    $("#goanim").onclick = () => setStep("animate");
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
-    bindLayerInput("#tst", "change", (layer, input) => layer.style = input.value);
+    bindLayerInput("#tst", "change", (layer, input) => {
+      layer.style = input.value;
+      restartDrawing(layer);
+    });
+    $("#tagain").onclick = () => {
+      const layer = state.layers[state.selectedLayer];
+      for (const other of state.layers)
+        if (other === layer || layer.groupId && other.groupId === layer.groupId)
+          restartDrawing(other);
+    };
     bindLayerInput("#tw", "input", (layer, input) => layer.lineWidth = +input.value);
     bindLayerInput("#tsharp", "change", (layer, input) => layer.sharp = input.checked);
     bindLayerInput("#tg", "input", (layer, input) => layer.glow = +input.value);
@@ -10468,6 +9883,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       layer.blendFixed = true;
     });
     bindLayerInput("#fit", "change", (layer, input) => layer.fit = input.value);
+    for (const k of ["a", "b"])
+      bindLayerInput(
+        "#t" + k,
+        "input",
+        (layer, input) => layer[k] = input.value === "" ? void 0 : Math.max(0, +input.value)
+      );
     $("#xs0").onclick = () => selectionBox() && transformSelection(scaleAbout(selectionCenter(), 1 / 1.1));
     $("#xs1").onclick = () => selectionBox() && transformSelection(scaleAbout(selectionCenter(), 1.1));
     $("#xr0").onclick = () => selectionBox() && transformSelection(rotationAbout(selectionCenter(), -Math.PI / 12));
@@ -10596,6 +10017,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#kbon").onchange = (event) => editSelected(
       (layer) => event.target.checked ? setBorderOrCreate(layer, {}) : layer.border = void 0
     );
+    $("#klst").onchange = (event) => editSelected((layer) => {
+      if (layer.kind !== "trazo") return;
+      layer.style = event.target.value;
+      restartDrawing(layer);
+    });
+    $("#klagain").onclick = () => selectedLayers().forEach(restartDrawing);
     $("#kbs").onchange = (event) => editSelected(
       (layer) => setBorderOrCreate(layer, {
         s: event.target.value
@@ -10630,8 +10057,17 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   function frame() {
     const t = advanceClock();
     drawPointerOnStage();
-    followShow();
     movePlayhead();
+    if (state.live && hasTiming())
+      for (const layer of state.layers) {
+        const v = timingOpacity(layer) > 0;
+        if (v && wasVisible.get(layer.id) === false) {
+          if (layer.kind === "video") layer.el.currentTime = 0;
+          if (layer.kind === "trazo" || layer.border) restartDrawing(layer);
+        }
+        wasVisible.set(layer.id, v);
+      }
+    else wasVisible.clear();
     drawLayerThumbs();
     for (const layer of state.layers)
       if (layer.old && layer.old.at && performance.now() - layer.old.at > 520) {
@@ -10642,15 +10078,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     for (const layer of layersAndParts())
       if (layer.kind === "mix") continue;
       else if (layer.on && layer.kind === "gen")
-        requestFrame(layer, state.live ? Math.max(0, showTime() - (layer.a || 0)) : t);
+        requestFrame(layer, state.live && hasTiming() ? Math.max(0, showTime() - (layer.a || 0)) : t);
       else if (layer.on && isGenerated(layer)) {
         const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
         layer.lastEffectTick = t;
         layer.effectTime = (layer.effectTime == null ? layer.kind === "trazo" ? 0 : t : layer.effectTime) + Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
-        if (layer.kind === "trazo") {
-          layer.reveal = state.layers.includes(layer) ? currentPose(layer)?.reveal ?? 0 : 1;
-          if (linesAreSettled(layer)) continue;
-        }
+        if (layer.kind === "trazo" && linesAreSettled(layer)) continue;
         drawEffect(layer, layer.effectTime);
         layer.drawing = (layer.drawing || 0) + 1;
       }

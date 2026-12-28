@@ -10,7 +10,6 @@ import { cycleContent } from '../layers/content.js';
 import { groupSelection, selectedLayers, ungroupSelection } from '../layers/groups.js';
 import { transformSelection } from '../layers/transform.js';
 import { toggleFullscreen } from '../projector/window.js';
-import { seek, setPlaying, showLength, showTime } from '../show/playback.js';
 import { togglePointer } from '../show/pointer.js';
 import { applyScene } from '../show/scenes.js';
 import { renderOverlay } from './overlay.js';
@@ -97,20 +96,6 @@ export function onKeyDown(event) {
     arrowup: [0, -1],
     arrowdown: [0, 1],
   }[k];
-  if (state.step === 'animate') {
-    if (k === ' ') {
-      event.preventDefault();
-      return $('#tlplay').click();
-    }
-    if (k === 'r' || k === 'home') return $('#tlstart').click();
-    if ((k === 'arrowleft' || k === 'arrowright') && event.target.type !== 'range') {
-      event.preventDefault();
-      setPlaying(false);
-      const by = (event.shiftKey ? 1 : 0.1) * (k === 'arrowleft' ? -1 : 1);
-      seek(Math.max(0, Math.min(showLength(), showTime() + by)));
-    }
-    if (k !== 'f') return;
-  }
   if (state.live && (k === 'arrowleft' || k === 'arrowright') && event.target.type !== 'range') {
     event.preventDefault();
     return cycleContent(k === 'arrowleft' ? -1 : 1);

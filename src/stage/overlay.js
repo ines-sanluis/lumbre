@@ -1,7 +1,6 @@
 /**
  * SVG drawn on top of the stage: handles and tool previews.
  */
-import { selectedLayers } from '../layers/groups.js';
 import { loupeCanvas, overlaySvg, stageEl } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -43,15 +42,11 @@ export function renderOverlay() {
     }
     return `<polygon points="${P.map((p) => canvasToStage(p[0], p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="2" pointer-events="none"/>`;
   };
-  if (!state.warping && state.step !== 'animate')
+  if (!state.warping || state.live)
     state.layers.forEach((layer, k) => {
       if (layer.on && !coversCanvas(layer) && (state.live || layer.poly || layer.round))
         h += out(layer, k === state.selectedLayer ? '#74e0b4' : '#a3b5b480');
     });
-  if (state.step === 'animate')
-    for (const layer of selectedLayers())
-      if (!coversCanvas(layer))
-        h += out(layer, '#74e0b4').replace('fill=', 'stroke-dasharray="6 5" fill=');
   if (runtime.dropTarget)
     h += out(runtime.dropTarget, '#ffc845').replace('stroke-width="2"', 'stroke-width="6"');
   if (!state.live) {

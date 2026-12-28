@@ -60,9 +60,6 @@ const mesh = () => {
 const show = `<path class="s" d="${STAR}" transform="translate(70 34)">${loop('opacity', '0;0;1;1;0')}</path>
   <path class="n" pathLength="1" d="M14 92c30-50 50 30 84 0s50-40 88-16">${loop('stroke-dashoffset', '1;1;0;0;1')}</path>`;
 
-/** Two bars of a timeline, and the line of the current second going over them. */
-const bars = `<rect class="v" x="12" y="30" width="150" height="22" rx="5"/><rect class="s" x="60" y="66" width="118" height="22" rx="5"/><path class="g" d="M0 8v104">${`<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" values="6 0;192 0"/>`}</path>`;
-
 const PAGES = [
   {
     title: () => tr('Lo que ves aquí es lo que sale en la pared'),
@@ -112,15 +109,7 @@ const PAGES = [
     art: () => scene(mesh(), mesh()),
   },
   {
-    title: () => tr('4. Anima cada capa'),
-    text: () =>
-      tr(
-        'Elige cómo entra, cómo se mueve y cómo sale cada cosa. Abajo tienes la línea de tiempo: arrastra una barra para decidir cuándo aparece y sus bordes para que dure más o menos.',
-      ),
-    art: () => scene(bars, show),
-  },
-  {
-    title: () => tr('5. Función'),
+    title: () => tr('4. Función'),
     text: () =>
       tr(
         'Desaparecen los puntos y las líneas de ayuda, y queda solo tu proyección. Desde ahí la empiezas de cero, apagas la luz o cambias de escena.',
@@ -220,7 +209,7 @@ export function openGuide(at = 0) {
 }
 
 /** Page of the guide about each step. */
-const PAGE_OF_STEP = { projector: 1, add: 2, fit: 3, animate: 5, show: 6 };
+const PAGE_OF_STEP = { projector: 1, add: 2, fit: 3, show: 5 };
 
 /** Opens the guide if this browser has never seen it. */
 export function openGuideOnFirstVisit() {

@@ -9,13 +9,12 @@ import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { selectGroup, selectedLayers } from '../layers/groups.js';
 import { coversCanvas, isEmptyZone } from '../layers/kinds.js';
-import { switchPointerOff } from '../show/pointer.js';
-import { seek, setPlaying } from '../show/playback.js';
 import { isProjectorReady } from '../projector/placement.js';
+import { switchPointerOff } from '../show/pointer.js';
 import { cancelTools } from '../tools/tools.js';
 import { render } from './render.js';
 
-const STEPS = ['projector', 'add', 'fit', 'animate', 'show'];
+const STEPS = ['projector', 'add', 'fit', 'show'];
 
 /** Opens a step. */
 export function setStep(step) {
@@ -23,14 +22,14 @@ export function setStep(step) {
   // The light pointer belongs to the step where it was switched on.
   if (state.pointer.on && step !== state.step) switchPointerOff();
   state.step = step;
-  state.live = step === 'show' || step === 'animate';
+  state.live = step === 'show';
   state.warping = step === 'fit';
   state.wall = 'show';
   state.blackout = false;
   state.editInside = false;
   loupeCanvas.hidden = true;
   if (step !== 'add') $('#ai').hidden = true;
-  if ((step === 'fit' || step === 'animate') && !selectedLayers().length) {
+  if (step === 'fit' && !selectedLayers().length) {
     // With a single thing on the canvas there is nothing to choose.
     const ids = new Set(state.layers.map((layer) => layer.groupId || layer.id));
     if (ids.size === 1) {
@@ -38,8 +37,6 @@ export function setStep(step) {
       else state.selectedLayer = 0;
     }
   }
-  if (state.live) seek(0);
-  if (!state.playing) setPlaying(true);
   if (step === 'show') {
     if (state.selectedLayer < 0)
       state.selectedLayer = state.layers.findIndex((layer) => !coversCanvas(layer));
@@ -58,7 +55,6 @@ export function renderSteps() {
     projector: isProjectorReady(),
     add: state.layers.some((layer) => !isEmptyZone(layer)),
     fit: runtime.fitted,
-    animate: state.layers.some((layer) => layer.anim || layer.a || layer.b),
   };
   document.body.dataset.step = state.step;
   $$('#nav button').forEach((b, i) => {
@@ -75,7 +71,7 @@ export function renderSteps() {
     ['#showp', 'show'],
   ])
     $(id).hidden = state.step !== step;
-  $('#lay').hidden = state.step === 'projector' || state.step === 'animate';
+  $('#lay').hidden = state.step === 'projector';
   // There is nothing to add while fitting.
   const library = state.step !== 'fit' && state.sideTab === 'library';
   $('#tablib').hidden = state.step === 'fit';
@@ -96,7 +92,6 @@ export function renderSteps() {
     $('#next').textContent = {
       add: tr('Siguiente: añadir'),
       fit: tr('Siguiente: ajustar'),
-      animate: tr('Siguiente: animar'),
       show: tr('Siguiente: función'),
     }[next];
 }

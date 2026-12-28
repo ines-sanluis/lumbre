@@ -15,13 +15,12 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 
 ## Cómo funciona
 
-Los cinco pasos de arriba enseñan solo lo que hace falta en cada momento. Puedes ir y volver cuando quieras.
+Los cuatro pasos de arriba enseñan solo lo que hace falta en cada momento. Puedes ir y volver cuando quieras.
 
 1. **Proyector**: abre su ventana, arrástrala al proyector y haz clic dentro. Si Chrome pide permiso para gestionar ventanas, acéptalo y se colocará sola. La pared muestra una rejilla: su borde es todo lo que puedes iluminar.
 2. **Añadir**: vídeos, imágenes, efectos y dibujos guardados. Hay dos tipos de herramientas: **Zonas**, huecos que rellenas, y **Dibujo**, trazos de luz.
 3. **Ajustar**: arrastra las cuatro esquinas mirando la pared y usa la **Malla** para relieves y curvas. Puedes mover los puntos en tu pantalla o directamente en la pared, y afinar con las flechas.
-4. **Animar**: elige cómo entra, cómo se mueve y cómo sale cada capa. La línea de tiempo de abajo muestra cuándo aparece cada cosa: arrastra una barra para moverla en el tiempo y sus bordes para recortarla. _Una tras otra_ lo ordena todo, o las capas del grupo elegido.
-5. **Función**: empieza la proyección, cambia de escena con las teclas numéricas o señala algo con el puntero de luz (tecla `L`).
+4. **Función**: empieza la proyección, cambia de escena con las teclas numéricas o señala algo con el puntero de luz (tecla `L`).
 
 ### Ver la pared en tu pantalla
 
@@ -33,7 +32,7 @@ Enciende **Luz blanca**, elige _Líneas_ o _A mano_ y dibuja en la ventana del p
 
 ### Líneas que se dibujan
 
-Para que una línea se dibuje una vez y se quede, elige la entrada **Se dibuja** en el paso **Animar**. Para que lo haga en bucle, cambia la animación de la línea en el paso **Añadir**.
+Elige una línea o un grupo entero y su animación: que se dibuje **una vez** y se quede, que se dibuje en bucle, una luz que corre, que lata o rayas en marcha. En la función, **Empezar desde el principio** la dibuja de nuevo.
 
 ### Varios dibujos en un proyecto
 

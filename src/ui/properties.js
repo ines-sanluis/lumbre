@@ -5,6 +5,7 @@ import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
+import { restartDrawing } from '../show/playback.js';
 import { contentFromValue } from '../layers/bulk.js';
 import { cycleContent, replaceContent } from '../layers/content.js';
 import { coversCanvas } from '../layers/kinds.js';
@@ -23,7 +24,6 @@ import {
   scaleAbout,
 } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
-import { setStep } from './steps.js';
 import { render } from './render.js';
 
 /** Connects an input to the selected layer, with one undo step per interaction. */
@@ -73,9 +73,18 @@ export const setBorderOrCreate = (layer, o) => {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
-  $('#goanim').onclick = () => setStep('animate');
   bindLayerInput('#op', 'input', (layer, input) => (layer.opacity = +input.value));
-  bindLayerInput('#tst', 'change', (layer, input) => (layer.style = input.value));
+  bindLayerInput('#tst', 'change', (layer, input) => {
+    layer.style = input.value;
+    restartDrawing(layer);
+  });
+  $('#tagain').onclick = () => {
+    const layer = state.layers[state.selectedLayer];
+    // Layers of the same group are usually one drawing.
+    for (const other of state.layers)
+      if (other === layer || (layer.groupId && other.groupId === layer.groupId))
+        restartDrawing(other);
+  };
   bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
   bindLayerInput('#tsharp', 'change', (layer, input) => (layer.sharp = input.checked));
   bindLayerInput('#tg', 'input', (layer, input) => (layer.glow = +input.value));
@@ -140,6 +149,12 @@ export function init() {
     layer.blendFixed = true;
   });
   bindLayerInput('#fit', 'change', (layer, input) => (layer.fit = input.value));
+  for (const k of ['a', 'b'])
+    bindLayerInput(
+      '#t' + k,
+      'input',
+      (layer, input) => (layer[k] = input.value === '' ? undefined : Math.max(0, +input.value)),
+    );
   $('#xs0').onclick = () =>
     selectionBox() && transformSelection(scaleAbout(selectionCenter(), 1 / 1.1));
   $('#xs1').onclick = () =>
