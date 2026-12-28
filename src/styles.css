@@ -141,6 +141,22 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.cd .cn {
+  width: 100%;
+  min-height: 0;
+  height: 30px;
+  margin: 3px 0 0;
+  padding: 2px 26px 2px 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 7px;
+  text-overflow: ellipsis;
+  background: no-repeat right 7px center / 14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3b5b4' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");
+}
 .cd .rm {
   position: absolute;
   right: 5px;
@@ -672,7 +688,7 @@ label.file.sm {
 }
 .cd .sw + .rm {
   top: auto;
-  bottom: 29px;
+  bottom: 39px;
 }
 .cd:hover .sw,
 .cd .sw:focus-visible {
@@ -886,6 +902,12 @@ body[data-step='show'] {
 }
 body[data-step='fit'] {
   grid-template-columns: 330px minmax(0, 1fr) 270px;
+}
+body[data-step='animate'] {
+  grid-template-columns: 330px minmax(0, 1fr);
+}
+body[data-step='animate'] #stage {
+  bottom: 262px;
 }
 body[data-step='projector'] {
   grid-template-columns: 380px minmax(0, 1fr);
@@ -1473,4 +1495,378 @@ body[data-step='fit'] #stage {
 }
 #grpb:disabled {
   display: none;
+}
+/* Timeline */
+#tl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 246px;
+  display: flex;
+  flex-direction: column;
+  background: var(--s1);
+  border-top: 1px solid var(--ln);
+}
+.tlh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+.tlh .sp {
+  flex: 1;
+}
+.tlh .ck {
+  margin: 0;
+}
+.tlh .in input {
+  width: 74px;
+  margin: 0;
+  padding: 4px 8px;
+}
+#tlplay {
+  background: var(--btn);
+  color: var(--ink);
+}
+#tlplay .pl {
+  fill: currentColor;
+}
+#tlplay:not(.playing) .pa,
+#tlplay.playing .pl {
+  display: none;
+}
+#tltime {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 58px;
+}
+#tlbody {
+  --name: 150px;
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 18px 10px 14px;
+  touch-action: pan-y;
+}
+.tlrow {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: center;
+  height: 36px;
+}
+.tlrow.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 24px;
+  background: var(--s1);
+}
+#tlruler {
+  position: relative;
+  height: 24px;
+  cursor: ew-resize;
+  border-bottom: 1px solid var(--ln);
+}
+#tlruler i {
+  position: absolute;
+  bottom: 0;
+  height: 9px;
+  padding-left: 5px;
+  border-left: 1px solid var(--mut);
+  font: 11px/9px system-ui;
+  color: var(--mut);
+  pointer-events: none;
+}
+.tlrow > button {
+  border: 0;
+  padding: 0 10px 0 0;
+  min-height: 30px;
+  display: block;
+  text-align: left;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tlrow.sel > button {
+  color: var(--tx);
+  font-weight: 700;
+}
+.tlrow {
+  position: relative;
+}
+.tgl + button {
+  padding-left: 20px;
+}
+.tlrow > button.tgl {
+  position: absolute;
+  left: -6px;
+  width: 24px;
+  padding: 0;
+  text-align: center;
+  z-index: 1;
+}
+.tlrow.inner > button {
+  padding-left: 32px;
+  font-size: 13px;
+}
+.tlrow.off {
+  opacity: 0.45;
+}
+.trk {
+  position: relative;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bg);
+}
+.bar {
+  --c: #74e0b4;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 10px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 34%, var(--s1));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent);
+  cursor: grab;
+}
+.bar.line {
+  --c: #ffc845;
+}
+.bar.open {
+  border-radius: 7px 0 0 7px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), #0006);
+}
+.sel .bar {
+  background: color-mix(in srgb, var(--c) 52%, var(--s1));
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.bar span {
+  position: absolute;
+  inset: 0 14px;
+  font-size: 12px;
+  line-height: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.bar .ramp {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #0f171999;
+  cursor: ew-resize;
+}
+/* Only the inner edge of a ramp can be grabbed; the rest moves the bar. */
+.bar .ramp.in {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.bar .ramp.out {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.bar .edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: ew-resize;
+}
+.bar .edge::after {
+  content: '';
+  position: absolute;
+  inset: 8px 3px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.edge.l {
+  left: 0;
+}
+.edge.r {
+  right: 0;
+}
+#tlhead {
+  --t: 0;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-height: 100%;
+  left: calc(14px + var(--name) + (100% - 32px - var(--name)) * var(--t));
+  width: 2px;
+  margin-left: -1px;
+  background: #ff6b86;
+  pointer-events: none;
+  z-index: 4;
+}
+#tlhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top: 9px solid #ff6b86;
+}
+#tlempty {
+  color: var(--mut);
+  text-align: center;
+  margin: 30px 0;
+}
+/* Animation panel */
+.agrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 10px 0 14px;
+}
+#abox button {
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 3px 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  justify-content: flex-start;
+}
+#abox button.on {
+  background: var(--s2);
+}
+#abox span {
+  width: 100%;
+  height: 38px;
+  border-radius: 6px;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#abox i {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: #ffc845;
+}
+#abox [data-anim='draw'] i {
+  width: 38px;
+  height: 12px;
+  border-radius: 0;
+  background: none;
+  border-bottom: 4px solid #ffc845;
+}
+/* At rest, each one already hints at what it does. */
+#abox [data-anim='fade'] i {
+  background: linear-gradient(90deg, transparent, #ffc845);
+}
+#abox [data-anim='grow'] i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  outline: 1.5px dashed #ffc845;
+  outline-offset: 4px;
+}
+#abox [data-part='out'] [data-anim='none'] i {
+  background: none;
+  border: 2px dashed #ffc84588;
+}
+#abox [data-part='out'] [data-anim='fade'] i {
+  background: linear-gradient(90deg, #ffc845, transparent);
+}
+#abox [data-anim='wipe'] i {
+  background: linear-gradient(90deg, #ffc845 50%, #ffc84533 50%);
+}
+#abox [data-anim='slide'] i {
+  box-shadow:
+    -9px 0 #ffc84566,
+    -18px 0 #ffc84533;
+}
+#abox [data-anim='float'] i {
+  box-shadow:
+    0 -6px #ffc84555,
+    0 6px #ffc84555;
+}
+#abox [data-anim='pulse'] i {
+  background: radial-gradient(#ffc845, #ffc84544);
+}
+#abox button:hover i,
+#abox button.on i {
+  animation: var(--k, none) 1.7s infinite ease-out;
+}
+#abox [data-part='out'] button i {
+  animation-direction: reverse !important;
+}
+#abox [data-anim='fade'] {
+  --k: k-fade;
+}
+#abox [data-anim='draw'],
+#abox [data-anim='wipe'] {
+  --k: k-wipe;
+}
+#abox [data-anim='grow'] {
+  --k: k-grow;
+}
+#abox [data-anim='slide'] {
+  --k: k-left;
+}
+#abox [data-anim='pulse'] {
+  --k: k-pulse;
+}
+#abox [data-anim='float'] {
+  --k: k-float;
+}
+@keyframes k-fade {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+}
+@keyframes k-wipe {
+  0% {
+    clip-path: inset(-9px 100% -9px 0);
+  }
+  60%,
+  100% {
+    clip-path: inset(-9px 0 -9px 0);
+  }
+}
+@keyframes k-grow {
+  0% {
+    scale: 0;
+  }
+  50% {
+    scale: 1;
+  }
+}
+@keyframes k-left {
+  0% {
+    translate: -60px;
+  }
+  50% {
+    translate: 0;
+  }
+}
+@keyframes k-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes k-float {
+  25% {
+    translate: 0 -7px;
+  }
+  75% {
+    translate: 0 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #abox button i {
+    animation: none !important;
+  }
 }

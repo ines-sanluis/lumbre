@@ -679,6 +679,7 @@ export function drawEffect(layer, t) {
       t,
       layer.glow ?? 1,
       layer.sharp,
+      layer.reveal ?? 1,
     );
   } else {
     ctx.globalCompositeOperation = 'lighter';

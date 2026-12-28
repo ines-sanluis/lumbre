@@ -9,6 +9,8 @@ import { renderScenes } from '../show/scenes.js';
 import { layoutStage } from '../stage/view.js';
 import { renderWarp } from '../tools/warp.js';
 import { renderProjectorInfo } from '../projector/window.js';
+import { renderAnimatePanel } from './animate-panel.js';
+import { renderTimeline } from './timeline.js';
 import { renderSteps } from './steps.js';
 import {
   renderBulk,
@@ -37,6 +39,8 @@ export function render() {
   renderLayer();
   renderTools();
   renderWarp();
+  renderAnimatePanel();
+  renderTimeline();
   renderShow();
   renderStageButtons();
   renderHint();

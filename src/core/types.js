@@ -50,6 +50,8 @@
  * @property {string} [text]
  * @property {number} [a]  Second of the show at which it appears.
  * @property {number} [b]  Second at which it leaves.
+ * @property {{in?: Ramp, loop?: Movement, out?: Ramp, g?: boolean}} [anim]  See
+ *   show/animation.js. With `g`, it moves around the center of its group.
  * @property {Point[]} [poly]  Polygon zones, in 0..1 of the quad.
  * @property {boolean} [round]  Elliptical zones.
  * @property {{w: number, h: number, s: BrushStroke[]}} [paint]  Zones painted by hand.
@@ -62,6 +64,9 @@
  * @property {boolean} [sharp]  Lines with square ends and pointed corners, not rounded.
  * @property {number} [glow]  Strength of the halo around lines, 0..1. Default 1; with 0, the
  *   light is exactly as wide as `lineWidth`.
+ *
+ * @typedef {{k: string, d: number}} Ramp  Kind of entrance or exit, and its seconds.
+ * @typedef {{k: string}} Movement  Kind of movement.
  *
  * @typedef {object} LightStyle
  * @property {string} c  Color.

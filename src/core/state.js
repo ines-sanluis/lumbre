@@ -11,9 +11,9 @@ export const state = {
   guide: null,
   layers: [],
   blockedAreas: [],
-  /** 'projector', 'add', 'fit' or 'show'. Change it with setStep(). */
+  /** 'projector', 'add', 'fit', 'animate' or 'show'. Change it with setStep(). */
   step: 'projector',
-  /** True in the show step. */
+  /** True in the animate and show steps, where time counts and nothing can be moved. */
   live: false,
   /** What the projector shows while setting up: 'show', 'grid' or 'white'. */
   wall: 'show',
@@ -30,6 +30,8 @@ export const state = {
   drawingZone: false,
   media: [],
   scenes: [],
+  /** Length of the show in seconds, or null to work it out, and whether it repeats. */
+  show: { len: null, loop: false },
   /** Right panel: 'layers' or 'library'. */
   sideTab: 'library',
   libraryTab: 0,

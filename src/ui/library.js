@@ -49,6 +49,7 @@ export function renderLibrary() {
       if (String(m.id).startsWith('fx:')) button.dataset.fx = m.kind;
       button.draggable = true;
       n.textContent = button.title = mediaName(m);
+      const isOwn = !String(m.id).startsWith('fx:');
       let v;
       if (m.kind === 'video') {
         v = m.el;
@@ -105,7 +106,8 @@ export function renderLibrary() {
           );
         }
       }
-      button.append(v, n);
+      button.append(v);
+      if (!isOwn) button.append(n);
       button.onclick = () => useContent(m);
       button.ondragstart = (event) => {
         runtime.draggedMedia = m;
@@ -117,6 +119,28 @@ export function renderLibrary() {
         renderOverlay();
       };
       row.append(button);
+      if (isOwn) {
+        const name = document.createElement('input');
+        name.className = 'cn';
+        name.maxLength = 60;
+        name.value = mediaName(m);
+        name.title = tr('Haz clic para cambiar el nombre');
+        name.setAttribute('aria-label', tr('Nombre') + ': ' + mediaName(m));
+        name.onkeydown = (event) => {
+          if (event.key === 'Escape') name.value = mediaName(m);
+          if (event.key === 'Enter' || event.key === 'Escape') name.blur();
+          event.stopPropagation();
+        };
+        name.onfocus = () => name.select();
+        name.onchange = () => {
+          m.name = name.value.trim() || m.name;
+          // Layers without a name of their own show this one.
+          runtime.libraryKey = null;
+          render();
+          scheduleSave();
+        };
+        row.append(name);
+      }
       {
         const w = document.createElement('button');
         w.className = 'sw';

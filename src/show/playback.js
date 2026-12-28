@@ -5,45 +5,47 @@ import { $ } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { render } from '../ui/render.js';
+import { poseAt, rampsOf, startOf } from './animation.js';
 
-/** True when some visible layer has a start or end time. */
-export const hasTiming = () => state.layers.some((layer) => layer.on && (layer.a || layer.b));
+/** Seconds left after the last thing that happens, when nobody has set a length. */
+const REST_SECONDS = 2;
 
-/** Length of the show loop in seconds. */
-export function showLength() {
-  return Math.max(
-    1,
+/** Length of the show in seconds: the one chosen, or enough for everything. */
+export const showLength = () =>
+  state.show.len ||
+  Math.max(
+    10,
     ...state.layers
       .filter((layer) => layer.on)
-      .map(
-        (layer) =>
-          layer.b ||
-          (layer.a || 0) + (layer.kind === 'video' ? layer.el.duration || 10 : layer.dur || 10),
-      ),
-  );
-}
-
-/** False when something is drawn once and has to stay. */
-export const showLoops = () =>
-  !state.layers.some(
-    (layer) => layer.on && (layer.style === 'unavez' || layer.border?.s === 'unavez'),
+      .map((layer) =>
+        Math.ceil(
+          Math.max(
+            layer.b || 0,
+            startOf(layer) + rampsOf(layer)[0] + REST_SECONDS,
+            startOf(layer) + (layer.kind === 'video' ? layer.el?.duration || 0 : layer.dur || 0),
+          ),
+        ),
+      )
+      .filter(isFinite),
   );
 
-/** Second of the show, going back to 0 at the end if it loops. */
-export const showTime = () => (showLoops() ? runtime.playhead % showLength() : runtime.playhead);
+/** Second of the show, going back to 0 at the end if it repeats. */
+export const showTime = () =>
+  state.show.loop ? runtime.playhead % showLength() : runtime.playhead;
 
-/**
- * Fade factor (0..1) from the layer's start and end times. Only applies in the Show
- * step.
- */
-export function timingOpacity(layer) {
-  if (!state.live || !(layer.a || layer.b)) return 1;
-  const t = showTime(),
-    a = layer.a || 0,
-    b = layer.b || 1e9;
-  if (t < a || t >= b) return 0;
-  return Math.min(1, a ? (t - a) / 0.4 : 1, (b - t) / 0.4);
-}
+/** Whole and still, as everything looks while setting up. */
+const STILL = {
+  opacity: 1,
+  scale: 1,
+  dx: 0,
+  dy: 0,
+  reveal: 1,
+  wipe: 1,
+  box: [0, 0, 0, 0],
+};
+
+/** How a layer looks right now, or null if it is not there. */
+export const currentPose = (layer) => (state.live ? poseAt(layer, showTime()) : STILL);
 
 /** Layers plus the parts of merged pieces. */
 export const layersAndParts = () =>
@@ -79,18 +81,47 @@ export function restartDrawing(layer) {
   layer.borderStart = runtime.playhead;
 }
 
-/** Whether each timed layer was visible in the previous frame. */
-export const wasVisible = new Map();
+/** Goes to a second of the show. */
+export function seek(t) {
+  runtime.playhead = t;
+  lastShowTime = t;
+  for (const layer of layersAndParts()) {
+    if (layer.kind === 'video') {
+      const into = Math.max(0, t - startOf(layer)),
+        length = layer.el.duration;
+      layer.el.currentTime = length ? into % length : 0;
+    }
+    restartDrawing(layer);
+  }
+}
+
+/** Whether each layer was there in the previous frame, and when that was. */
+const wasThere = new Map();
+let lastShowTime = 0;
+
+/** Starts videos and borders when their layer appears. Called on every frame. */
+export function followShow() {
+  if (!state.live) return wasThere.clear();
+  const t = showTime();
+  // The show has started again.
+  if (t < lastShowTime - 0.05) seek(t);
+  lastShowTime = t;
+  for (const layer of state.layers) {
+    const there = !!currentPose(layer);
+    if (there && wasThere.get(layer.id) === false) {
+      if (layer.kind === 'video') layer.el.currentTime = 0;
+      restartDrawing(layer);
+    }
+    wasThere.set(layer.id, there);
+  }
+}
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   $('#gop').oninput = (event) => (state.brightness = +event.target.value);
   $('#play').onclick = () => setPlaying(!state.playing);
   $('#start').onclick = () => {
-    runtime.playhead = 0;
-    wasVisible.clear();
-    layersAndParts().forEach(restartDrawing);
-    allVideos().forEach((v) => (v.currentTime = 0));
+    seek(0);
     state.blackout = false;
     setPlaying(true);
   };

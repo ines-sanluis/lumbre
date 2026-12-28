@@ -7,7 +7,11 @@ import { hasOwnColor } from '../layers/kinds.js';
 import { layerMap } from '../layers/mesh.js';
 import { quadAspect } from '../math/geometry.js';
 import { blockedAreasMask, drawZoneMask, fitScale } from './masks.js';
-import { timingOpacity } from '../show/playback.js';
+import { applyPose } from '../show/animation.js';
+import { currentPose } from '../show/playback.js';
+
+/** Pose of something that is not animated. */
+const WHOLE = { opacity: 1, scale: 1, dx: 0, dy: 0, wipe: 1, box: [0, 0, 0, 0] };
 
 /** WebGL compositor. Draws every layer as a warped mesh, back to front, on one canvas. */
 export class Renderer {
@@ -30,14 +34,14 @@ export class Renderer {
       p,
       sh(
         gl.VERTEX_SHADER,
-        'attribute vec2 a,u,m;varying vec2 U,M;void main(){U=u;M=m;gl_Position=vec4(a,0.,1.);}',
+        'attribute vec2 a,u,m;attribute float r;varying vec2 U,M;varying float R;void main(){U=u;M=m;R=r;gl_Position=vec4(a,0.,1.);}',
       ),
     );
     gl.attachShader(
       p,
       sh(
         gl.FRAGMENT_SHADER,
-        'precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}',
+        'precision mediump float;varying vec2 U,M;varying float R;uniform float h;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r*(1.-smoothstep(h-.06,h,R));c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}',
       ),
     );
     gl.linkProgram(p);
@@ -56,10 +60,10 @@ export class Renderer {
     this.cnt = ix.length;
     this.vb = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
-    ['a', 'u', 'm'].forEach((n, i) => {
+    ['a', 'u', 'm', 'r'].forEach((n, i) => {
       const l = gl.getAttribLocation(p, n);
       gl.enableVertexAttribArray(l);
-      gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 24, i * 8);
+      gl.vertexAttribPointer(l, n === 'r' ? 1 : 2, gl.FLOAT, false, 28, i * 8);
     });
     gl.uniform1i(gl.getUniformLocation(p, 'T'), 0);
     gl.uniform1i(gl.getUniformLocation(p, 'K'), 1);
@@ -69,6 +73,7 @@ export class Renderer {
     this.ut = gl.getUniformLocation(p, 't');
     this.uw = gl.getUniformLocation(p, 'w');
     this.uz = gl.getUniformLocation(p, 'z');
+    this.uh = gl.getUniformLocation(p, 'h');
     gl.uniform1i(gl.getUniformLocation(p, 'Z'), 2);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -89,7 +94,7 @@ export class Renderer {
       new Uint8Array([255, 255, 255, 255]),
     );
     this.mv = -1;
-    this.v = new Float32Array((N + 1) * (N + 1) * 6);
+    this.v = new Float32Array((N + 1) * (N + 1) * 7);
   }
   tex() {
     const gl = this.gl,
@@ -104,9 +109,34 @@ export class Renderer {
       gl.texParameteri(gl.TEXTURE_2D, a, b);
     return t;
   }
+  /** Sends the grid of a layer, bent by its mesh and moved by its animation. */
+  place(layer, map, pose) {
+    const { gl, N, v } = this,
+      project = layerMap(layer);
+    if (!project) return false;
+    const [left, , right] = pose.box,
+      width = right - left || 1;
+    let q = 0;
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const at = project(i / N, j / N),
+          [x, y] = applyPose(pose, at[0], at[1]),
+          e = map(x, y);
+        v[q++] = e[0] * 2 - 1;
+        v[q++] = 1 - e[1] * 2;
+        v[q++] = i / N;
+        v[q++] = j / N;
+        v[q++] = x / state.canvasWidth;
+        v[q++] = y / state.canvasHeight;
+        // Where the edge that uncovers it passes, from left to right.
+        v[q++] = (at[0] - left) / width;
+      }
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+    gl.uniform1f(this.uh, pose.wipe < 1 ? pose.wipe * 1.06 : 1e6);
+    return true;
+  }
   draw(map, gain, items = state.layers, plain = false) {
-    const gl = this.gl,
-      N = this.N;
+    const { gl } = this;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -123,8 +153,9 @@ export class Renderer {
       now = performance.now();
     for (const layer of items) {
       if (!isShown(layer)) continue;
-      const vz = timingOpacity(layer);
-      if (vz <= 0) continue;
+      // The parts of a merged piece have no times of their own.
+      const pose = plain ? WHOLE : currentPose(layer);
+      if (!pose || pose.opacity <= 0 || pose.scale === 0) continue;
       let zt = this.wt;
       if (layer.poly || layer.round || layer.paint) {
         const k = 'z' + layer.id + '.' + (layer.paintVersion || 0);
@@ -150,7 +181,7 @@ export class Renderer {
         if (
           k <= 0 ||
           (src === layer && !layer.ready) ||
-          (src.kind === 'vacia' && (state.live || plain))
+          (src.kind === 'vacia' && (state.step === 'show' || plain))
         )
           continue;
         const key = layer.id + '|' + src.contentVersion;
@@ -182,23 +213,8 @@ export class Renderer {
         gl.uniform1f(this.uz, quadAspect(layer.quad));
         const fs = fitScale(layer, src);
         gl.uniform2f(this.us, fs[0], fs[1]);
-        const project = layerMap(layer);
-        if (!project) continue;
-        const v = this.v;
-        let q = 0;
-        for (let j = 0; j <= N; j++)
-          for (let i = 0; i <= N; i++) {
-            const [x, y] = project(i / N, j / N),
-              e = map(x, y);
-            v[q++] = e[0] * 2 - 1;
-            v[q++] = 1 - e[1] * 2;
-            v[q++] = i / N;
-            v[q++] = j / N;
-            v[q++] = x / state.canvasWidth;
-            v[q++] = y / state.canvasHeight;
-          }
-        gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
-        gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
+        if (!this.place(layer, map, pose)) continue;
+        gl.uniform1f(this.uo, layer.opacity * pose.opacity * k * groupOpacity(layer));
         gl.uniform1f(
           this.ub,
           {
@@ -226,23 +242,8 @@ export class Renderer {
         gl.uniform4f(this.ut, 0, 0, 0, 0);
         gl.uniform4f(this.uw, 0, 0, 1, 0);
         gl.uniform1f(this.uz, 1);
-        const project = layerMap(layer);
-        if (project) {
-          const v = this.v;
-          let q = 0;
-          for (let j = 0; j <= N; j++)
-            for (let i = 0; i <= N; i++) {
-              const [x, y] = project(i / N, j / N),
-                e = map(x, y);
-              v[q++] = e[0] * 2 - 1;
-              v[q++] = 1 - e[1] * 2;
-              v[q++] = i / N;
-              v[q++] = j / N;
-              v[q++] = x / state.canvasWidth;
-              v[q++] = y / state.canvasHeight;
-            }
-          gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
-          gl.uniform1f(this.uo, layer.opacity * vz * groupOpacity(layer));
+        if (this.place(layer, map, pose)) {
+          gl.uniform1f(this.uo, layer.opacity * pose.opacity * groupOpacity(layer));
           gl.uniform1f(this.ub, 1);
           gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
         }

@@ -44,6 +44,13 @@ export function togglePointer() {
   render();
 }
 
+/** Turns the light pointer off without redrawing the interface. */
+export function switchPointerOff() {
+  state.pointer.on = false;
+  trail.src = null;
+  trail.T = [];
+}
+
 /** Draws the light pointer: soft spotlight, ring or trail. */
 export function drawPointer(ctx, P, r, col, sty) {
   if (!P.length) return;

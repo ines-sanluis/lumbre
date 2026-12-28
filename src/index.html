@@ -11,7 +11,8 @@
       <h1>Lumbre <small>%VERSION%</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
-        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
+        ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Animar</span></button
+        ><button><i>5</i><span>Función</span></button>
       </nav>
       <span class="sp"></span>
       <button class="sm" id="pchip" title="Estado del proyector"></button>
@@ -152,6 +153,24 @@
         </ul>
         <button class="sm" data-guide>Ver cómo se hace</button>
       </div>
+      <div id="panim" class="panel" hidden>
+        <h2>Anima cada capa</h2>
+        <p id="awho" class="note"></p>
+        <div id="abox">
+          <h3>Al aparecer</h3>
+          <div class="agrid" data-part="in"></div>
+          <h3>Mientras está</h3>
+          <div class="agrid" data-part="loop"></div>
+          <h3>Al final</h3>
+          <div class="agrid" data-part="out"></div>
+        </div>
+        <h3 id="asort">Ordenarlas todas</h3>
+        <div class="two">
+          <button class="sm" id="aseq">Una tras otra</button
+          ><button class="sm" id="aall">Todas a la vez</button>
+        </div>
+        <button class="sm" data-guide style="margin-top: 16px">Ver cómo se hace</button>
+      </div>
       <div id="showp" hidden>
         <h2>¡Función!</h2>
         <p id="stxt"></p>
@@ -284,6 +303,29 @@
           </div>
         </div>
       </div>
+      <section id="tl" aria-label="Línea de tiempo" hidden>
+        <div class="tlh">
+          <button class="ic" id="tlstart" aria-label="Volver al principio">
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z" /></svg></button
+          ><button class="ic" id="tlplay">
+            <svg viewBox="0 0 24 24">
+              <path class="pl" d="M7 4.500l12 7.500-12 7.500z" />
+              <path class="pa" d="M8 5v14M16 5v14" />
+            </svg></button
+          ><output id="tltime"></output><span class="sp"></span
+          ><label class="ck"><input type="checkbox" id="tlloop" />Repetir al terminar</label
+          ><label class="in">Duración (s)<input type="number" id="tllen" min="1" step="1" /></label>
+        </div>
+        <div id="tlbody">
+          <div class="tlrow head">
+            <span></span>
+            <div id="tlruler"></div>
+          </div>
+          <div id="tlrows"></div>
+          <p id="tlempty">Aún no hay nada que animar. Añade algo en el paso 2.</p>
+          <div id="tlhead"></div>
+        </div>
+      </section>
       <div id="ai" hidden>
         <div class="row" style="justify-content: space-between; margin-bottom: 8px">
           <b>Pedir a Claude</b
@@ -490,12 +532,10 @@
                   <option value="fija">Fija</option>
                   <option value="corre">Luz que corre</option>
                   <option value="dibuja">Se dibuja sola, en bucle</option>
-                  <option value="unavez">Se dibuja una vez y se queda</option>
+
                   <option value="late">Late</option>
                   <option value="raya">Discontinua en marcha</option>
                 </select></label
-              ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
-                Dibujar otra vez</button
               ><label class="fl"
                 >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
               ><label class="fl"
@@ -576,17 +616,7 @@
               </select></label
             >
           </details>
-          <details class="sec" id="s4">
-            <summary>Tiempo</summary>
-            <div class="two">
-              <label class="fl"
-                >Aparece (s)<input type="number" id="ta" min="0" step=".5" placeholder="0" /></label
-              ><label class="fl"
-                >Se va (s)<input type="number" id="tb" min="0" step=".5" placeholder="nunca"
-              /></label>
-            </div>
-            <p>Los tiempos solo cuentan en la función.</p>
-          </details>
+          <button class="full" id="goanim" style="margin-top: 12px">Animar esta capa</button>
         </div>
       </div>
     </section>

@@ -23,9 +23,9 @@ export async function dragCanvas(page, from, to) {
   await page.mouse.up();
 }
 
-const STEPS = ['projector', 'add', 'fit', 'show'];
+const STEPS = ['projector', 'add', 'fit', 'animate', 'show'];
 
-/** Opens one of the four steps. */
+/** Opens one of the five steps. */
 export const openStep = (page, step) =>
   page.locator('#nav button').nth(STEPS.indexOf(step)).click();
 

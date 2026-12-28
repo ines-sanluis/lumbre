@@ -10,12 +10,23 @@ import { addAnimation, importMedia, mediaById, mediaRegistry } from '../media/li
 import { setCanvasSize } from '../projector/canvas.js';
 import { setGuide } from '../projector/guide-photo.js';
 import { render } from '../ui/render.js';
+import { modernizeLayer } from '../show/animation.js';
 import { convertPhotoProject } from './convert.js';
 import { PROJECT_VERSION, renameOldFields } from './migrate.js';
 
 /** Returns the project in the current format, whatever its version. */
-const upgradeProject = async (project) =>
-  (project.v ?? 0) >= PROJECT_VERSION ? project : convertPhotoProject(renameOldFields(project));
+async function upgradeProject(saved) {
+  const project =
+      (saved.v ?? 0) >= PROJECT_VERSION ? saved : await convertPhotoProject(renameOldFields(saved)),
+    // Before there was a timeline, shows with times repeated unless something was drawn once.
+    show = project.show ?? {
+      len: null,
+      loop:
+        project.items.some((item) => item.a || item.b) &&
+        !project.items.some((item) => item.style === 'unavez'),
+    };
+  return { ...project, show, items: project.items.map(modernizeLayer) };
+}
 
 /** Encodes a blob as a data URL. */
 export const blobToDataUrl = (b) =>
@@ -52,6 +63,7 @@ export const serializeProject = () => ({
   masks: state.blockedAreas,
   groups: state.groups,
   scenes: state.scenes,
+  show: state.show,
   autoB: state.defaultBorder,
   media: state.media.map(({ id, kind, name, blob, code, dur, ...m }) =>
     kind === 'mix'
@@ -109,6 +121,7 @@ export async function restoreProject(saved) {
     state.guide = null;
     if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
     state.blockedAreas = o.masks || [];
+    state.show = { ...o.show };
     if (o.media) {
       state.groups = o.groups || [];
       runtime.nextId =

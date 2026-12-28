@@ -15,12 +15,13 @@ Lumbre is a single HTML file. There is nothing to install and no account, and yo
 
 ## How it works
 
-The four steps at the top show only what each moment needs. You can go back and forth at any time.
+The five steps at the top show only what each moment needs. You can go back and forth at any time.
 
 1. **Projector**: open its window, drag it to the projector and click inside. If Chrome asks to manage windows, allow it and the window goes there by itself. The wall shows a grid whose border is everything you can light up.
 2. **Add**: videos, pictures, effects and saved drawings. The tools come in two kinds: **Zones**, areas you fill, and **Drawing**, strokes of light.
 3. **Fit**: drag the four corners while you look at the wall, then use the **Mesh** for reliefs and curves. You can drag the points on your screen or directly on the wall, and nudge them with the arrow keys.
-4. **Show**: play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).
+4. **Animate**: choose how each layer comes in, moves and leaves. The timeline below shows when each thing appears: drag a bar to move it in time, and its edges to trim it. _One after another_ arranges everything, or the layers of the selected group.
+5. **Show**: play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).
 
 ### See the wall on your screen
 
@@ -38,6 +39,8 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Zones** in any shape: rectangles, circles, stars, free corners, or painted with a brush.
 - **25 built-in effects** and text: fire, rain, northern lights, neon outlines and more. They adapt to the shape of the zone.
 - **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, which can be fitted on its own.
+- **Names of your own** for everything you upload, in the library.
+- **Animations per layer** with a timeline: fade, draw, uncover, grow, slide in, pulse and float.
 - **Lines that draw themselves**, over and over or just once and then stay lit.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.
 - **Layers** with order, groups, blending, tint, timing, and merging into a reusable piece.
