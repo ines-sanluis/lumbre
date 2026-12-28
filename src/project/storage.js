@@ -21,7 +21,7 @@ async function upgradeProject(saved) {
   return { ...project, items: project.items.map(withLineStyle) };
 }
 
-/** Version 2.4 kept "drawn once" as an animation of the layer instead of a line style. */
+/** An earlier version kept "drawn once" as an animation of the layer instead of a line style. */
 const withLineStyle = (item) =>
   item.kind === 'trazo' && item.anim?.in?.k === 'draw'
     ? { ...item, style: 'unavez', speed: DRAWING_SECONDS / item.anim.in.d }
