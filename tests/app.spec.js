@@ -448,7 +448,6 @@ test('walks through the four steps', async ({ page, context }) => {
   const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
   await expect(page.locator('#pk2')).toHaveClass(/ok/);
   await projector.setViewportSize({ width: 1280, height: 720 });
-  await projector.click('#i');
   await expect(page.locator('#pk3')).toHaveClass(/ok/);
   // The wall shows the numbered grid: its first corner is pink.
   const [[r, , b]] = await pixels(projector, [[20, 20]]);

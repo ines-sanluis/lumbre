@@ -63,10 +63,6 @@ export const EN = {
   'Animación de Claude': 'Claude animation',
   'Feliz Navidad': 'Merry Christmas',
   Proyector: 'Projector',
-  '1. Arrastra esta ventana al proyector': '1. Drag this window to the projector',
-  '2. Haz clic aquí para la pantalla completa': '2. Click here to go full screen',
-  'Si ya la ves en la pared, solo falta el clic.':
-    'If you can already see it on the wall, just click.',
   'No puedo abrir esa foto. Si es HEIC del iPhone, ábrela en Vista Previa y expórtala como JPEG.':
     "That photo won't open. If it's an iPhone HEIC, open it in Preview and export it as JPEG.",
   'Este navegador no tiene WebGL activado. Prueba con Chrome.':
@@ -327,7 +323,6 @@ export const EN = {
     'Everything in this project will be deleted. Start over?',
   'Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.':
     'Done: what you see is exactly what the projector covers. Draw on top.',
-  'Falta la pantalla completa': 'Not full screen yet',
   'Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.':
     'Look at the wall and drag the points. Use the arrow keys for small steps.',
   'Aquí aparecerá todo lo que añadas. Lo de arriba tapa lo de abajo.':
@@ -419,8 +414,6 @@ export const EN = {
   'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arrástrala hasta que salga por el lado del proyector y haz clic dentro.':
     "The projector works, but Lumbre's window is still on your computer. Drag it until it comes out on the projector's side and click inside it.",
   'No encuentro la ventana del proyector': 'I cannot find the projector window',
-  'Puede estar detrás de otra. Ciérrala con el botón del paso 1 y ábrela de nuevo: tu trabajo no se pierde.':
-    'It may be behind another one. Close it with the button in step 1 and open it again: your work is not lost.',
   'Se ve más pequeño que la pantalla del proyector': "It looks smaller than the projector's screen",
   'Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.':
     'It is not full screen: click the projector window and press F. If the edges are cut off, look for “overscan” in the projector menu and set it to 0.',
@@ -463,4 +456,32 @@ export const EN = {
     'This zone is empty: choose what to fill it with in the library.',
   'Capas y biblioteca': 'Layers and library',
   'Añadir dibujo': 'Add drawing',
+  'Lleva la ventana al proyector': 'Move the window to the projector',
+  'Está en tu ordenador': 'It is on your computer',
+  'Falta un clic en el proyector': 'Click on the projector',
+  'Proyector en una ventana': 'Projector in a window',
+  'Se ha abierto en la pantalla del ordenador. Pulsa Esc en ella y arrástrala.':
+    "It has filled your computer's screen. Press Esc there and drag it.",
+  'Ahora haz clic dentro de ella. En Mac puede hacer falta un segundo clic.':
+    'Now click inside it. On a Mac you may need to click twice.',
+  'Llena la pantalla del proyector.': "It fills the projector's screen.",
+  'Arrastra esta ventana al proyector': 'Drag this window to the projector',
+  'Cógela por la barra de arriba y sácala por un lado de la pantalla. Haz clic aquí solo cuando la veas en la pared.':
+    'Grab it by its top bar and take it past the edge of the screen. Click here only once you see it on the wall.',
+  'Esta es la pantalla de tu ordenador': "This is your computer's screen",
+  'Pulsa Esc y arrastra la ventana hasta el proyector.':
+    'Press Esc and drag the window to the projector.',
+  'Haz clic aquí': 'Click here',
+  'La ventana llenará el proyector. Si no pasa nada, haz clic otra vez.':
+    'The window will fill the projector. If nothing happens, click again.',
+  'Seguir así, sin llenar el proyector': 'Carry on like this, without filling the projector',
+  Archivo: 'File',
+  'Si Chrome pide permiso para gestionar ventanas, acéptalo y la llevará él.':
+    'If Chrome asks to manage windows, allow it and it will do the moving for you.',
+  'Al poner la pantalla completa se me apaga la otra pantalla':
+    'Going full screen turns my other screen black',
+  'Pasa en Mac con un ajuste desactivado. En Ajustes del Sistema, Escritorio y Dock, activa «Las pantallas tienen espacios separados», cierra la sesión y vuelve a entrar.':
+    'On a Mac, this happens when a setting is off. In System Settings, Desktop & Dock, turn on “Displays have separate Spaces”, then log out and back in.',
+  'Puede estar detrás de otra. Ciérrala con el botón del paso 1 y ábrela de nuevo: tu trabajo no se pierde. Si Chrome está a pantalla completa, sal antes.':
+    'It may be behind another one. Close it with the button in step 1 and open it again: your work is not lost. If Chrome is in full screen, leave it first.',
 };

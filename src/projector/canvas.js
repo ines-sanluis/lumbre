@@ -5,6 +5,9 @@
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { bakeLines } from '../layers/bake.js';
+import { coversCanvas } from '../layers/kinds.js';
+import { linePoints } from '../layers/transform.js';
+import { rectQuad } from '../math/geometry.js';
 import { resizeEffectCanvas } from '../layers/content.js';
 import { rebuildGuide } from './guide-photo.js';
 
@@ -18,17 +21,34 @@ export function setCanvasSize(w, h) {
   state.maskVersion++;
 }
 
-/** Gives the canvas the shape of the projector, keeping everything whole and centered. */
+/** How far from the center, sideways, the content reaches. */
+function contentReach() {
+  const half = state.canvasWidth / 2;
+  return Math.max(
+    1,
+    ...state.layers
+      .filter((layer) => !coversCanvas(layer) || layer.kind === 'trazo')
+      .flatMap((layer) => (layer.kind === 'trazo' ? linePoints(layer) : layer.quad))
+      // What was already outside does not count.
+      .map(([x]) => Math.min(half, Math.abs(x - half))),
+  );
+}
+
+/**
+ * Gives the canvas the shape of the projector. Everything stays centered and at the same
+ * size, unless it would no longer fit.
+ */
 export function fitCanvasTo(aspect) {
   const from = [state.canvasWidth, state.canvasHeight],
     to = [Math.round(CANVAS_HEIGHT * aspect), CANVAS_HEIGHT];
   if (!(aspect > 0.3 && aspect < 6) || (Math.abs(from[0] - to[0]) < 6 && from[1] === to[1]))
     return false;
-  const scale = Math.min(to[0] / from[0], to[1] / from[1]),
+  const scale = Math.min(1, to[0] / 2 / contentReach()),
     move = (p) => [0, 1].map((k) => (p[k] - from[k] / 2) * scale + to[k] / 2);
   setCanvasSize(...to);
   for (const layer of state.layers) {
     if (layer.kind === 'trazo') Object.assign(layer, bakeLines(layer, move, { from, to, scale }));
+    else if (coversCanvas(layer)) layer.quad = rectQuad(0, 0, ...to);
     else layer.quad = layer.quad.map(move);
     resizeEffectCanvas(layer);
   }

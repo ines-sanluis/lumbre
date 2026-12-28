@@ -9,7 +9,7 @@ import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { selectGroup, selectedLayers } from '../layers/groups.js';
 import { coversCanvas, isEmptyZone } from '../layers/kinds.js';
-import { isProjectorFullscreen } from '../projector/window.js';
+import { isProjectorReady } from '../projector/placement.js';
 import { cancelTools } from '../tools/tools.js';
 import { render } from './render.js';
 
@@ -49,7 +49,7 @@ export const showWorkspace = () => state.step === 'projector' && setStep('add');
 /** Step bar, and the panel of the current step. */
 export function renderSteps() {
   const done = {
-    projector: isProjectorFullscreen(),
+    projector: isProjectorReady(),
     add: state.layers.some((layer) => !isEmptyZone(layer)),
     fit: runtime.fitted,
   };

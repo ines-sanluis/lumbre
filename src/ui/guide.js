@@ -134,9 +134,15 @@ const problems = () => [
     ),
   ],
   [
+    tr('Al poner la pantalla completa se me apaga la otra pantalla'),
+    tr(
+      'Pasa en Mac con un ajuste desactivado. En Ajustes del Sistema, Escritorio y Dock, activa «Las pantallas tienen espacios separados», cierra la sesión y vuelve a entrar.',
+    ),
+  ],
+  [
     tr('No encuentro la ventana del proyector'),
     tr(
-      'Puede estar detrás de otra. Ciérrala con el botón del paso 1 y ábrela de nuevo: tu trabajo no se pierde.',
+      'Puede estar detrás de otra. Ciérrala con el botón del paso 1 y ábrela de nuevo: tu trabajo no se pierde. Si Chrome está a pantalla completa, sal antes.',
     ),
   ],
   [

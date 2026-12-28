@@ -56,8 +56,12 @@ export async function openProjector(page, context, width, height) {
   await openStep(page, 'projector');
   const [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
   await projector.setViewportSize({ width, height });
-  await projector.click('#i');
+  // Emulating a size also emulates a screen of that size, so there is nothing to click.
+  await expect(projector.locator('#i')).toBeHidden();
   await expect(page.locator('#pchip')).toHaveText(`Projector ${width}×${height}`);
+  await expect
+    .poll(() => page.evaluate(() => lumbre.state.canvasWidth))
+    .toBe(Math.round((1080 * width) / height));
   await openStep(page, 'add');
   return projector;
 }

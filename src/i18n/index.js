@@ -5,7 +5,6 @@
 import { $$ } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { EN } from './en.js';
-import { introHtml } from '../projector/window.js';
 import { render } from '../ui/render.js';
 
 export let language = 'es';
@@ -47,11 +46,6 @@ export function setLanguage(l) {
     b.setAttribute('aria-pressed', b.dataset.l === l);
   });
   $$('button.ic[aria-label],#zm button').forEach((b) => (b.title = b.getAttribute('aria-label')));
-  const i =
-    runtime.projectorWindow &&
-    !runtime.projectorWindow.closed &&
-    runtime.projectorWindow.document.getElementById('i');
-  if (i) i.innerHTML = introHtml();
   render();
 }
 

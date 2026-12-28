@@ -35,7 +35,7 @@ The canvas **is** the projector's screen. A position on it is a fixed position o
 
 `canvasToStage` and `eventToCanvas` in [stage/view.js](../src/stage/view.js) convert between the first two. `eventToCanvas` also takes events from the projector window, which is why everything can be dragged on the wall: both windows share the same handlers ([stage/pointer.js](../src/stage/pointer.js)), and the handles are the same SVG.
 
-When the projector goes full screen, the canvas takes its shape ([projector/canvas.js](../src/projector/canvas.js)).
+[projector/placement.js](../src/projector/placement.js) knows on which screen the projector window is and what it still needs. When it fills the projector and its size settles, the canvas takes its shape ([projector/canvas.js](../src/projector/canvas.js)). Until then, the canvas is shown whole, never stretched.
 
 ## Fitting to the wall
 

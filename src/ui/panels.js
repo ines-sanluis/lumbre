@@ -20,7 +20,7 @@ import { layersToMerge } from '../layers/merge.js';
 import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
-import { isProjectorOpen } from '../projector/window.js';
+import { isProjectorOpen } from '../projector/placement.js';
 import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { warpHint } from '../tools/warp.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';

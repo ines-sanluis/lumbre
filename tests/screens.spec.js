@@ -1,0 +1,133 @@
+/**
+ * The projector window with a real second screen, which Chrome can simulate: a laptop of
+ * 1440×900 and, to its right, a projector of 1920×1080.
+ */
+import { chromium, expect, test } from '@playwright/test';
+import { APP_URL, layers, openTab } from './helpers.js';
+
+let browser, context, page, projector;
+
+/** Moves and sizes a window, as dragging it would. */
+async function setBounds(target, bounds) {
+  const session = await context.newCDPSession(target),
+    { windowId } = await session.send('Browser.getWindowForTarget');
+  await session.send('Browser.setWindowBounds', { windowId, bounds });
+}
+
+test.beforeEach(async ({ launchOptions }) => {
+  browser = await chromium.launch({
+    ...launchOptions,
+    args: [
+      ...(launchOptions.args ?? []),
+      '--screen-info={1440x900}{1440,0 1920x1080}',
+      '--window-size=1300,800',
+    ],
+  });
+  context = await browser.newContext({ viewport: null, locale: 'en-US' });
+  page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('lumbre-guide', '1'));
+  await page.goto(APP_URL);
+});
+
+test.afterEach(() => browser.close());
+
+const openWindow = async () => {
+  [projector] = await Promise.all([context.waitForEvent('page'), page.click('#open')]);
+};
+
+/** Clicks the instructions. Without a real screen, Chrome does not resize the window. */
+const fillWithClick = async () => {
+  await projector.click('#i b');
+  await expect.poll(() => projector.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await projector.setViewportSize({ width: 1920, height: 1080 });
+  await expect(page.locator('#pchip')).toHaveText('Projector 1920×1080');
+};
+const canvas = () => page.evaluate(() => [lumbre.state.canvasWidth, lumbre.state.canvasHeight]);
+
+test('a click before reaching the projector does not fill the computer', async () => {
+  await openWindow();
+  await expect(projector.locator('#i b')).toHaveText('Drag this window to the projector');
+  await projector.click('#i b');
+  expect(await projector.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(projector.locator('#i b')).toBeVisible();
+
+  // Once there, the message changes by itself and the click works.
+  await setBounds(projector, { left: 1700, top: 200, width: 900, height: 700 });
+  await expect(projector.locator('#i b')).toHaveText('Click here');
+  await expect(page.locator('#pchip')).toHaveText('Click on the projector');
+  await fillWithClick();
+  await expect(projector.locator('#i')).toBeHidden();
+  await expect.poll(canvas).toEqual([1920, 1080]);
+
+  // Leaving full screen brings the instructions back.
+  await projector.evaluate(() => document.exitFullscreen());
+  await expect(projector.locator('#i b')).toHaveText('Click here');
+  await fillWithClick();
+});
+
+test('accepts the green button of macOS, which leaves a bar at the top', async () => {
+  await openWindow();
+  await setBounds(projector, { left: 1440, top: 0, width: 1920, height: 1080 });
+  await expect(page.locator('#pchip')).toHaveText(/^Projector 1920×/);
+  const [w, h] = await projector.evaluate(() => [innerWidth, innerHeight]);
+  await expect.poll(async () => (await canvas())[0]).toBe(Math.round((1080 * w) / h));
+});
+
+test('can be used in a window, without stretching the picture', async () => {
+  await openWindow();
+  await projector.click('#i button');
+  await expect(projector.locator('#i')).toBeHidden();
+  await setBounds(projector, { width: 700, height: 700 });
+  await expect
+    .poll(() =>
+      projector.evaluate(() => {
+        const box = document.querySelector('#g').getBoundingClientRect();
+        return Math.abs(box.width / box.height - 16 / 9) < 0.01 && box.width <= innerWidth;
+      }),
+    )
+    .toBe(true);
+  // The mouse still lands where it points.
+  await page.click('#next');
+  await openTab(page, 'library');
+  await page.click('[data-fx="nieve"]');
+  await page.click('#next');
+  const box = await projector.locator('#s').boundingBox();
+  await projector.mouse.move(box.x + 1, box.y + 1);
+  await projector.mouse.down();
+  await projector.mouse.move(box.x + box.width / 4, box.y + box.height / 4, { steps: 4 });
+  await projector.mouse.up();
+  const [{ quad }] = await layers(page);
+  expect(Math.abs(quad[0][0] - 480)).toBeLessThan(8);
+  expect(Math.abs(quad[0][1] - 270)).toBeLessThan(8);
+});
+
+test('with permission, it goes to the projector by itself', async () => {
+  const session = await context.newCDPSession(page);
+  const { targetInfo } = await session.send('Target.getTargetInfo');
+  await session.send('Browser.grantPermissions', {
+    permissions: ['windowManagement'],
+    browserContextId: targetInfo.browserContextId,
+  });
+  await page.reload();
+  await openWindow();
+  await expect.poll(() => projector.evaluate(() => screenX)).toBeGreaterThanOrEqual(1440);
+  await expect(projector.locator('#i b')).toHaveText('Click here');
+  await fillWithClick();
+});
+
+test('sizes on the way to full screen do not shrink what is projected', async () => {
+  await page.click('#next');
+  await page.click('[data-fx="texto"]');
+  const [before] = await layers(page);
+  await page.click('#nav button:first-child');
+  await openWindow();
+  await setBounds(projector, { left: 1500, top: 50, width: 500, height: 900 });
+  await expect(projector.locator('#i b')).toHaveText('Click here');
+  await projector.click('#i b');
+  for (const width of [600, 900, 1500]) await setBounds(projector, { width, height: 950 });
+  await setBounds(projector, { left: 1440, top: 0, width: 1920, height: 1080 });
+  await expect.poll(async () => (await canvas())[0]).toBeGreaterThan(1900);
+  await page.waitForTimeout(600);
+  const [after] = await layers(page);
+  expect(after.quad[1][0] - after.quad[0][0]).toBeCloseTo(before.quad[1][0] - before.quad[0][0], 3);
+});

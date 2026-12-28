@@ -17,18 +17,17 @@ import { connectSurface } from '../stage/pointer.js';
 import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 import { fitCanvasTo } from './canvas.js';
-
-export const isProjectorOpen = () => !!runtime.projectorWindow && !runtime.projectorWindow.closed;
-
-/** True when the projector window fills its screen. */
-export const isProjectorFullscreen = () => {
-  const w = runtime.projectorWindow;
-  return (
-    isProjectorOpen() &&
-    (!!w.document.fullscreenElement ||
-      (w.innerWidth >= w.screen.width - 2 && w.innerHeight >= w.screen.height - 2))
-  );
-};
+import {
+  canvasRect,
+  enterFullscreen,
+  isProjectorOpen,
+  isProjectorReady,
+  moveToProjector,
+  placement,
+  rememberScreens,
+  setWindowed,
+  windowFeatures,
+} from './placement.js';
 
 /** What the wall shows right now: 'show', 'grid' or 'white'. */
 export const wallMode = () =>
@@ -37,50 +36,65 @@ export const wallMode = () =>
 /** State of the projector: the button at the top and the checklist of the first step. */
 export function renderProjectorInfo() {
   const chip = $('#pchip'),
-    open = isProjectorOpen(),
-    full = open && isProjectorFullscreen(),
+    now = placement(),
+    ready = now === 'ready',
+    open = now !== 'closed',
     // Unknown in some browsers.
     { isExtended } = window.screen;
-  chip.classList.toggle('warn', !full);
-  chip.classList.toggle('on', full);
-  chip.textContent = !open ? tr('Proyector cerrado') : tr('Falta la pantalla completa');
-  if (full) {
+  chip.classList.toggle('warn', !ready);
+  chip.classList.toggle('on', ready);
+  if (ready) {
     const w = runtime.projectorWindow,
       scale = w.devicePixelRatio || 1;
     chip.textContent = tr('Proyector {size}', {
       size: Math.round(w.innerWidth * scale) + '×' + Math.round(w.innerHeight * scale),
     });
-  }
+  } else
+    chip.textContent = {
+      closed: tr('Proyector cerrado'),
+      drag: tr('Lleva la ventana al proyector'),
+      wrong: tr('Está en tu ordenador'),
+      click: tr('Falta un clic en el proyector'),
+      window: tr('Proyector en una ventana'),
+    }[now];
   for (const [id, done] of [
-    ['#pk1', isExtended || full],
+    ['#pk1', isExtended || ready],
     ['#pk2', open],
-    ['#pk3', full],
+    ['#pk3', ready],
   ])
     $(id).classList.toggle('ok', !!done);
-  $('#pk1').classList.toggle('bad', isExtended === false && !full);
-  $('#pone').hidden = isExtended !== false || full;
+  $('#pk1').classList.toggle('bad', isExtended === false && !ready);
+  $('#pone').hidden = isExtended !== false || ready;
+  $('#pk3').classList.toggle('bad', now === 'wrong');
+  $('#pthree').textContent =
+    {
+      wrong: tr('Se ha abierto en la pantalla del ordenador. Pulsa Esc en ella y arrástrala.'),
+      click: tr('Ahora haz clic dentro de ella. En Mac puede hacer falta un segundo clic.'),
+      ready: tr('Llena la pantalla del proyector.'),
+    }[now] ?? tr('Arrástrala por un lado de tu pantalla hasta que salga en la pared.');
   $('#open').hidden = open;
   $('#pclose').hidden = !open;
-  $('#pok').hidden = !full;
+  $('#pok').hidden = !ready;
   $('#gph').textContent = state.guide ? tr('Cambiar la foto') : tr('Usar una foto de la pared');
   $('#wall').hidden = !open || !['add', 'fit'].includes(state.step);
   $$('#wall button').forEach((b) => {
     b.classList.toggle('on', b.dataset.wall === state.wall);
     b.setAttribute('aria-pressed', b.dataset.wall === state.wall);
   });
+  renderIntro(now);
 }
 
 /** Enters or leaves full screen in the projector window. */
-export const toggleFullscreen = () => {
+export async function toggleFullscreen() {
   const d = runtime.projectorWindow.document;
-  d.fullscreenElement
-    ? d.exitFullscreen()
-    : d.documentElement
-        .requestFullscreen()
-        .catch(() =>
-          toast(tr('Pon la ventana del proyector a pantalla completa con el botón verde.')),
-        );
-};
+  if (d.fullscreenElement) return d.exitFullscreen();
+  try {
+    await enterFullscreen();
+  } catch (e) {
+    console.error(e);
+    toast(tr('Pon la ventana del proyector a pantalla completa con el botón verde.'), 9000);
+  }
+}
 
 /** Test grid: its border is the limit of what the projector covers. */
 export function drawGrid(ctx, w, h) {
@@ -179,9 +193,15 @@ function copyHandles() {
 /** Draws one frame in the projector window. */
 export function drawProjector() {
   const { projectorWindow: win, projectorRenderer: renderer, projectorOverlay: overlay } = runtime,
-    w = win.innerWidth,
-    h = win.innerHeight,
+    rect = canvasRect(win),
+    { w, h } = rect,
     d = win.devicePixelRatio || 1;
+  const box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px`;
+  for (const el of [renderer.canvas, overlay, runtime.projectorSvg])
+    if (el.dataset.box !== box) {
+      el.dataset.box = box;
+      el.style.cssText = box;
+    }
   for (const c of [renderer.canvas, overlay])
     if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
       c.width = Math.round(w * d);
@@ -203,16 +223,52 @@ export function drawProjector() {
   copyHandles();
 }
 
-/** Instructions shown in the projector window until it is clicked. */
-export const introHtml = () =>
-  `<div>${tr('1. Arrastra esta ventana al proyector')}<br>${tr('2. Haz clic aquí para la pantalla completa')}<br><small>${tr('Si ya la ves en la pared, solo falta el clic.')}</small></div>`;
+/** Instructions over the projector window. They come back whenever it is not in place. */
+function renderIntro(now) {
+  const intro = runtime.projectorWindow?.document?.getElementById('i');
+  if (!intro) return;
+  intro.hidden = now === 'ready' || now === 'window';
+  if (intro.hidden) return;
+  const [title, text] = {
+      drag: [
+        tr('Arrastra esta ventana al proyector'),
+        tr(
+          'Cógela por la barra de arriba y sácala por un lado de la pantalla. Haz clic aquí solo cuando la veas en la pared.',
+        ),
+      ],
+      wrong: [
+        tr('Esta es la pantalla de tu ordenador'),
+        tr('Pulsa Esc y arrastra la ventana hasta el proyector.'),
+      ],
+    }[now] ?? [
+      tr('Haz clic aquí'),
+      tr('La ventana llenará el proyector. Si no pasa nada, haz clic otra vez.'),
+    ],
+    skip = tr('Seguir así, sin llenar el proyector'),
+    key = title + text + skip;
+  if (intro.dataset.key === key) return;
+  intro.dataset.key = key;
+  intro.className = now;
+  intro.innerHTML = `<div><b>${title}</b><p>${text}</p><button>${skip}</button></div>`;
+}
 
-/** When the projector fills its screen, the canvas takes its shape. */
+/** How long the window has to keep its size before the canvas takes its shape. */
+const SETTLE_MS = 450;
+let settleTimer;
+
+/**
+ * When the projector fills its screen, the canvas takes its shape. Going full screen is
+ * animated, so sizes on the way there are ignored.
+ */
 function onProjectorResize() {
-  if (isProjectorFullscreen()) {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    if (!isProjectorReady()) return;
     const { innerWidth, innerHeight } = runtime.projectorWindow;
-    if (fitCanvasTo(innerWidth / innerHeight)) scheduleSave();
-  }
+    if (!fitCanvasTo(innerWidth / innerHeight)) return;
+    render();
+    scheduleSave();
+  }, SETTLE_MS);
   render();
 }
 
@@ -221,11 +277,8 @@ function onProjectorResize() {
  */
 export async function openProjector() {
   if (isProjectorOpen()) return runtime.projectorWindow.focus();
-  const me = (runtime.projectorWindow = window.open(
-    '',
-    'lumbre_proyector',
-    'popup,width=960,height=540',
-  ));
+  setWindowed(false);
+  const me = (runtime.projectorWindow = window.open('', 'lumbre_proyector', windowFeatures()));
   if (!me) {
     toast(
       tr(
@@ -240,25 +293,25 @@ export async function openProjector() {
   d.write(
     '<!doctype html><title>' +
       tr('Proyector') +
-      '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:none;touch-action:none}svg *{cursor:none!important}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:600 4vmin/1.4 system-ui;padding:6vmin;cursor:pointer}#i small{font-weight:400;font-size:2.8vmin;color:#a3b5b4}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i>' +
-      introHtml() +
-      '</div>',
+      '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:none;touch-action:none}svg *{cursor:none!important}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>',
   );
   d.close();
   runtime.projectorRenderer = new Renderer(d.getElementById('g'));
   runtime.projectorOverlay = d.getElementById('o');
   const svg = (runtime.projectorSvg = d.getElementById('s'));
   copiedHandles = '';
-  const intro = d.getElementById('i');
-  intro.onclick = () => {
-    intro.remove();
-    if (!isProjectorFullscreen()) toggleFullscreen();
-    render();
+  d.getElementById('i').onclick = (event) => {
+    if (event.target.tagName === 'BUTTON') setWindowed(true);
+    // On the computer's screen, a click must not fill the wrong one.
+    else if (placement() === 'click') toggleFullscreen();
+    onProjectorResize();
   };
   connectSurface(svg);
   svg.addEventListener('pointermove', (event) => {
-    runtime.projectorMouse = [event.clientX, event.clientY];
-    movePointer('proy', event.clientX / me.innerWidth, event.clientY / me.innerHeight);
+    const { x, y, w, h } = canvasRect(me),
+      at = [event.clientX - x, event.clientY - y];
+    runtime.projectorMouse = at;
+    movePointer('proy', at[0] / w, at[1] / h);
   });
   svg.addEventListener('pointerleave', () => {
     runtime.projectorMouse = null;
@@ -277,31 +330,29 @@ export async function openProjector() {
     me.requestAnimationFrame(loop);
   };
   me.requestAnimationFrame(loop);
+  // Dragging a window to another screen sends no event, so it has to be checked.
+  let last = '';
   const watch = setInterval(() => {
-    if (!me.closed) return;
+    if (!me.closed) {
+      const now = placement();
+      if (now !== last) onProjectorResize();
+      last = now;
+      return;
+    }
     clearInterval(watch);
     if (runtime.projectorWindow !== me) return;
     runtime.projectorWindow = runtime.projectorRenderer = null;
     runtime.projectorOverlay = runtime.projectorSvg = runtime.projectorMouse = null;
     state.wall = 'show';
     render();
-  }, 500);
+  }, 300);
   render();
-  if ('getScreenDetails' in window)
-    try {
-      const s = await getScreenDetails(),
-        other = s.screens.find((q) => q !== s.currentScreen);
-      if (other) {
-        me.moveTo(other.availLeft, other.availTop);
-        me.resizeTo(other.availWidth, other.availHeight);
-      }
-    } catch (e) {
-      // Without permission, the user drags the window.
-    }
+  await moveToProjector();
 }
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  rememberScreens();
   for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
   $('#pclose').onclick = () => runtime.projectorWindow?.close();
   // A projector has been connected or disconnected.
