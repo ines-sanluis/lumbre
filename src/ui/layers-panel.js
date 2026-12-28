@@ -27,6 +27,7 @@ import { layerName } from '../layers/kinds.js';
 import { mergeSelection, splitMerged } from '../layers/merge.js';
 import { mediaById, mediaName } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
+import { restartDrawing } from '../show/playback.js';
 import { ICON_HIDDEN, ICON_LOCKED, ICON_UNLOCKED, ICON_VISIBLE } from './icons.js';
 import { isDoubleClick, isTypingName, renameField, startRename } from './rename.js';
 import { render } from './render.js';
@@ -366,6 +367,16 @@ export function init() {
   $('#mdup').onclick = duplicateSelection;
   $('#mdel').onclick = deleteSelection;
   $('#gun').onclick = ungroupSelection;
+  $('#gord').onchange = (event) => {
+    const group = state.groups.find((g) => g.id === state.selectedGroup);
+    event.target.blur();
+    if (!group) return;
+    recordUndo();
+    group.inOrder = event.target.checked;
+    groupMembers(group.id).forEach(restartDrawing);
+    render();
+    scheduleSave();
+  };
   for (const [q, k] of [
     ['#gnm', 'name'],
     ['#gopa', 'opacity'],

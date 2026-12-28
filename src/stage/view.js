@@ -22,6 +22,9 @@ export let view = {
 
 /** Sizes and places the stage canvases for the current zoom, and redraws the photo of the wall. */
 export function layoutStage() {
+  // The bar on top grows with the options of some tools.
+  const top = Math.max(62, $('#bar').offsetHeight + 20) + 'px';
+  if (stageEl.style.top !== top) stageEl.style.top = top;
   const W = stageEl.clientWidth,
     H = stageEl.clientHeight,
     a = state.canvasWidth / state.canvasHeight,

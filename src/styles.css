@@ -917,8 +917,6 @@ body[data-step='fit'] #stage {
 #ph {
   outline: 2px solid var(--ln);
 }
-#ndp,
-#brush,
 #msh {
   min-width: 52px;
   display: grid;
@@ -1038,16 +1036,16 @@ body[data-step='fit'] #stage {
   border-color: var(--ok);
   color: var(--ink);
 }
-#menu {
+.drop {
   position: relative;
 }
-#menu summary {
+.drop summary {
   list-style: none;
 }
-#menu summary::-webkit-details-marker {
+.drop summary::-webkit-details-marker {
   display: none;
 }
-#menu summary::after {
+.drop summary::after {
   content: '';
   width: 6px;
   height: 6px;
@@ -1055,7 +1053,7 @@ body[data-step='fit'] #stage {
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
-#menu > div {
+.drop > div {
   position: absolute;
   right: 0;
   top: 42px;
@@ -1340,8 +1338,7 @@ body[data-step='fit'] #stage {
     display: none;
   }
 }
-#wall,
-#grd {
+#wall {
   flex: none;
 }
 #wall button {
@@ -1745,4 +1742,42 @@ body.timed #stage {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+/* What is on the wall while adding and fitting */
+#wmenu {
+  flex: none;
+}
+#wmenu summary.on {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+#wmenu > div {
+  width: 250px;
+  padding: 12px;
+  gap: 12px;
+}
+#wmenu #wall button {
+  flex: 1;
+}
+#wmenu .ck {
+  margin: 0;
+  color: var(--tx);
+}
+#wmenu kbd,
+#peek kbd {
+  margin-left: auto;
+}
+#peek {
+  margin-top: 14px;
+  touch-action: none;
+}
+#ndp,
+#brush,
+#shs {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#shs button {
+  min-width: 36px;
+  padding: 0 7px;
 }

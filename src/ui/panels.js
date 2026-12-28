@@ -21,6 +21,7 @@ import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
 import { isRecording } from '../media/record.js';
 import { isProjectorOpen } from '../projector/placement.js';
+import { turnsOf } from '../show/sequence.js';
 import { hasTiming, showLength, showLoops } from '../show/playback.js';
 import { warpHint } from '../tools/warp.js';
 import { SHAPE_NAMES } from '../tools/shapes.js';
@@ -75,6 +76,8 @@ export function renderGroup() {
   if (group) {
     setValue('#gnm', group.name);
     setValue('#gopa', group.opacity == null ? 1 : group.opacity);
+    $('#gordl').hidden = turnsOf(group.id).length < 2;
+    $('#gord').checked = !!group.inOrder;
   }
   $('#grpb').disabled = !!group || !selectedLayers().length;
 }

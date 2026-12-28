@@ -23,6 +23,19 @@ import { closeArea } from '../tools/zones.js';
 import { openGuide } from '../ui/guide.js';
 import { render } from '../ui/render.js';
 
+/** Hides the handles and the grid, to see only the light, or shows them again. */
+export function setPeek(on) {
+  on &&= ['add', 'fit'].includes(state.step);
+  if (runtime.peek === on) return;
+  runtime.peek = on;
+  renderOverlay();
+}
+
+/** Keys that only count while they are held. */
+export function onKeyUp(event) {
+  if (event.key.toLowerCase() === 'h') setPeek(false);
+}
+
 /** Every keyboard shortcut, in both windows. */
 export function onKeyDown(event) {
   const zk = (event.metaKey || event.ctrlKey) && /^[zy]$/i.test(event.key),
@@ -40,6 +53,7 @@ export function onKeyDown(event) {
   if ($('#gdlg').open || $('#help').open) return;
   const k = event.key.toLowerCase();
   if (k === 'l' && !event.metaKey && !event.ctrlKey) return togglePointer();
+  if (k === 'h' && !event.metaKey && !event.ctrlKey) return setPeek(true);
   if (k === 'g' && !event.metaKey && !event.ctrlKey) return toggleGrid();
   if (k === 'escape' && state.shapeTool) {
     state.shapeTool = runtime.drag = null;
@@ -155,4 +169,8 @@ export function onKeyDown(event) {
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   addEventListener('keydown', onKeyDown);
+  addEventListener('keyup', onKeyUp);
+  addEventListener('blur', () => setPeek(false));
+  $('#peek').onpointerdown = () => setPeek(true);
+  addEventListener('pointerup', () => setPeek(false));
 }

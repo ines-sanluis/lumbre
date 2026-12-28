@@ -10,7 +10,7 @@ Lumbre is a single HTML file. There is nothing to install and no account, and yo
 
 ## Try it
 
-1. Download [`dist/lumbre.html`](dist/lumbre.html) and open it with Chrome or Edge.
+1. **[Download Lumbre](https://github.com/ines-sanluis/lumbre/releases/latest/download/lumbre.html)** and open it with Chrome or Edge.
 2. A short guide opens the first time. You can always open it again with **Guide**, and it includes a list of common problems.
 
 ## How it works
@@ -40,6 +40,9 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Saved copies as layers.** _Add drawing (JSON)_ adds a saved copy to the open project as a group, which can be fitted on its own.
 - **Animated lines**: drawn once, drawn in a loop, a light that runs along them, a pulse or moving dashes, for one line or a whole group.
 - **Grid** in white on black or black on white, also over your content while you work (press `G`).
+- **Drawings in order**: the layers of a group can be drawn one after another.
+- **Only the light**: hold `H` to hide the handles on the wall and check the fit.
+- **Stays awake**: the computer does not go to sleep while you project.
 - **Times**: decide when each layer appears and leaves, and see it on a timeline in the show.
 - **Names of your own** for uploads, layers and groups: double-click a layer to rename it.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.

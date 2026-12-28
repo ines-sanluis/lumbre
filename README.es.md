@@ -10,7 +10,7 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 
 ## Pruébalo
 
-1. Descarga [`dist/lumbre.html`](dist/lumbre.html) y ábrelo con Chrome o Edge.
+1. **[Descarga Lumbre](https://github.com/ines-sanluis/lumbre/releases/latest/download/lumbre.html)** y ábrelo con Chrome o Edge.
 2. La primera vez se abre una guía corta. Puedes volver a verla con **Guía**, e incluye los problemas más comunes.
 
 ## Cómo funciona
@@ -32,7 +32,7 @@ Enciende **Luz blanca**, elige _Líneas_ o _A mano_ y dibuja en la ventana del p
 
 ### Líneas que se dibujan
 
-Elige una línea o un grupo entero y su animación: que se dibuje **una vez** y se quede, que se dibuje en bucle, una luz que corre, que lata o rayas en marcha. En la función, **Empezar desde el principio** la dibuja de nuevo.
+Elige una línea o un grupo entero y su animación: que se dibuje **una vez** y se quede, que se dibuje en bucle, una luz que corre, que lata o rayas en marcha. En la función, **Empezar desde el principio** la dibuja de nuevo. En un grupo, marca **Dibujar las capas una tras otra** para que cada parte espere a la anterior.
 
 ### Varios dibujos en un proyecto
 

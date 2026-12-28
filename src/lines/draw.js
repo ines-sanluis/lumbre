@@ -140,12 +140,11 @@ export function drawZoneBorder(layer, t) {
 
 /**
  * True when a line layer looks the same as the last time this was asked, so it does not
- * have to be drawn or sent to the graphics card again.
+ * have to be drawn or sent to the graphics card again. `time` is the second of its drawing.
  */
-export function linesAreSettled(layer) {
+export function linesAreSettled(layer, time) {
   const still =
-      layer.style === 'fija' ||
-      (layer.style === 'unavez' && layer.effectTime > DRAWING_SECONDS + 0.2),
+      layer.style === 'fija' || (layer.style === 'unavez' && time > DRAWING_SECONDS + 0.2),
     { lines, path, el } = layer,
     look = [
       layer.color,

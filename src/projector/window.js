@@ -12,12 +12,13 @@ import { placedLines } from '../layers/transform.js';
 import { scheduleSave } from '../project/storage.js';
 import { Renderer } from '../render/renderer.js';
 import { drawPointerOnWall, hidePointer, movePointer } from '../show/pointer.js';
-import { onKeyDown } from '../stage/keyboard.js';
+import { onKeyDown, onKeyUp, setPeek } from '../stage/keyboard.js';
 import { connectSurface } from '../stage/pointer.js';
 import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 import { fitCanvasTo } from './canvas.js';
 import { isOnWhite } from './grid.js';
+import { keepAwake } from '../show/wake.js';
 import {
   canvasRect,
   enterFullscreen,
@@ -32,7 +33,11 @@ import {
 
 /** What the wall shows right now: 'show', 'grid' or 'white'. */
 export const wallMode = () =>
-  state.live ? 'show' : state.step === 'projector' ? 'grid' : state.wall;
+  state.live || (runtime.peek && state.step !== 'projector')
+    ? 'show'
+    : state.step === 'projector'
+      ? 'grid'
+      : state.wall;
 
 /** State of the projector: the button at the top and the checklist of the first step. */
 export function renderProjectorInfo() {
@@ -77,7 +82,7 @@ export function renderProjectorInfo() {
   $('#pclose').hidden = !open;
   $('#pok').hidden = !ready;
   $('#gph').textContent = state.guide ? tr('Cambiar la foto') : tr('Usar una foto de la pared');
-  $('#wall').hidden = !open || !['add', 'fit'].includes(state.step);
+  $('#wall').hidden = !open;
   $$('#wall button').forEach((b) => {
     b.classList.toggle('on', b.dataset.wall === state.wall);
     b.setAttribute('aria-pressed', b.dataset.wall === state.wall);
@@ -225,7 +230,13 @@ export function drawProjector() {
   if (wall === 'grid') drawGrid(ctx, w, h);
   if (wall === 'white') drawWhite(ctx, w, h);
   drawPointerOnWall(ctx, w, h);
-  if (!state.live && wall !== 'grid' && !state.pointer.on && runtime.projectorMouse)
+  if (
+    !state.live &&
+    !runtime.peek &&
+    wall !== 'grid' &&
+    !state.pointer.on &&
+    runtime.projectorMouse
+  )
     drawCross(ctx, runtime.projectorMouse);
   copyHandles();
 }
@@ -325,6 +336,9 @@ export async function openProjector() {
     hidePointer('proy');
   });
   me.addEventListener('keydown', onKeyDown);
+  me.addEventListener('keyup', onKeyUp);
+  me.addEventListener('blur', () => setPeek(false));
+  d.addEventListener('visibilitychange', keepAwake);
   d.addEventListener('fullscreenchange', onProjectorResize);
   me.addEventListener('resize', onProjectorResize);
   const loop = () => {

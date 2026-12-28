@@ -10,6 +10,7 @@ import { tr } from '../i18n/index.js';
 import { selectGroup, selectedLayers } from '../layers/groups.js';
 import { coversCanvas, isEmptyZone } from '../layers/kinds.js';
 import { isProjectorReady } from '../projector/placement.js';
+import { startShow } from '../show/playback.js';
 import { switchPointerOff } from '../show/pointer.js';
 import { cancelTools } from '../tools/tools.js';
 import { render } from './render.js';
@@ -20,6 +21,7 @@ const STEPS = ['projector', 'add', 'fit', 'show'];
 export function setStep(step) {
   cancelTools();
   // The light pointer belongs to the step where it was switched on.
+  const showBegins = step === 'show' && state.step !== 'show';
   if (state.pointer.on && step !== state.step) switchPointerOff();
   state.step = step;
   state.live = step === 'show';
@@ -43,7 +45,8 @@ export function setStep(step) {
     if (state.layers.length && state.layers.every(isEmptyZone))
       toast(tr('Pon algo en tus zonas: están vacías.'));
   }
-  render();
+  if (showBegins) startShow();
+  else render();
 }
 
 /** Leaves the projector step when something is added from it. */
@@ -113,5 +116,6 @@ export function init() {
   addEventListener('click', (event) => {
     if (!event.target.closest('#menu summary') && !event.target.closest('#lang'))
       $('#menu').open = false;
+    if (!event.target.closest('#wmenu')) $('#wmenu').open = false;
   });
 }

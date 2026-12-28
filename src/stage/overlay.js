@@ -17,7 +17,7 @@ import { shapeBox, shapeOutline } from '../tools/shapes.js';
 
 /** Redraws the SVG on top of the stage: handles, outlines and tool previews. */
 export function renderOverlay() {
-  if (state.step === 'projector') {
+  if (state.step === 'projector' || runtime.peek) {
     overlaySvg.innerHTML = '';
     overlaySvg.style.cursor = 'default';
     return;

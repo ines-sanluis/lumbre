@@ -16,7 +16,7 @@
       <span class="sp"></span>
       <button class="sm" id="pchip" title="Estado del proyector"></button>
       <button class="sm" id="hopen">Guía</button>
-      <details id="menu">
+      <details id="menu" class="drop">
         <summary class="file sm">Archivo</summary>
         <div>
           <button id="exp">Guardar copia</button
@@ -148,6 +148,7 @@
           </div>
           <button class="sm" id="mshr">Enderezar</button>
         </div>
+        <button class="full" id="peek">Mantén pulsado para ver solo la luz<kbd>H</kbd></button>
         <h3>Consejos</h3>
         <ul>
           <li>Mira la pared, no la pantalla.</li>
@@ -228,23 +229,26 @@
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
-        <span class="seg" id="grd" role="group" aria-label="Rejilla" hidden
-          ><button class="sm" id="gdt" title="Mostrar u ocultar la rejilla (G)">Rejilla</button
-          ><button class="sm" id="gdi" title="Fondo blanco y líneas negras" hidden>
-            Invertir
-          </button></span
-        >
-        <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
-          ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
-            Contenido</button
-          ><button
-            class="sm"
-            data-wall="white"
-            title="La pared se ilumina en blanco, para verla bien y dibujar encima"
-          >
-            Luz blanca
-          </button></span
-        >
+        <details id="wmenu" class="drop" hidden>
+          <summary class="file sm">Pared</summary>
+          <div>
+            <span class="seg" id="wall" role="group" aria-label="En la pared"
+              ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
+                Contenido</button
+              ><button
+                class="sm"
+                data-wall="white"
+                title="La pared se ilumina en blanco, para verla bien y dibujar encima"
+              >
+                Luz blanca
+              </button></span
+            >
+            <label class="ck"><input type="checkbox" id="gdt" />Rejilla<kbd>G</kbd></label>
+            <label class="ck" id="gdil"
+              ><input type="checkbox" id="gdi" />Fondo blanco y líneas negras</label
+            >
+          </div>
+        </details>
         <span id="view"
           ><span class="seg" id="zm"
             ><button class="sm" id="z0" aria-label="Alejar">−</button
@@ -416,6 +420,9 @@
             ><button class="sm" id="klagain" style="margin-bottom: 10px" hidden>
               Dibujar otra vez
             </button>
+            <label class="ck" id="gordl"
+              ><input type="checkbox" id="gord" />Dibujar las capas una tras otra</label
+            >
           </div>
           <div class="fl">
             <span>Color</span>

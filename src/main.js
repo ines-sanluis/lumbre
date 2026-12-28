@@ -28,6 +28,8 @@ import { layoutStage } from './stage/view.js';
 import { init as initLineStyles } from './ui/line-styles.js';
 import { init as initTimeline, movePlayhead } from './ui/timeline.js';
 import { init as initGrid, isOnWhite } from './projector/grid.js';
+import { drawingTime } from './show/sequence.js';
+import { init as initWake } from './show/wake.js';
 import { drawLayerThumbs } from './ui/layers-panel.js';
 
 import { init as initI18nIndex } from './i18n/index.js';
@@ -90,8 +92,8 @@ export function frame() {
       layer.effectTime =
         (layer.effectTime == null ? (layer.kind === 'trazo' ? 0 : t) : layer.effectTime) +
         Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
-      if (layer.kind === 'trazo' && linesAreSettled(layer)) continue;
-      drawEffect(layer, layer.effectTime);
+      if (layer.kind === 'trazo' && linesAreSettled(layer, drawingTime(layer))) continue;
+      drawEffect(layer, layer.kind === 'trazo' ? drawingTime(layer) : layer.effectTime);
       layer.drawing = (layer.drawing || 0) + 1;
     }
   for (const layer of state.layers) if (layer.parts && layer.on) drawMergedLayer(layer);
@@ -123,6 +125,7 @@ async function start() {
   initUiGuide();
   initLineStyles();
   initGrid();
+  initWake();
   initTimeline();
   initToolsWarp();
   initGuidePhoto();
@@ -140,9 +143,7 @@ async function start() {
   initToolsShapes();
 
   new ResizeObserver(() => layoutStage()).observe(stageEl);
-  new ResizeObserver(() => {
-    stageEl.style.top = Math.max(62, $('#bar').offsetHeight + 20) + 'px';
-  }).observe($('#bar'));
+  new ResizeObserver(() => layoutStage()).observe($('#bar'));
   try {
     runtime.mainRenderer = new Renderer(previewCanvas);
   } catch (e) {

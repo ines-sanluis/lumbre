@@ -2,6 +2,7 @@
  * The grid while adding and fitting things, and its colors.
  */
 import { $, $$ } from '../core/dom.js';
+import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { isShown } from '../layers/groups.js';
 import { placedLines } from '../layers/transform.js';
@@ -11,7 +12,7 @@ import { render } from '../ui/render.js';
 const SAVED_KEY = 'lumbre-grid';
 
 /** True when the grid is drawn over the content, on the stage and on the wall. */
-const isGridOver = () => state.grid.over && ['add', 'fit'].includes(state.step);
+const isGridOver = () => state.grid.over && !runtime.peek && ['add', 'fit'].includes(state.step);
 
 /** True when the content has to be seen on white, because the grid is black. */
 export const isOnWhite = () => isGridOver() && state.grid.inverted;
@@ -67,10 +68,11 @@ export function renderGridButtons() {
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', on);
     };
-  $('#grd').hidden = !['add', 'fit'].includes(state.step);
-  mark($('#gdt'), over);
-  $('#gdi').hidden = !over;
-  mark($('#gdi'), inverted);
+  $('#wmenu').hidden = !['add', 'fit'].includes(state.step);
+  $('#wmenu summary').classList.toggle('on', over || state.wall === 'white');
+  $('#gdt').checked = over;
+  $('#gdil').hidden = !over;
+  $('#gdi').checked = inverted;
   $$('#gdc button').forEach((button) =>
     mark(button, (button.dataset.grid === 'white') === inverted),
   );
@@ -81,8 +83,15 @@ export function init() {
   try {
     state.grid.inverted = localStorage.getItem(SAVED_KEY) === 'white';
   } catch (e) {}
-  $('#gdt').onclick = toggleGrid;
-  $('#gdi').onclick = () => setInverted(!state.grid.inverted);
+  // Without the focus on them, the keyboard shortcuts keep working.
+  $('#gdt').onchange = (event) => {
+    event.target.blur();
+    toggleGrid();
+  };
+  $('#gdi').onchange = (event) => {
+    event.target.blur();
+    setInverted(event.target.checked);
+  };
   $$('#gdc button').forEach(
     (button) => (button.onclick = () => setInverted(button.dataset.grid === 'white')),
   );

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import {
   APP_URL,
+  canvasPosition,
   clickCanvas,
   colorPicture,
   dragCanvas,
@@ -557,6 +558,7 @@ test('inverts the grid, and shows or hides it while adding things', async ({ pag
   await expect.poll(back).toEqual([255, 255, 255]);
   await openStep(page, 'add');
   await expect.poll(back).toEqual([0, 0, 0]);
+  await page.click('#wmenu summary');
   await page.click('#gdt');
   await expect(projector.locator('#s .grid')).toBeAttached();
   await expect.poll(back).toEqual([255, 255, 255]);
@@ -568,6 +570,82 @@ test('inverts the grid, and shows or hides it while adding things', async ({ pag
   await openStep(page, 'show');
   await expect(projector.locator('#s .grid')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('hides the handles on the wall while H is held', async ({ page, context }) => {
+  await openApp(page);
+  const projector = await openProjector(page, context, 1600, 900);
+  await openStep(page, 'add');
+  await drawShape(page, 'rect', [0.3, 0.3], [0.6, 0.6]);
+  await openStep(page, 'fit');
+  const handles = projector.locator('#s [data-w]');
+  await expect(handles.first()).toBeAttached();
+  await page.keyboard.down('h');
+  await expect(handles).toHaveCount(0);
+  await page.keyboard.up('h');
+  await expect(handles.first()).toBeAttached();
+  const box = await page.locator('#peek').boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 10);
+  await page.mouse.down();
+  await expect(handles).toHaveCount(0);
+  await page.mouse.up();
+  await expect(handles.first()).toBeAttached();
+});
+
+test('keeps the screen awake only while projecting', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.held = 0;
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        async request() {
+          const lock = new EventTarget();
+          window.held++;
+          lock.release = () => {
+            window.held--;
+            lock.dispatchEvent(new Event('release'));
+          };
+          return lock;
+        },
+      },
+    });
+  });
+  await openApp(page);
+  const held = () => page.evaluate(() => window.held);
+  expect(await held()).toBe(0);
+  await openStep(page, 'show');
+  await expect.poll(held).toBe(1);
+  await openStep(page, 'add');
+  await expect.poll(held).toBe(0);
+});
+
+test('draws a group in order, and from the start when the show opens', async ({ page }) => {
+  await openApp(page);
+  for (const y of [0.3, 0.6]) {
+    await page.click('#nodes');
+    await clickCanvas(page, 0.2, y);
+    await clickCanvas(page, 0.8, y);
+    await page.click('#ndok');
+  }
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+g');
+  await page.click('#kln [data-style="unavez"]');
+  await page.click('#gord');
+  const at = async (y) =>
+    (await pixels(page, [Object.values(await canvasPosition(page, 0.22, y))]))[0][1] > 100;
+  const goTo = (second) =>
+    page.evaluate((t) => {
+      lumbre.state.playing = false;
+      lumbre.state.layers.forEach((layer) => (layer.effectTime = t));
+    }, second);
+  // The show starts them again.
+  await goTo(100);
+  await openStep(page, 'show');
+  expect(await page.evaluate(() => lumbre.state.layers[0].effectTime)).toBeLessThan(50);
+  // Each one takes 5 seconds, and the second waits for the first.
+  await goTo(3);
+  await expect.poll(async () => [await at(0.3), await at(0.6)]).toEqual([true, false]);
+  await goTo(8);
+  await expect.poll(async () => [await at(0.3), await at(0.6)]).toEqual([true, true]);
 });
 
 test('walks through the four steps', async ({ page, context }) => {

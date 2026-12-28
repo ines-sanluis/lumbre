@@ -917,8 +917,6 @@ body[data-step=fit] #stage {
 #ph {
   outline: 2px solid var(--ln);
 }
-#ndp,
-#brush,
 #msh {
   min-width: 52px;
   display: grid;
@@ -1038,16 +1036,16 @@ body[data-step=fit] #stage {
   border-color: var(--ok);
   color: var(--ink);
 }
-#menu {
+.drop {
   position: relative;
 }
-#menu summary {
+.drop summary {
   list-style: none;
 }
-#menu summary::-webkit-details-marker {
+.drop summary::-webkit-details-marker {
   display: none;
 }
-#menu summary::after {
+.drop summary::after {
   content: "";
   width: 6px;
   height: 6px;
@@ -1055,7 +1053,7 @@ body[data-step=fit] #stage {
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }
-#menu > div {
+.drop > div {
   position: absolute;
   right: 0;
   top: 42px;
@@ -1340,8 +1338,7 @@ body[data-step=fit] #stage {
     display: none;
   }
 }
-#wall,
-#grd {
+#wall {
   flex: none;
 }
 #wall button {
@@ -1738,11 +1735,48 @@ body.timed #stage {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+#wmenu {
+  flex: none;
+}
+#wmenu summary.on {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+#wmenu > div {
+  width: 250px;
+  padding: 12px;
+  gap: 12px;
+}
+#wmenu #wall button {
+  flex: 1;
+}
+#wmenu .ck {
+  margin: 0;
+  color: var(--tx);
+}
+#wmenu kbd,
+#peek kbd {
+  margin-left: auto;
+}
+#peek {
+  margin-top: 14px;
+  touch-action: none;
+}
+#ndp,
+#brush,
+#shs {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#shs button {
+  min-width: 36px;
+  padding: 0 7px;
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.0.0</small></h1>
+      <h1>Lumbre <small>1.1.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -1750,7 +1784,7 @@ body.timed #stage {
       <span class="sp"></span>
       <button class="sm" id="pchip" title="Estado del proyector"></button>
       <button class="sm" id="hopen">Guía</button>
-      <details id="menu">
+      <details id="menu" class="drop">
         <summary class="file sm">Archivo</summary>
         <div>
           <button id="exp">Guardar copia</button
@@ -1882,6 +1916,7 @@ body.timed #stage {
           </div>
           <button class="sm" id="mshr">Enderezar</button>
         </div>
+        <button class="full" id="peek">Mantén pulsado para ver solo la luz<kbd>H</kbd></button>
         <h3>Consejos</h3>
         <ul>
           <li>Mira la pared, no la pantalla.</li>
@@ -1962,23 +1997,26 @@ body.timed #stage {
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
         </div>
-        <span class="seg" id="grd" role="group" aria-label="Rejilla" hidden
-          ><button class="sm" id="gdt" title="Mostrar u ocultar la rejilla (G)">Rejilla</button
-          ><button class="sm" id="gdi" title="Fondo blanco y líneas negras" hidden>
-            Invertir
-          </button></span
-        >
-        <span class="seg" id="wall" role="group" aria-label="En la pared" hidden
-          ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
-            Contenido</button
-          ><button
-            class="sm"
-            data-wall="white"
-            title="La pared se ilumina en blanco, para verla bien y dibujar encima"
-          >
-            Luz blanca
-          </button></span
-        >
+        <details id="wmenu" class="drop" hidden>
+          <summary class="file sm">Pared</summary>
+          <div>
+            <span class="seg" id="wall" role="group" aria-label="En la pared"
+              ><button class="sm" data-wall="show" title="La pared muestra tu proyección">
+                Contenido</button
+              ><button
+                class="sm"
+                data-wall="white"
+                title="La pared se ilumina en blanco, para verla bien y dibujar encima"
+              >
+                Luz blanca
+              </button></span
+            >
+            <label class="ck"><input type="checkbox" id="gdt" />Rejilla<kbd>G</kbd></label>
+            <label class="ck" id="gdil"
+              ><input type="checkbox" id="gdi" />Fondo blanco y líneas negras</label
+            >
+          </div>
+        </details>
         <span id="view"
           ><span class="seg" id="zm"
             ><button class="sm" id="z0" aria-label="Alejar">−</button
@@ -2150,6 +2188,9 @@ body.timed #stage {
             ><button class="sm" id="klagain" style="margin-bottom: 10px" hidden>
               Dibujar otra vez
             </button>
+            <label class="ck" id="gordl"
+              ><input type="checkbox" id="gord" />Dibujar las capas una tras otra</label
+            >
           </div>
           <div class="fl">
             <span>Color</span>
@@ -2434,6 +2475,8 @@ body.timed #stage {
     fitted: false,
     /** Next id for layers, media and groups. */
     nextId: 1,
+    /** True while the handles are hidden to see only the light. */
+    peek: false,
     /** What is being dragged on the stage, or null. */
     drag: null,
     /** Time and position of the last press, to detect double clicks. */
@@ -2890,9 +2933,10 @@ body.timed #stage {
     "Fondo negro": "Black background",
     "Fondo blanco": "White background",
     Rejilla: "Grid",
-    "Mostrar u ocultar la rejilla (G)": "Show or hide the grid (G)",
     "Fondo blanco y l\xEDneas negras": "White background and black lines",
-    Invertir: "Invert"
+    Pared: "Wall",
+    "Dibujar las capas una tras otra": "Draw the layers one after another",
+    "Mant\xE9n pulsado para ver solo la luz": "Hold to see only the light"
   };
 
   // src/core/state.js
@@ -3505,8 +3549,8 @@ body.timed #stage {
     );
     ctx.restore();
   }
-  function linesAreSettled(layer) {
-    const still = layer.style === "fija" || layer.style === "unavez" && layer.effectTime > DRAWING_SECONDS + 0.2, { lines, path, el } = layer, look = [
+  function linesAreSettled(layer, time) {
+    const still = layer.style === "fija" || layer.style === "unavez" && time > DRAWING_SECONDS + 0.2, { lines, path, el } = layer, look = [
       layer.color,
       layer.lineWidth,
       layer.glow,
@@ -3905,6 +3949,39 @@ body.timed #stage {
     return blockMask;
   }
 
+  // src/show/sequence.js
+  var SHORTEST = 0.15;
+  var lengths = /* @__PURE__ */ new WeakMap();
+  function lineLength(layer) {
+    const { lines, path } = layer, quad = layer.quad.join(), known = lengths.get(layer);
+    if (known && known.lines === lines && known.path === path && known.quad === quad)
+      return known.length;
+    let length = 0;
+    for (const { p } of placedLines(layer))
+      for (let i = 1; i < p.length; i++) length += distance(p[i], p[i - 1]);
+    lengths.set(layer, { lines, path, quad, length });
+    return length;
+  }
+  var turnsOf = (id) => groupMembers(id).filter(
+    (layer) => layer.kind === "trazo" && layer.style === "unavez" && layer.on && !layer.a
+  );
+  function drawnTogether(layer) {
+    const turns = groupOf(layer)?.inOrder ? turnsOf(layer.groupId) : [];
+    return turns.includes(layer) ? turns : [layer];
+  }
+  function drawingTime(layer) {
+    if (layer.style !== "unavez" || !state.layers.includes(layer)) return layer.effectTime;
+    const turns = drawnTogether(layer);
+    if (turns.length < 2) return layer.effectTime;
+    const speed = (one) => Math.max(0.05, one.speed ?? 1), longest = Math.max(...turns.map(lineLength)) || 1, share = (one) => Math.max(SHORTEST, lineLength(one) / longest);
+    let wait = 0;
+    for (const one of turns) {
+      if (one === layer) break;
+      wait += DRAWING_SECONDS * share(one) / speed(one);
+    }
+    return Math.max(0, layer.effectTime - wait * speed(layer)) / share(layer);
+  }
+
   // src/show/playback.js
   var hasTiming = () => state.layers.some((layer) => layer.on && (layer.a || layer.b));
   function showLength() {
@@ -3941,8 +4018,10 @@ body.timed #stage {
     return runtime.playhead;
   }
   function restartDrawing(layer) {
-    layer.effectTime = 0;
-    layer.lastEffectTick = null;
+    for (const one of drawnTogether(layer)) {
+      one.effectTime = 0;
+      one.lastEffectTick = null;
+    }
     layer.borderStart = runtime.playhead;
   }
   var wasVisible = /* @__PURE__ */ new Map();
@@ -3956,17 +4035,18 @@ body.timed #stage {
       layer.borderStart = layer.a || 0;
     }
   }
+  function startShow() {
+    runtime.playhead = 0;
+    wasVisible.clear();
+    layersAndParts().forEach(restartDrawing);
+    allVideos().forEach((v) => v.currentTime = 0);
+    state.blackout = false;
+    setPlaying(true);
+  }
   function init2() {
     $("#gop").oninput = (event) => state.brightness = +event.target.value;
     $("#play").onclick = () => setPlaying(!state.playing);
-    $("#start").onclick = () => {
-      runtime.playhead = 0;
-      wasVisible.clear();
-      layersAndParts().forEach(restartDrawing);
-      allVideos().forEach((v) => v.currentTime = 0);
-      state.blackout = false;
-      setPlaying(true);
-    };
+    $("#start").onclick = startShow;
     $("#black").onclick = () => {
       state.blackout = !state.blackout;
       render();
@@ -4423,7 +4503,7 @@ body.timed #stage {
 
   // src/projector/grid.js
   var SAVED_KEY = "lumbre-grid";
-  var isGridOver = () => state.grid.over && ["add", "fit"].includes(state.step);
+  var isGridOver = () => state.grid.over && !runtime.peek && ["add", "fit"].includes(state.step);
   var isOnWhite = () => isGridOver() && state.grid.inverted;
   function gridOverlay() {
     if (!isGridOver()) return "";
@@ -4461,10 +4541,11 @@ body.timed #stage {
       button.classList.toggle("on", on);
       button.setAttribute("aria-pressed", on);
     };
-    $("#grd").hidden = !["add", "fit"].includes(state.step);
-    mark($("#gdt"), over);
-    $("#gdi").hidden = !over;
-    mark($("#gdi"), inverted);
+    $("#wmenu").hidden = !["add", "fit"].includes(state.step);
+    $("#wmenu summary").classList.toggle("on", over || state.wall === "white");
+    $("#gdt").checked = over;
+    $("#gdil").hidden = !over;
+    $("#gdi").checked = inverted;
     $$("#gdc button").forEach(
       (button) => mark(button, button.dataset.grid === "white" === inverted)
     );
@@ -4474,8 +4555,14 @@ body.timed #stage {
       state.grid.inverted = localStorage.getItem(SAVED_KEY) === "white";
     } catch (e) {
     }
-    $("#gdt").onclick = toggleGrid;
-    $("#gdi").onclick = () => setInverted(!state.grid.inverted);
+    $("#gdt").onchange = (event) => {
+      event.target.blur();
+      toggleGrid();
+    };
+    $("#gdi").onchange = (event) => {
+      event.target.blur();
+      setInverted(event.target.checked);
+    };
     $$("#gdc button").forEach(
       (button) => button.onclick = () => setInverted(button.dataset.grid === "white")
     );
@@ -5362,7 +5449,7 @@ body.timed #stage {
 
   // src/stage/overlay.js
   function renderOverlay() {
-    if (state.step === "projector") {
+    if (state.step === "projector" || runtime.peek) {
       overlaySvg.innerHTML = "";
       overlaySvg.style.cursor = "default";
       return;
@@ -5761,6 +5848,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   var STEPS = ["projector", "add", "fit", "show"];
   function setStep(step) {
     cancelTools();
+    const showBegins = step === "show" && state.step !== "show";
     if (state.pointer.on && step !== state.step) switchPointerOff();
     state.step = step;
     state.live = step === "show";
@@ -5783,7 +5871,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (state.layers.length && state.layers.every(isEmptyZone))
         toast(tr("Pon algo en tus zonas: est\xE1n vac\xEDas."));
     }
-    render();
+    if (showBegins) startShow();
+    else render();
   }
   var showWorkspace = () => state.step === "projector" && setStep("add");
   function renderSteps() {
@@ -5843,6 +5932,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     addEventListener("click", (event) => {
       if (!event.target.closest("#menu summary") && !event.target.closest("#lang"))
         $("#menu").open = false;
+      if (!event.target.closest("#wmenu")) $("#wmenu").open = false;
     });
   }
 
@@ -6060,6 +6150,15 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/stage/keyboard.js
+  function setPeek(on) {
+    on &&= ["add", "fit"].includes(state.step);
+    if (runtime.peek === on) return;
+    runtime.peek = on;
+    renderOverlay();
+  }
+  function onKeyUp(event) {
+    if (event.key.toLowerCase() === "h") setPeek(false);
+  }
   function onKeyDown(event) {
     const zk = (event.metaKey || event.ctrlKey) && /^[zy]$/i.test(event.key), wr = /^(text|password|number)$/.test(event.target.type) && event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA";
     if (wr || !zk && (event.target.tagName === "INPUT" && event.target.type !== "range" || event.target.tagName === "SELECT"))
@@ -6067,6 +6166,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if ($("#gdlg").open || $("#help").open) return;
     const k = event.key.toLowerCase();
     if (k === "l" && !event.metaKey && !event.ctrlKey) return togglePointer();
+    if (k === "h" && !event.metaKey && !event.ctrlKey) return setPeek(true);
     if (k === "g" && !event.metaKey && !event.ctrlKey) return toggleGrid();
     if (k === "escape" && state.shapeTool) {
       state.shapeTool = runtime.drag = null;
@@ -6170,6 +6270,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   function init15() {
     addEventListener("keydown", onKeyDown);
+    addEventListener("keyup", onKeyUp);
+    addEventListener("blur", () => setPeek(false));
+    $("#peek").onpointerdown = () => setPeek(true);
+    addEventListener("pointerup", () => setPeek(false));
   }
 
   // src/stage/pointer.js
@@ -6409,8 +6513,33 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     });
   }
 
+  // src/show/wake.js
+  var locks = /* @__PURE__ */ new Map();
+  async function hold(win) {
+    if (locks.has(win) || win.document.visibilityState !== "visible") return;
+    locks.set(win, true);
+    try {
+      const lock = await win.navigator.wakeLock.request("screen");
+      locks.set(win, lock);
+      lock.addEventListener("release", () => locks.delete(win));
+      keepAwake();
+    } catch (e) {
+      locks.delete(win);
+    }
+  }
+  function keepAwake() {
+    for (const win of locks.keys()) if (win.closed) locks.delete(win);
+    if (state.step === "show" || isProjectorOpen()) {
+      hold(window);
+      if (isProjectorOpen()) hold(runtime.projectorWindow);
+    } else for (const lock of locks.values()) if (lock !== true) lock.release();
+  }
+  function init17() {
+    document.addEventListener("visibilitychange", keepAwake);
+  }
+
   // src/projector/window.js
-  var wallMode = () => state.live ? "show" : state.step === "projector" ? "grid" : state.wall;
+  var wallMode = () => state.live || runtime.peek && state.step !== "projector" ? "show" : state.step === "projector" ? "grid" : state.wall;
   function renderProjectorInfo() {
     const chip = $("#pchip"), now = placement2(), ready = now === "ready", open = now !== "closed", { isExtended } = window.screen;
     chip.classList.toggle("warn", !ready);
@@ -6446,7 +6575,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#pclose").hidden = !open;
     $("#pok").hidden = !ready;
     $("#gph").textContent = state.guide ? tr("Cambiar la foto") : tr("Usar una foto de la pared");
-    $("#wall").hidden = !open || !["add", "fit"].includes(state.step);
+    $("#wall").hidden = !open;
     $$("#wall button").forEach((b) => {
       b.classList.toggle("on", b.dataset.wall === state.wall);
       b.setAttribute("aria-pressed", b.dataset.wall === state.wall);
@@ -6566,7 +6695,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (wall === "grid") drawGrid(ctx, w, h);
     if (wall === "white") drawWhite(ctx, w, h);
     drawPointerOnWall(ctx, w, h);
-    if (!state.live && wall !== "grid" && !state.pointer.on && runtime.projectorMouse)
+    if (!state.live && !runtime.peek && wall !== "grid" && !state.pointer.on && runtime.projectorMouse)
       drawCross(ctx, runtime.projectorMouse);
     copyHandles();
   }
@@ -6647,6 +6776,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       hidePointer("proy");
     });
     me.addEventListener("keydown", onKeyDown);
+    me.addEventListener("keyup", onKeyUp);
+    me.addEventListener("blur", () => setPeek(false));
+    d.addEventListener("visibilitychange", keepAwake);
     d.addEventListener("fullscreenchange", onProjectorResize);
     me.addEventListener("resize", onProjectorResize);
     const loop2 = () => {
@@ -6677,7 +6809,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     await moveToProjector();
   }
-  function init17() {
+  function init18() {
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
     $("#pclose").onclick = () => runtime.projectorWindow?.close();
@@ -6700,6 +6832,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     h: 0
   };
   function layoutStage() {
+    const top = Math.max(62, $("#bar").offsetHeight + 20) + "px";
+    if (stageEl.style.top !== top) stageEl.style.top = top;
     const W = stageEl.clientWidth, H = stageEl.clientHeight, a = state.canvasWidth / state.canvasHeight, z = state.zoom, w = Math.min(W, H * a) * z, h = w / a, ps = (v, D, d2) => d2 <= D ? (D - d2) / 2 : Math.max(D - d2, Math.min(0, D / 2 - v * d2));
     view = {
       x: ps(state.panX, W, w),
@@ -6766,7 +6900,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (event.clientY - bounds.top - view.y) / view.s
     ];
   };
-  function init18() {
+  function init19() {
     stageEl.addEventListener(
       "wheel",
       (event) => {
@@ -7298,7 +7432,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     event.target.value = "";
     return files;
   };
-  function init19() {
+  function init20() {
     for (const id of ["#f3", "#e3"]) $(id).onchange = (event) => addFiles(chosenFiles(event));
     for (const id of ["#fj", "#ej"]) $(id).onchange = (event) => addDrawings(chosenFiles(event));
     addEventListener("dragover", (event) => {
@@ -8488,7 +8622,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         button.setAttribute("aria-pressed", on);
       }
   }
-  function init20() {
+  function init21() {
     $$("select.lines").forEach(replaceMenu);
   }
 
@@ -8587,7 +8721,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     runtime.multiSelection = /* @__PURE__ */ new Set();
     render();
   }
-  function init21() {
+  function init22() {
     const timeline = $("#tl");
     timeline.addEventListener("pointerdown", startDrag);
     timeline.addEventListener("pointermove", moveDrag);
@@ -8790,7 +8924,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/media/record.js
   var isRecording = false;
-  function init22() {
+  function init23() {
     $("#rec").onclick = async () => {
       const layer = state.layers[state.selectedLayer];
       if (!layer || isRecording) return;
@@ -9162,7 +9296,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     scheduleSave();
   }
-  function init23() {
+  function init24() {
     $("#lup1").onclick = () => moveSelection(1);
     $("#ldn1").onclick = () => moveSelection(-1);
     {
@@ -9186,6 +9320,16 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#mdup").onclick = duplicateSelection;
     $("#mdel").onclick = deleteSelection;
     $("#gun").onclick = ungroupSelection;
+    $("#gord").onchange = (event) => {
+      const group = state.groups.find((g) => g.id === state.selectedGroup);
+      event.target.blur();
+      if (!group) return;
+      recordUndo();
+      group.inOrder = event.target.checked;
+      groupMembers(group.id).forEach(restartDrawing);
+      render();
+      scheduleSave();
+    };
     for (const [q, k] of [
       ["#gnm", "name"],
       ["#gopa", "opacity"]
@@ -9379,7 +9523,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (d) => d.classList.toggle("now", !!layer && String(layer.mediaId) === d.dataset.id)
     );
   }
-  function init24() {
+  function init25() {
     $$("[data-tab]").forEach(
       (b) => b.onclick = () => {
         state.libraryTab = +b.dataset.tab;
@@ -9423,6 +9567,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (group) {
       setValue("#gnm", group.name);
       setValue("#gopa", group.opacity == null ? 1 : group.opacity);
+      $("#gordl").hidden = turnsOf(group.id).length < 2;
+      $("#gord").checked = !!group.inOrder;
     }
     $("#grpb").disabled = !!group || !selectedLayers().length;
   }
@@ -9630,6 +9776,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     renderStageButtons();
     renderHint();
     layoutStage();
+    keepAwake();
   }
 
   // src/i18n/index.js
@@ -9664,7 +9811,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $$("button.ic[aria-label],#zm button").forEach((b) => b.title = b.getAttribute("aria-label"));
     render();
   }
-  function init25() {
+  function init26() {
     try {
       language = localStorage.getItem("lumbre-lang") || ((navigator.language || "es").startsWith("es") ? "es" : "en");
     } catch (e) {
@@ -9807,12 +9954,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (run.frames === FRAMES_TO_ACCEPT) run.accept();
     }
   }
-  function init26() {
+  function init27() {
     addEventListener("message", onSandboxMessage);
   }
 
   // src/project/controls.js
-  function init27() {
+  function init28() {
     $("#exp").onclick = async () => {
       toast(tr("Preparando la copia\u2026"));
       const o = serializeProject();
@@ -9857,7 +10004,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/stage/controls.js
-  function init28() {
+  function init29() {
     $("#undo").onclick = () => {
       if (state.lineTool) {
         const h = state.lineTool.h.pop();
@@ -9920,7 +10067,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         ...o
       };
   };
-  function init29() {
+  function init30() {
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
     bindLayerInput("#tst", "change", (layer, input) => {
       layer.style = input.value;
@@ -10099,7 +10246,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/bulk-panel.js
-  function init30() {
+  function init31() {
     for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw"]) {
       $(q).addEventListener("focus", () => runtime.bulkUndoRecorded = false);
       $(q).addEventListener("change", () => {
@@ -10200,8 +10347,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         const d = t - (layer.lastEffectTick == null ? t : layer.lastEffectTick);
         layer.lastEffectTick = t;
         layer.effectTime = (layer.effectTime == null ? layer.kind === "trazo" ? 0 : t : layer.effectTime) + Math.max(0, d) * (layer.speed == null ? 1 : layer.speed);
-        if (layer.kind === "trazo" && linesAreSettled(layer)) continue;
-        drawEffect(layer, layer.effectTime);
+        if (layer.kind === "trazo" && linesAreSettled(layer, drawingTime(layer))) continue;
+        drawEffect(layer, layer.kind === "trazo" ? drawingTime(layer) : layer.effectTime);
         layer.drawing = (layer.drawing || 0) + 1;
       }
     for (const layer of state.layers) if (layer.parts && layer.on) drawMergedLayer(layer);
@@ -10216,40 +10363,39 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     requestAnimationFrame(frame);
   }
   async function start() {
-    init25();
-    init18();
+    init26();
+    init19();
     init16();
     init15();
-    init26();
-    init11();
-    init22();
     init27();
-    init19();
-    init17();
+    init11();
+    init23();
+    init28();
+    init20();
+    init18();
     init3();
     init13();
     init14();
-    init20();
-    init4();
     init21();
+    init4();
+    init17();
+    init22();
     init9();
     init();
     init5();
-    init28();
-    init24();
     init29();
-    init23();
-    init12();
+    init25();
     init30();
+    init24();
+    init12();
+    init31();
     init2();
     init6();
     init8();
     init7();
     init10();
     new ResizeObserver(() => layoutStage()).observe(stageEl);
-    new ResizeObserver(() => {
-      stageEl.style.top = Math.max(62, $("#bar").offsetHeight + 20) + "px";
-    }).observe($("#bar"));
+    new ResizeObserver(() => layoutStage()).observe($("#bar"));
     try {
       runtime.mainRenderer = new Renderer(previewCanvas);
     } catch (e) {

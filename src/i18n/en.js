@@ -498,7 +498,8 @@ export const EN = {
   'Fondo negro': 'Black background',
   'Fondo blanco': 'White background',
   Rejilla: 'Grid',
-  'Mostrar u ocultar la rejilla (G)': 'Show or hide the grid (G)',
   'Fondo blanco y líneas negras': 'White background and black lines',
-  Invertir: 'Invert',
+  Pared: 'Wall',
+  'Dibujar las capas una tras otra': 'Draw the layers one after another',
+  'Mantén pulsado para ver solo la luz': 'Hold to see only the light',
 };

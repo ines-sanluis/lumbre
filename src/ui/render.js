@@ -5,6 +5,7 @@
  * the existing elements. Each panel has its own function in panels.js.
  */
 import { normalizeLayers } from '../layers/groups.js';
+import { keepAwake } from '../show/wake.js';
 import { renderScenes } from '../show/scenes.js';
 import { layoutStage } from '../stage/view.js';
 import { renderWarp } from '../tools/warp.js';
@@ -47,4 +48,5 @@ export function render() {
   renderStageButtons();
   renderHint();
   layoutStage();
+  keepAwake();
 }

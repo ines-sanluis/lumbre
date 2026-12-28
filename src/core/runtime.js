@@ -21,6 +21,8 @@ export const runtime = {
   fitted: false,
   /** Next id for layers, media and groups. */
   nextId: 1,
+  /** True while the handles are hidden to see only the light. */
+  peek: false,
   /** What is being dragged on the stage, or null. */
   drag: null,
   /** Time and position of the last press, to detect double clicks. */

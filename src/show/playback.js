@@ -4,6 +4,7 @@
 import { $ } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
+import { drawnTogether } from './sequence.js';
 import { render } from '../ui/render.js';
 
 /** True when some visible layer has a start or end time. */
@@ -74,8 +75,11 @@ export function advanceClock() {
 
 /** Makes a self-drawing layer start again from its first line. */
 export function restartDrawing(layer) {
-  layer.effectTime = 0;
-  layer.lastEffectTick = null;
+  // Layers that take turns start again together.
+  for (const one of drawnTogether(layer)) {
+    one.effectTime = 0;
+    one.lastEffectTick = null;
+  }
   layer.borderStart = runtime.playhead;
 }
 
@@ -94,18 +98,21 @@ export function seek(t) {
   }
 }
 
+/** Plays the show from its first second. */
+export function startShow() {
+  runtime.playhead = 0;
+  wasVisible.clear();
+  layersAndParts().forEach(restartDrawing);
+  allVideos().forEach((v) => (v.currentTime = 0));
+  state.blackout = false;
+  setPlaying(true);
+}
+
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   $('#gop').oninput = (event) => (state.brightness = +event.target.value);
   $('#play').onclick = () => setPlaying(!state.playing);
-  $('#start').onclick = () => {
-    runtime.playhead = 0;
-    wasVisible.clear();
-    layersAndParts().forEach(restartDrawing);
-    allVideos().forEach((v) => (v.currentTime = 0));
-    state.blackout = false;
-    setPlaying(true);
-  };
+  $('#start').onclick = startShow;
   $('#black').onclick = () => {
     state.blackout = !state.blackout;
     render();
