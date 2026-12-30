@@ -161,7 +161,7 @@ export function renderOverlay() {
     state.lineTool || state.shapeTool
       ? 'crosshair'
       : state.brush
-        ? 'none'
+        ? 'crosshair'
         : state.areaPoints || state.freehandPath
           ? 'crosshair'
           : 'default';

@@ -239,3 +239,23 @@ test('brings full screen back if it is lost, without instructions in the show', 
   await page.waitForTimeout(400);
   expect(await isFull()).toBe(false);
 });
+
+test('the wall does not hide the cursor while adding things, only when still in the show', async () => {
+  await openWindow();
+  await setBounds(projector, { left: 1600, top: 100, width: 1200, height: 800 });
+  await page.click('#pfull');
+  await expect(projector.locator('#i')).toBeHidden();
+  await page.click('#next');
+  await page.click('#pen');
+  const cursor = () =>
+    projector.evaluate(() => getComputedStyle(document.querySelector('#s')).cursor);
+  await projector.mouse.move(300, 300);
+  await projector.waitForTimeout(2300);
+  expect(await cursor()).toBe('crosshair');
+  await page.click('#nav button:last-child');
+  await projector.mouse.move(320, 300);
+  expect(await cursor()).toBe('crosshair');
+  await expect.poll(cursor).toBe('none');
+  await projector.mouse.move(340, 300);
+  expect(await cursor()).toBe('crosshair');
+});
