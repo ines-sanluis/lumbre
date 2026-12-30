@@ -54,7 +54,7 @@ test('a click before reaching the projector does not fill the computer', async (
   // Once there, the message changes by itself and the click works.
   await setBounds(projector, { left: 1700, top: 200, width: 900, height: 700 });
   await expect(projector.locator('#i b')).toHaveText('Click here');
-  await expect(page.locator('#pchip')).toHaveText('Click on the projector');
+  await expect(page.locator('#pchip')).toHaveText('Not full screen yet');
   await fillWithClick();
   await expect(projector.locator('#i')).toBeHidden();
   await expect.poll(canvas).toEqual([1920, 1080]);
@@ -65,12 +65,46 @@ test('a click before reaching the projector does not fill the computer', async (
   await fillWithClick();
 });
 
-test('accepts the green button of macOS, which leaves a bar at the top', async () => {
+test('the bar that the green button of macOS leaves at the top can be removed', async () => {
   await openWindow();
   await setBounds(projector, { left: 1440, top: 0, width: 1920, height: 1080 });
-  await expect(page.locator('#pchip')).toHaveText(/^Projector 1920×/);
-  const [w, h] = await projector.evaluate(() => [innerWidth, innerHeight]);
-  await expect.poll(async () => (await canvas())[0]).toBe(Math.round((1080 * w) / h));
+  await expect(page.locator('#pchip')).toHaveText('There is a bar at the top');
+  await expect(projector.locator('#i b')).toHaveText('Click to remove the bar at the top');
+  await page.click('#pfull');
+  await expect.poll(() => projector.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await projector.setViewportSize({ width: 1920, height: 1080 });
+  await expect(page.locator('#pchip')).toHaveText('Projector 1920×1080');
+  await expect(projector.locator('#i')).toBeHidden();
+  await expect(page.locator('#pfull')).toBeHidden();
+});
+
+test('goes full screen from the computer, with the button or the F key', async () => {
+  await openWindow();
+  await setBounds(projector, { left: 1700, top: 200, width: 900, height: 700 });
+  const isFull = () => projector.evaluate(() => !!document.fullscreenElement);
+  await expect(page.locator('#pfull')).toHaveText('Full screen');
+  await page.click('#pfull');
+  await expect.poll(isFull).toBe(true);
+  await projector.evaluate(() => document.exitFullscreen());
+  await expect.poll(isFull).toBe(false);
+  await page.bringToFront();
+  await page.keyboard.press('f');
+  await expect.poll(isFull).toBe(true);
+});
+
+test('asks about the screens while the click still counts', async () => {
+  // Chrome only asks after a click, and opening a window uses it up.
+  await page.evaluate(() => {
+    window.getScreenDetails = async () => {
+      window.asked = navigator.userActivation.isActive && !lumbre.runtime?.projectorWindow;
+      throw new DOMException('', 'NotAllowedError');
+    };
+  });
+  await openWindow();
+  expect(await page.evaluate(() => window.asked)).toBe(true);
+  await expect(projector.locator('#i b')).toHaveText('Drag this window to the projector');
+  // After a no, the user is not asked again.
+  await expect(page.locator('#pfull')).toBeHidden();
 });
 
 test('can be used in a window, without stretching the picture', async () => {
@@ -112,7 +146,8 @@ test('with permission, it goes to the projector by itself', async () => {
   await openWindow();
   await expect.poll(() => projector.evaluate(() => screenX)).toBeGreaterThanOrEqual(1440);
   await expect(projector.locator('#i b')).toHaveText('Click here');
-  await fillWithClick();
+  await page.click('#pfull');
+  await expect.poll(() => projector.evaluate(() => !!document.fullscreenElement)).toBe(true);
 });
 
 test('sizes on the way to full screen do not shrink what is projected', async () => {

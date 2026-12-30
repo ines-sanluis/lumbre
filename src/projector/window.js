@@ -20,8 +20,12 @@ import { fitCanvasTo } from './canvas.js';
 import { isOnWhite } from './grid.js';
 import { keepAwake } from '../show/wake.js';
 import {
+  askForScreens,
+  canAskForScreens,
+  canFill,
   canvasRect,
   enterFullscreen,
+  hasBar,
   isProjectorOpen,
   isProjectorReady,
   moveToProjector,
@@ -45,6 +49,7 @@ export function renderProjectorInfo() {
     now = placement(),
     ready = now === 'ready',
     open = now !== 'closed',
+    hasBarLeft = ready && !!runtime.projectorWindow.document.fullscreenElement && hasBar(),
     // Unknown in some browsers.
     { isExtended } = window.screen;
   chip.classList.toggle('warn', !ready);
@@ -60,7 +65,8 @@ export function renderProjectorInfo() {
       closed: tr('Proyector cerrado'),
       drag: tr('Lleva la ventana al proyector'),
       wrong: tr('Está en tu ordenador'),
-      click: tr('Falta un clic en el proyector'),
+      click: tr('Falta la pantalla completa'),
+      bar: tr('Queda una barra arriba'),
       window: tr('Proyector en una ventana'),
     }[now];
   for (const [id, done] of [
@@ -75,9 +81,18 @@ export function renderProjectorInfo() {
   $('#pthree').textContent =
     {
       wrong: tr('Se ha abierto en la pantalla del ordenador. Pulsa Esc en ella y arrástrala.'),
-      click: tr('Ahora haz clic dentro de ella. En Mac puede hacer falta un segundo clic.'),
-      ready: tr('Llena la pantalla del proyector.'),
+      click: tr('Pulsa el botón, o haz clic dentro de la ventana.'),
+      bar: tr('Llena el proyector, pero con una barra arriba. Pulsa el botón para quitarla.'),
+      ready: hasBarLeft
+        ? tr(
+            'Está a pantalla completa, pero macOS sigue enseñando su barra. En Ajustes del Sistema, busca «barra de menús» y elige que se oculte a pantalla completa.',
+          )
+        : tr('Llena la pantalla del proyector.'),
     }[now] ?? tr('Arrástrala por un lado de tu pantalla hasta que salga en la pared.');
+  const canPlace = canFill() || canAskForScreens();
+  $('#pfull').hidden = !open || ready || !canPlace;
+  $('#pfull').textContent =
+    now === 'drag' || now === 'wrong' ? tr('Llevarla al proyector') : tr('Pantalla completa');
   $('#open').hidden = open;
   $('#pclose').hidden = !open;
   $('#pok').hidden = !ready;
@@ -93,12 +108,40 @@ export function renderProjectorInfo() {
 /** Enters or leaves full screen in the projector window. */
 export async function toggleFullscreen() {
   const d = runtime.projectorWindow.document;
-  if (d.fullscreenElement) return d.exitFullscreen();
+  if (d.fullscreenElement && placement() !== 'wrong') return d.exitFullscreen();
   try {
     await enterFullscreen();
   } catch (e) {
     console.error(e);
-    toast(tr('Pon la ventana del proyector a pantalla completa con el botón verde.'), 9000);
+    toast(
+      tr('No se ha podido poner a pantalla completa. Haz clic dentro de la ventana del proyector.'),
+      9000,
+    );
+  }
+}
+
+/** Message that lends a click of Lumbre to the projector window. */
+const FILL = 'lumbre-fill';
+
+/** Fills the projector from Lumbre, without having to click on the wall. */
+export async function fillProjector() {
+  if (!isProjectorOpen()) return openProjector();
+  setWindowed(false);
+  if (!canFill()) await askForScreens();
+  if (!canFill()) {
+    render();
+    return toast(tr('Arrastra la ventana hasta el proyector y vuelve a pulsar.'), 7000);
+  }
+  if (!navigator.userActivation?.isActive) {
+    // Answering the question took too long for the click to still count.
+    moveToProjector();
+    render();
+    return toast(tr('Ya casi está. Pulsa «Pantalla completa».'), 7000);
+  }
+  try {
+    runtime.projectorWindow.postMessage(FILL, { targetOrigin: '/', delegate: 'fullscreen' });
+  } catch (e) {
+    toast(tr('Haz clic dentro de la ventana del proyector.'), 7000);
   }
 }
 
@@ -258,6 +301,10 @@ function renderIntro(now) {
         tr('Esta es la pantalla de tu ordenador'),
         tr('Pulsa Esc y arrastra la ventana hasta el proyector.'),
       ],
+      bar: [
+        tr('Haz clic para quitar la barra de arriba'),
+        tr('También puedes pulsar «Pantalla completa» en Lumbre.'),
+      ],
     }[now] ?? [
       tr('Haz clic aquí'),
       tr('La ventana llenará el proyector. Si no pasa nada, haz clic otra vez.'),
@@ -266,7 +313,7 @@ function renderIntro(now) {
     key = title + text + skip;
   if (intro.dataset.key === key) return;
   intro.dataset.key = key;
-  intro.className = now;
+  intro.className = now === 'bar' ? 'click' : now;
   intro.innerHTML = `<div><b>${title}</b><p>${text}</p><button>${skip}</button></div>`;
 }
 
@@ -296,12 +343,16 @@ function onProjectorResize() {
 export async function openProjector() {
   if (isProjectorOpen()) return runtime.projectorWindow.focus();
   setWindowed(false);
+  const asked = canAskForScreens();
+  await askForScreens();
   const me = (runtime.projectorWindow = window.open('', 'lumbre_proyector', windowFeatures()));
   if (!me) {
     toast(
-      tr(
-        'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.',
-      ),
+      asked
+        ? tr('Gracias. Pulsa otra vez «Abrir proyector».')
+        : tr(
+            'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.',
+          ),
       10000,
     );
     return;
@@ -321,7 +372,7 @@ export async function openProjector() {
   d.getElementById('i').onclick = (event) => {
     if (event.target.tagName === 'BUTTON') setWindowed(true);
     // On the computer's screen, a click must not fill the wrong one.
-    else if (placement() === 'click') toggleFullscreen();
+    else if (['click', 'bar'].includes(placement())) toggleFullscreen();
     onProjectorResize();
   };
   connectSurface(svg);
@@ -334,6 +385,10 @@ export async function openProjector() {
   svg.addEventListener('pointerleave', () => {
     runtime.projectorMouse = null;
     hidePointer('proy');
+  });
+  me.addEventListener('message', ({ source, data }) => {
+    if (source !== window || data !== FILL) return;
+    if (!d.fullscreenElement || placement() === 'wrong') toggleFullscreen();
   });
   me.addEventListener('keydown', onKeyDown);
   me.addEventListener('keyup', onKeyUp);
@@ -368,13 +423,14 @@ export async function openProjector() {
     render();
   }, 300);
   render();
-  await moveToProjector();
+  moveToProjector();
 }
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   rememberScreens();
   for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
+  $('#pfull').onclick = fillProjector;
   $('#pclose').onclick = () => runtime.projectorWindow?.close();
   // A projector has been connected or disconnected.
   window.screen.addEventListener?.('change', () => render());

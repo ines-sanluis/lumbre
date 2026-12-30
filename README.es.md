@@ -17,7 +17,7 @@ Lumbre es un solo archivo HTML. No hay que instalar nada ni crear una cuenta, y 
 
 Los cuatro pasos de arriba enseñan solo lo que hace falta en cada momento. Puedes ir y volver cuando quieras.
 
-1. **Proyector**: abre su ventana, arrástrala al proyector y haz clic dentro. Si Chrome pide permiso para gestionar ventanas, acéptalo y se colocará sola. La pared muestra una rejilla: su borde es todo lo que puedes iluminar.
+1. **Proyector**: abre su ventana y pulsa **Pantalla completa**. Si Chrome pide permiso para gestionar ventanas, acéptalo y Lumbre la llevará al proyector. Si no, arrástrala tú primero. La pared muestra una rejilla: su borde es todo lo que puedes iluminar.
 2. **Añadir**: vídeos, imágenes, efectos y dibujos guardados. Hay dos tipos de herramientas: **Zonas**, huecos que rellenas, y **Dibujo**, trazos de luz.
 3. **Ajustar**: arrastra las cuatro esquinas mirando la pared y usa la **Malla** para relieves y curvas. Puedes mover los puntos en tu pantalla o directamente en la pared, y afinar con las flechas.
 4. **Función**: empieza la proyección, cambia de escena con las teclas numéricas o señala algo con el puntero de luz (tecla `L`).

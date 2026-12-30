@@ -67,8 +67,6 @@ export const EN = {
     "That photo won't open. If it's an iPhone HEIC, open it in Preview and export it as JPEG.",
   'Este navegador no tiene WebGL activado. Prueba con Chrome.':
     'WebGL is off in this browser. Try Chrome.',
-  'Pon la ventana del proyector a pantalla completa con el botón verde.':
-    'Use the green button to make the projector window full screen.',
   'El navegador ha bloqueado la ventana. Permite las ventanas emergentes en la barra de direcciones y vuelve a pulsar.':
     'Your browser blocked the window. Allow pop-ups in the address bar and try again.',
   'No hay conexión con Claude. Revisa internet o los bloqueadores del navegador.':
@@ -341,7 +339,6 @@ export const EN = {
     'Right now your computer only sees one display. On a Mac: System Settings, Displays, and use the projector as an “Extended display”, not mirrored.',
   'Abre la ventana del proyector': 'Open the projector window',
   'Cerrar la ventana': 'Close the window',
-  'Llévala al proyector y haz clic dentro': 'Move it to the projector and click inside it',
   'Arrástrala por un lado de tu pantalla hasta que salga en la pared.':
     'Drag it past the edge of your screen until it shows up on the wall.',
   'Listo. El borde de la rejilla en la pared es': 'Ready. The border of the grid on the wall is',
@@ -390,8 +387,6 @@ export const EN = {
   'El rectángulo del centro es la pantalla de tu proyector. Mueves algo en el ordenador y se mueve en la pared.':
     "The rectangle in the middle is your projector's screen. Move something on the computer and it moves on the wall.",
   '1. Prepara el proyector': '1. Get the projector ready',
-  'Lumbre abre una ventana aparte. Llévala al proyector y haz clic dentro para que llene la pantalla. Verás una rejilla: su borde es todo lo que puedes iluminar.':
-    'Lumbre opens a separate window. Move it to the projector and click inside it to fill the screen. You will see a grid: its border is everything you can light up.',
   '2. Añade lo que quieras proyectar': '2. Add what you want to project',
   '3. Ajústalo a la pared': '3. Fit it to the wall',
   'Mira la pared, no la pantalla. Arrastra las cuatro esquinas hasta que coincidan con el objeto real. Puedes hacerlo en el ordenador o llevar el ratón a la pared.':
@@ -407,12 +402,8 @@ export const EN = {
   'Comprueba en el paso 1 que las tres casillas están marcadas. En Función, mira que la luz no esté apagada (tecla B). El negro no proyecta luz.':
     'Check that all three items in step 1 are ticked. In Show, make sure the light is not off (B key). Black projects no light.',
   'En la pared veo mi escritorio': 'I see my desktop on the wall',
-  'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arrástrala hasta que salga por el lado del proyector y haz clic dentro.':
-    "The projector works, but Lumbre's window is still on your computer. Drag it until it comes out on the projector's side and click inside it.",
   'No encuentro la ventana del proyector': 'I cannot find the projector window',
   'Se ve más pequeño que la pantalla del proyector': "It looks smaller than the projector's screen",
-  'Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.':
-    'It is not full screen: click the projector window and press F. If the edges are cut off, look for “overscan” in the projector menu and set it to 0.',
   'Se ha movido el proyector y ya no encaja nada': 'The projector moved and nothing fits any more',
   'En Ajustar, pulsa Cmd + A (Ctrl + A en Windows) para elegirlo todo y recoloca las cuatro esquinas a la vez.':
     'In Fit, press Cmd + A (Ctrl + A on Windows) to select everything and move the four corners at once.',
@@ -454,12 +445,9 @@ export const EN = {
   'Añadir dibujo': 'Add drawing',
   'Lleva la ventana al proyector': 'Move the window to the projector',
   'Está en tu ordenador': 'It is on your computer',
-  'Falta un clic en el proyector': 'Click on the projector',
   'Proyector en una ventana': 'Projector in a window',
   'Se ha abierto en la pantalla del ordenador. Pulsa Esc en ella y arrástrala.':
     "It has filled your computer's screen. Press Esc there and drag it.",
-  'Ahora haz clic dentro de ella. En Mac puede hacer falta un segundo clic.':
-    'Now click inside it. On a Mac you may need to click twice.',
   'Llena la pantalla del proyector.': "It fills the projector's screen.",
   'Arrastra esta ventana al proyector': 'Drag this window to the projector',
   'Cógela por la barra de arriba y sácala por un lado de la pantalla. Haz clic aquí solo cuando la veas en la pared.':
@@ -472,8 +460,6 @@ export const EN = {
     'The window will fill the projector. If nothing happens, click again.',
   'Seguir así, sin llenar el proyector': 'Carry on like this, without filling the projector',
   Archivo: 'File',
-  'Si Chrome pide permiso para gestionar ventanas, acéptalo y la llevará él.':
-    'If Chrome asks to manage windows, allow it and it will do the moving for you.',
   'Al poner la pantalla completa se me apaga la otra pantalla':
     'Going full screen turns my other screen black',
   'Pasa en Mac con un ajuste desactivado. En Ajustes del Sistema, Escritorio y Dock, activa «Las pantallas tienen espacios separados», cierra la sesión y vuelve a entrar.':
@@ -502,4 +488,36 @@ export const EN = {
   Pared: 'Wall',
   'Dibujar las capas una tras otra': 'Draw the layers one after another',
   'Mantén pulsado para ver solo la luz': 'Hold to see only the light',
+  'Arrastra la ventana hasta el proyector y vuelve a pulsar.':
+    'Drag the window to the projector and press again.',
+  'Ya casi está. Pulsa «Pantalla completa».': 'Almost there. Press “Full screen”.',
+  'Haz clic dentro de la ventana del proyector.': 'Click inside the projector window.',
+  'Falta la pantalla completa': 'Not full screen yet',
+  'Queda una barra arriba': 'There is a bar at the top',
+  'Pulsa el botón, o haz clic dentro de la ventana.':
+    'Press the button, or click inside the window.',
+  'Llena el proyector, pero con una barra arriba. Pulsa el botón para quitarla.':
+    'It fills the projector, but with a bar at the top. Press the button to remove it.',
+  'Está a pantalla completa, pero macOS sigue enseñando su barra. En Ajustes del Sistema, busca «barra de menús» y elige que se oculte a pantalla completa.':
+    'It is full screen, but macOS still shows its bar. In System Settings, search for “menu bar” and choose to hide it in full screen.',
+  'Llevarla al proyector': 'Take it to the projector',
+  'Pantalla completa': 'Full screen',
+  'Haz clic para quitar la barra de arriba': 'Click to remove the bar at the top',
+  'También puedes pulsar «Pantalla completa» en Lumbre.':
+    'You can also press “Full screen” in Lumbre.',
+  'Gracias. Pulsa otra vez «Abrir proyector».': 'Thank you. Press “Open projector” again.',
+  'Ponla a pantalla completa': 'Make it full screen',
+  'Si Chrome pide permiso para gestionar ventanas, acéptalo: así Lumbre la lleva al proyector.':
+    'If Chrome asks to manage windows, allow it: that lets Lumbre take it to the projector.',
+  'No se ha podido poner a pantalla completa. Haz clic dentro de la ventana del proyector.':
+    'It could not go full screen. Click inside the projector window.',
+  'Lumbre abre una ventana aparte. Llévala al proyector y pulsa «Pantalla completa» para que lo llene. Verás una rejilla: su borde es todo lo que puedes iluminar.':
+    'Lumbre opens a separate window. Take it to the projector and press “Full screen” to fill it. You will see a grid: its border is everything you can light up.',
+  'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Pulsa «Llevarla al proyector», o arrástrala hasta que salga por ese lado, y luego «Pantalla completa».':
+    'The projector works, but the Lumbre window is still on your computer. Press “Take it to the projector”, or drag it out on that side, and then “Full screen”.',
+  'Falta la pantalla completa: ve al paso 1 y pulsa el botón, o la tecla F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.':
+    'It is not full screen: go to step 1 and press the button, or the F key. If the edges are cut off, look for “overscan” in the menu of the projector and set it to 0.',
+  'Queda una barra arriba en la pared': 'There is a bar at the top of the wall',
+  'Pasa si usas el botón verde de la ventana. Pulsa «Pantalla completa» en el paso 1. Si la que sale es la barra de menús de Mac, aparta el ratón del borde de arriba. Si no se va, en Ajustes del Sistema busca «barra de menús» y elige que se oculte a pantalla completa.':
+    'It happens with the green button of the window. Press “Full screen” in step 1. If it is the menu bar of the Mac, move the mouse away from the top edge. If it stays, search for “menu bar” in System Settings and choose to hide it in full screen.',
 };

@@ -17,7 +17,7 @@ Lumbre is a single HTML file. There is nothing to install and no account, and yo
 
 The four steps at the top show only what each moment needs. You can go back and forth at any time.
 
-1. **Projector**: open its window, drag it to the projector and click inside. If Chrome asks to manage windows, allow it and the window goes there by itself. The wall shows a grid whose border is everything you can light up.
+1. **Projector**: open its window and press **Full screen**. If Chrome asks to manage windows, allow it and Lumbre takes the window to the projector. Otherwise, drag it there first. The wall shows a grid whose border is everything you can light up.
 2. **Add**: videos, pictures, effects and saved drawings. The tools come in two kinds: **Zones**, areas you fill, and **Drawing**, strokes of light.
 3. **Fit**: drag the four corners while you look at the wall, then use the **Mesh** for reliefs and curves. You can drag the points on your screen or directly on the wall, and nudge them with the arrow keys.
 4. **Show**: play it, recall scenes with the number keys, or point things out with a light that follows your mouse (press `L`).

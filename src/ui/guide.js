@@ -73,7 +73,7 @@ const PAGES = [
     title: () => tr('1. Prepara el proyector'),
     text: () =>
       tr(
-        'Lumbre abre una ventana aparte. Llévala al proyector y haz clic dentro para que llene la pantalla. Verás una rejilla: su borde es todo lo que puedes iluminar.',
+        'Lumbre abre una ventana aparte. Llévala al proyector y pulsa «Pantalla completa» para que lo llene. Verás una rejilla: su borde es todo lo que puedes iluminar.',
       ),
     art: () => {
       const grid =
@@ -130,7 +130,13 @@ const problems = () => [
   [
     tr('En la pared veo mi escritorio'),
     tr(
-      'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Arrástrala hasta que salga por el lado del proyector y haz clic dentro.',
+      'El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Pulsa «Llevarla al proyector», o arrástrala hasta que salga por ese lado, y luego «Pantalla completa».',
+    ),
+  ],
+  [
+    tr('Queda una barra arriba en la pared'),
+    tr(
+      'Pasa si usas el botón verde de la ventana. Pulsa «Pantalla completa» en el paso 1. Si la que sale es la barra de menús de Mac, aparta el ratón del borde de arriba. Si no se va, en Ajustes del Sistema busca «barra de menús» y elige que se oculte a pantalla completa.',
     ),
   ],
   [
@@ -148,7 +154,7 @@ const problems = () => [
   [
     tr('Se ve más pequeño que la pantalla del proyector'),
     tr(
-      'Falta la pantalla completa: haz clic en la ventana del proyector y pulsa F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.',
+      'Falta la pantalla completa: ve al paso 1 y pulsa el botón, o la tecla F. Si se cortan los bordes, busca «overscan» en el menú del proyector y ponlo a 0.',
     ),
   ],
   [

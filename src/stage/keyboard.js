@@ -9,7 +9,7 @@ import { deleteSelection, duplicateSelection } from '../layers/actions.js';
 import { cycleContent } from '../layers/content.js';
 import { groupSelection, selectedLayers, ungroupSelection } from '../layers/groups.js';
 import { transformSelection } from '../layers/transform.js';
-import { toggleFullscreen } from '../projector/window.js';
+import { fillProjector, toggleFullscreen } from '../projector/window.js';
 import { toggleGrid } from '../projector/grid.js';
 import { togglePointer } from '../show/pointer.js';
 import { applyScene } from '../show/scenes.js';
@@ -157,13 +157,12 @@ export function onKeyDown(event) {
     if (k === 'b') $('#black').click();
     if (k === 'r') $('#start').click();
   }
-  if (
-    k === 'f' &&
-    runtime.projectorWindow &&
-    !runtime.projectorWindow.closed &&
-    event.view === runtime.projectorWindow
-  )
-    toggleFullscreen();
+  if (k === 'f' && runtime.projectorWindow && !runtime.projectorWindow.closed) {
+    // From Lumbre, the key has to be lent to the other window.
+    if (event.view === window && !runtime.projectorWindow.document.fullscreenElement)
+      fillProjector();
+    else toggleFullscreen();
+  }
 }
 
 /** Connects the controls of this module. Called once at start-up. */

@@ -1,9 +1,9 @@
 /**
  * Where the projector window is, and how to make it fill the projector.
  *
- * Browsers only allow full screen after a click inside the window itself, and it opens on
- * the screen where the window is. So a click while it is still on the computer must not
- * count, unless Chrome lets us choose the screen.
+ * Full screen opens on the screen where the window is. So a click while it is still on the
+ * computer must not count, unless Chrome lets us choose the screen. Browsers only allow it
+ * after a click inside the window itself, but Chrome lets Lumbre lend it one of its own.
  */
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -31,14 +31,13 @@ function isOnThisScreen() {
   );
 }
 
-/**
- * True when the window takes the whole screen. With the green button of macOS a bar may
- * stay at the top, so the height does not have to be exact.
- */
+const isFullscreen = () => !!runtime.projectorWindow.document.fullscreenElement;
+
+/** True when the window takes the whole screen, even if it has a bar at the top. */
 function fillsScreen() {
   const w = runtime.projectorWindow;
   return (
-    !!w.document.fullscreenElement ||
+    isFullscreen() ||
     (w.outerWidth >= w.screen.width - 2 &&
       w.innerHeight / w.innerWidth >= (w.screen.height / w.screen.width) * 0.9 &&
       w.outerHeight >= w.screen.height * 0.9)
@@ -46,16 +45,23 @@ function fillsScreen() {
 }
 
 /**
+ * True when something of the browser or the system still takes part of the screen, as the
+ * green button of macOS does.
+ */
+export const hasBar = () =>
+  runtime.projectorWindow.innerHeight < runtime.projectorWindow.screen.height - 4;
+
+/**
  * What is missing: 'closed', 'drag' (it is on the computer), 'wrong' (it fills the
- * computer's screen), 'click' (it only needs a click), 'window' (left as a window on
- * purpose) or 'ready'.
+ * computer's screen), 'click' (only full screen is missing), 'bar' (it fills the projector
+ * but for a bar at the top), 'window' (left as a window on purpose) or 'ready'.
  */
 export function placement() {
   if (!isProjectorOpen()) return 'closed';
   const here = isOnThisScreen();
-  if (fillsScreen() && !here) return 'ready';
   if (windowed) return fillsScreen() ? 'ready' : 'window';
-  if (here && runtime.projectorWindow.document.fullscreenElement) return 'wrong';
+  if (!here && fillsScreen()) return isFullscreen() || !hasBar() ? 'ready' : 'bar';
+  if (here && isFullscreen()) return 'wrong';
   return here && !otherScreen() ? 'drag' : 'click';
 }
 
@@ -72,16 +78,29 @@ export function windowFeatures() {
     : `popup,left=${window.screenX + 260},top=${window.screenY + 240},width=960,height=540`;
 }
 
-/** Asks for the details of the screens and takes the window to the projector. */
-export async function moveToProjector() {
-  if (!('getScreenDetails' in window) || !window.screen.isExtended) return;
+/** The user or the browser does not let Lumbre know about the screens. */
+let refused = false;
+
+/** True if Lumbre could still place the window by itself, after asking. */
+export const canAskForScreens = () =>
+  !details && !refused && 'getScreenDetails' in window && window.screen.isExtended;
+
+/**
+ * Asks to know about the screens. The browser only shows the question right after a click,
+ * and opening a window uses that click up, so this has to come first.
+ */
+export async function askForScreens() {
+  if (!canAskForScreens()) return;
   try {
-    details ??= await getScreenDetails();
+    details = await getScreenDetails();
   } catch (e) {
-    return; // Without permission, the user drags the window.
+    refused = true; // The user drags the window.
   }
+}
+
+/** Takes the window to the projector, if it is known where it is. */
+export function moveToProjector() {
   const other = otherScreen();
-  // The answer may come after the user has already moved it.
   if (!other || !isProjectorOpen() || fillsScreen() || !isOnThisScreen()) return;
   runtime.projectorWindow.moveTo(other.availLeft, other.availTop);
   runtime.projectorWindow.resizeTo(other.availWidth, other.availHeight);
@@ -97,7 +116,10 @@ export async function rememberScreens() {
   }
 }
 
-/** Fills the projector. Must run inside a click or a key press in its window. */
+/** True when the window can go full screen on the projector, from wherever it is. */
+export const canFill = () => isProjectorOpen() && (!isOnThisScreen() || !!otherScreen());
+
+/** Fills the projector. Its window needs a click or a key press, or to be lent one. */
 export async function enterFullscreen() {
   const page = runtime.projectorWindow.document.documentElement,
     other = isOnThisScreen() ? otherScreen() : null;
