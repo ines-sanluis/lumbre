@@ -1482,11 +1482,8 @@ body[data-step='fit'] #stage {
   grid-template-columns: 1fr 1fr;
   gap: 9px;
 }
-#grpb {
+#lacts {
   margin-top: 9px;
-}
-#grpb:disabled {
-  display: none;
 }
 /* Names being changed */
 .rn {

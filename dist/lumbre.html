@@ -1480,11 +1480,8 @@ body[data-step=fit] #stage {
   grid-template-columns: 1fr 1fr;
   gap: 9px;
 }
-#grpb {
+#lacts {
   margin-top: 9px;
-}
-#grpb:disabled {
-  display: none;
 }
 .rn {
   flex: 1;
@@ -1791,7 +1788,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.8.1</small></h1>
+      <h1>Lumbre <small>1.9.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -2186,7 +2183,10 @@ body.timed #stage {
       <div id="layp" role="tabpanel" aria-labelledby="tablay">
         <p id="lhint"></p>
         <div id="items"></div>
-        <button class="sm ed" id="grpb">Agrupar</button>
+        <div class="row" id="lacts">
+          <button class="sm" id="dupb" title="Cmd + D">Duplicar</button
+          ><button class="sm ed" id="grpb">Agrupar</button>
+        </div>
         <div id="mopt" class="ed" hidden>
           <b id="mtit"></b>
           <div class="row">
@@ -2605,6 +2605,7 @@ body.timed #stage {
     Subir: "Move up",
     Bajar: "Move down",
     Duplicar: "Duplicate",
+    copia: "copy",
     Borrar: "Delete",
     Opacidad: "Opacity",
     "C\xF3mo se mezcla": "Blending",
@@ -4612,6 +4613,12 @@ body.timed #stage {
     render();
     scheduleSave();
   }
+  function copyName(name, taken) {
+    const word = tr("copia"), base = name.replace(new RegExp(` ${word}( \\d+)?$`), "") + " " + word;
+    let result = base;
+    for (let n = 2; taken.includes(result); n++) result = base + " " + n;
+    return result;
+  }
   function duplicateSelection() {
     const selected = selectedLayers();
     if (!selected.length) return;
@@ -4624,7 +4631,10 @@ body.timed #stage {
       state.groups.push({
         ...src,
         id,
-        name: src.name + " 2"
+        name: copyName(
+          src.name,
+          state.groups.map((g) => g.name)
+        )
       });
     let at = state.layers.indexOf(selected[selected.length - 1]) + 1;
     for (const i of selected) {
@@ -4663,8 +4673,10 @@ body.timed #stage {
       poly: layer.poly,
       round: layer.round
     };
-    for (const k of LAYER_FIELDS) if (layer[k] !== void 0) o[k] = layer[k];
-    o.name = layerName(layer) + " 2";
+    for (const k of LAYER_FIELDS) {
+      if (layer[k] !== void 0) o[k] = JSON.parse(JSON.stringify(layer[k]));
+    }
+    o.name = copyName(layerName(layer), state.layers.map(layerName));
     o.lock = false;
     if (gid) o.groupId = gid;
     return addLayer(
@@ -9735,6 +9747,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         translatable.push([b, b.getAttribute("aria-label"), "aria-label"]);
       }
     }
+    $("#dupb").onclick = duplicateSelection;
     $("#grpb").onclick = groupSelection;
     $("#mgrp").onclick = groupSelection;
     $("#mmrg").onclick = $("#gmrg").onclick = () => mergeSelection();
@@ -9996,7 +10009,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#gordl").hidden = turnsOf(group.id).length < 2;
       $("#gord").checked = !!group.inOrder;
     }
-    $("#grpb").disabled = !!group || !selectedLayers().length;
+    $("#lacts").hidden = multiple || state.live || !selectedLayers().length;
+    $("#grpb").hidden = !!group;
   }
   function renderTransform() {
     const box = !state.live ? selectionBox() : null;

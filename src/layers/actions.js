@@ -6,6 +6,7 @@ import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { addLayer, releaseLayer } from './content.js';
 import { groupMembers, groupOf, selectGroup, selectedLayers } from './groups.js';
+import { tr } from '../i18n/index.js';
 import { coversCanvas, layerName } from './kinds.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
@@ -26,6 +27,15 @@ export function deleteSelection() {
   scheduleSave();
 }
 
+/** Name for a copy that nothing else has yet: "Star copy", "Star copy 2"… */
+function copyName(name, taken) {
+  const word = tr('copia'),
+    base = name.replace(new RegExp(` ${word}( \\d+)?$`), '') + ' ' + word;
+  let result = base;
+  for (let n = 2; taken.includes(result); n++) result = base + ' ' + n;
+  return result;
+}
+
 /** Duplicates the selected layers or group. */
 export function duplicateSelection() {
   const selected = selectedLayers();
@@ -41,7 +51,10 @@ export function duplicateSelection() {
     state.groups.push({
       ...src,
       id,
-      name: src.name + ' 2',
+      name: copyName(
+        src.name,
+        state.groups.map((g) => g.name),
+      ),
     });
   let at = state.layers.indexOf(selected[selected.length - 1]) + 1;
   for (const i of selected) {
@@ -112,8 +125,11 @@ export function duplicateAt(layer, at, gid) {
       poly: layer.poly,
       round: layer.round,
     };
-  for (const k of LAYER_FIELDS) if (layer[k] !== undefined) o[k] = layer[k];
-  o.name = layerName(layer) + ' 2';
+  for (const k of LAYER_FIELDS) {
+    // Values of its own, so that changing the copy never changes the original.
+    if (layer[k] !== undefined) o[k] = JSON.parse(JSON.stringify(layer[k]));
+  }
+  o.name = copyName(layerName(layer), state.layers.map(layerName));
   o.lock = false;
   if (gid) o.groupId = gid;
   return addLayer(

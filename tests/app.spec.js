@@ -458,6 +458,42 @@ test('renames uploaded content, also in the layers that use it', async ({ page }
   expect(copy.media[0].name).toBe('Rueda');
 });
 
+test('duplicates layers and groups, and each copy is independent', async ({ page }) => {
+  const errors = await openApp(page);
+  await drawShape(page, 'rect', [0.1, 0.3], [0.3, 0.6]);
+  await openTab(page, 'layers');
+  const names = () => page.evaluate(() => lumbre.state.layers.map((layer) => layer.name));
+  await openStep(page, 'fit');
+  await page.click('[data-mesh="1"]');
+  const bend = async (distance) => {
+    const [x, y] = await handle(page, '#ov', 5);
+    await dragHandle(page, '#ov', 5, [x + distance, y + distance]);
+  };
+  await bend(20);
+  await page.click('#dupb');
+  let all = await layers(page);
+  expect(await names()).toEqual(['Zone 1', 'Zone 1 copy']);
+  expect(all[1].quad[0][0]).toBeGreaterThan(all[0].quad[0][0]);
+  // The copy is the selected one, and bending it leaves the original as it was.
+  await bend(30);
+  const bent = await layers(page);
+  expect(bent[0].mesh).toEqual(all[0].mesh);
+  expect(bent[1].mesh).not.toEqual(all[1].mesh);
+  await page.keyboard.press('Control+d');
+  expect(await names()).toEqual(['Zone 1', 'Zone 1 copy', 'Zone 1 copy 2']);
+
+  await page.keyboard.press('Control+a');
+  await expect(page.locator('#lacts')).toBeHidden();
+  await page.keyboard.press('Control+g');
+  await page.click('#dupb');
+  all = await layers(page);
+  expect(all).toHaveLength(6);
+  expect(new Set(all.map((layer) => layer.groupId)).size).toBe(2);
+  await page.keyboard.press('Control+z');
+  expect(await layers(page)).toHaveLength(3);
+  expect(errors).toEqual([]);
+});
+
 test('renames layers and groups in the list', async ({ page }) => {
   const errors = await openApp(page);
   await drawShape(page, 'rect', [0.1, 0.3], [0.3, 0.6]);

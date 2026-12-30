@@ -88,7 +88,9 @@ export function renderGroup() {
     $('#gordl').hidden = turnsOf(group.id).length < 2;
     $('#gord').checked = !!group.inOrder;
   }
-  $('#grpb').disabled = !!group || !selectedLayers().length;
+  // With several layers chosen, their own box has these buttons.
+  $('#lacts').hidden = multiple || state.live || !selectedLayers().length;
+  $('#grpb').hidden = !!group;
 }
 
 /** Position and size of the selection. */

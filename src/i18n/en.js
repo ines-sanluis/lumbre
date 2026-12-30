@@ -44,6 +44,7 @@ export const EN = {
   Subir: 'Move up',
   Bajar: 'Move down',
   Duplicar: 'Duplicate',
+  copia: 'copy',
   Borrar: 'Delete',
   Opacidad: 'Opacity',
   'Cómo se mezcla': 'Blending',

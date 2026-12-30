@@ -48,6 +48,7 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Turn your view** on the computer in steps of 90°, for a projector on its side or upside down. The wall does not change.
 - **Several mesh points at once**: hold `Shift` to choose them, one by one or by dragging around them.
 - **Times**: decide when each layer appears and leaves, and see it on a timeline in the show.
+- **Duplicate** layers and whole groups with a button or `Cmd`/`Ctrl` + `D`, and change each copy on its own.
 - **Names of your own** for uploads, layers and groups: double-click a layer to rename it.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.
 - **Layers** with order, groups, blending, tint, timing, and merging into a reusable piece.

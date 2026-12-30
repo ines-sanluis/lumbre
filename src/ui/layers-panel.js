@@ -361,6 +361,7 @@ export function init() {
       translatable.push([b, b.getAttribute('aria-label'), 'aria-label']);
     }
   }
+  $('#dupb').onclick = duplicateSelection;
   $('#grpb').onclick = groupSelection;
   $('#mgrp').onclick = groupSelection;
   $('#mmrg').onclick = $('#gmrg').onclick = () => mergeSelection();

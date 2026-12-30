@@ -1,6 +1,6 @@
 {
   "name": "lumbre",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Free projection mapping in your browser. Fit videos, images, effects and light drawings to walls, objects and stones with corner pinning and meshes. One HTML file, nothing to install.",
   "type": "module",
   "private": true,
