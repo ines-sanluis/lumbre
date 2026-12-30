@@ -1,6 +1,7 @@
 /**
  * Importing files, from a dialog or by dropping them.
  */
+import { isOnSide, uprightQuad } from '../layers/upright.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
@@ -10,7 +11,6 @@ import { tr } from '../i18n/index.js';
 import { addLayer, replaceContent } from '../layers/content.js';
 import { isGenerated } from '../layers/kinds.js';
 import { layerAt } from '../layers/transform.js';
-import { rectQuad } from '../math/geometry.js';
 import { importMedia } from './library.js';
 import { addDrawings, isCopyFile } from '../project/import.js';
 import { scheduleSave } from '../project/storage.js';
@@ -29,13 +29,16 @@ export const loadImage = (u) =>
   });
 
 /** Where new content is placed: whole and as large as the projector allows. */
-export function defaultQuad(layer, pw = state.canvasWidth, ph = state.canvasHeight) {
+export function defaultQuad(layer) {
+  const { canvasWidth: W, canvasHeight: H } = state,
+    // Its size is worked out as it is seen, which may be on its side.
+    [pw, ph] = isOnSide() ? [H, W] : [W, H];
   if (isGenerated(layer) && layer.kind !== 'texto' && layer.kind !== 'mix')
-    return rectQuad(0, 0, pw, ph);
+    return uprightQuad(0, 0, W, H);
   const s = Math.min(pw / layer.w, ph / layer.h) * (layer.kind === 'texto' ? 0.6 : 1),
-    w = layer.w * s,
-    h = layer.h * s;
-  return rectQuad((pw - w) / 2, (ph - h) / 2, w, h);
+    seen = [layer.w * s, layer.h * s],
+    [w, h] = isOnSide() ? seen.reverse() : seen;
+  return uprightQuad((W - w) / 2, (H - h) / 2, w, h);
 }
 
 /** Imports files and places them: in the target, in empty zones, or as a new layer. */

@@ -1,6 +1,9 @@
 /**
  * SVG drawn on top of the stage: handles and tool previews.
  */
+import { isOnSide, uprightQuad } from '../layers/upright.js';
+import { UNIT_SQUARE } from '../layers/mesh.js';
+import { homography } from '../math/linear.js';
 import { loupeCanvas, overlaySvg, stageEl } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -59,8 +62,10 @@ export function renderOverlay() {
     if (state.shapeTool && runtime.drag && runtime.drag.kind === 'shape') {
       const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
       if (q.w && q.h)
-        h += `<polygon points="${shapeOutline(state.shapeTool, q.w / q.h)
-          .map((p) => canvasToStage(q.x + p[0] * q.w, q.y + p[1] * q.h))
+        h += `<polygon points="${shapeOutline(state.shapeTool, isOnSide() ? q.h / q.w : q.w / q.h)
+          .map((p) =>
+            canvasToStage(...homography(UNIT_SQUARE, uprightQuad(q.x, q.y, q.w, q.h))(...p)),
+          )
           .join(' ')}" fill="#74e0b433" stroke="#74e0b4" stroke-width="2.5"/>`;
     }
     if (state.lineTool) {

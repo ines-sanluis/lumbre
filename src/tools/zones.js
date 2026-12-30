@@ -1,13 +1,13 @@
 /**
  * Free corners, freehand lines and blocked areas.
  */
+import { seenAt, uprightPoint, uprightQuad } from '../layers/upright.js';
 import { setFreehand } from './freehand.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { state } from '../core/state.js';
 import { tr } from '../i18n/index.js';
 import { addLayer } from '../layers/content.js';
-import { rectQuad } from '../math/geometry.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
 import { render } from '../ui/render.js';
@@ -68,7 +68,9 @@ export function addZoneFromPoints(p) {
     );
     let k = 0;
     q.forEach((v, i) => {
-      if (v[0] + v[1] < q[k][0] + q[k][1]) k = i;
+      // Starting at the corner seen at the top left.
+      const [a, b] = [seenAt(v), seenAt(q[k])];
+      if (a[0] + a[1] < b[0] + b[1]) k = i;
     });
     q = [...q.slice(k), ...q.slice(0, k)];
     if (
@@ -88,8 +90,8 @@ export function addZoneFromPoints(p) {
       y = Math.min(...Y),
       w = Math.max(...X) - x || 1,
       h = Math.max(...Y) - y || 1;
-    o.quad = rectQuad(x, y, w, h);
-    o.poly = p.map((v) => [(v[0] - x) / w, (v[1] - y) / h]);
+    o.quad = uprightQuad(x, y, w, h);
+    o.poly = p.map((v) => uprightPoint([(v[0] - x) / w, (v[1] - y) / h]));
   }
   addLayer(mediaById(null), o);
 }

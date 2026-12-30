@@ -1,6 +1,7 @@
 /**
  * Brush tool: zones painted by hand.
  */
+import { isOnSide, uprightPoint, uprightQuad } from '../layers/upright.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
@@ -8,7 +9,7 @@ import { state } from '../core/state.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { addLayer, resizeEffectCanvas } from '../layers/content.js';
-import { quadArea, rectQuad } from '../math/geometry.js';
+import { quadArea } from '../math/geometry.js';
 import { homography } from '../math/linear.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
@@ -85,15 +86,15 @@ export function finishBrush(ok) {
       w = (m + 1) / k - x0,
       h = (n + 1) / k - y0,
       paint = {
-        w,
-        h,
+        w: isOnSide() ? h : w,
+        h: isOnSide() ? w : h,
         s: tool.s.map((q) => ({
           e: q.e,
           r: q.r,
-          p: q.p.map((p) => [+(p[0] - x0).toFixed(1), +(p[1] - y0).toFixed(1)]),
+          p: q.p.map((p) => uprightPoint([p[0] - x0, p[1] - y0], w, h).map((v) => +v.toFixed(1))),
         })),
       },
-      quad = rectQuad(x0, y0, w, h);
+      quad = uprightQuad(x0, y0, w, h);
     state.brush = null;
     if (tool.edit) {
       const e = tool.edit;

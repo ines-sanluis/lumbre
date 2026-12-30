@@ -1,12 +1,12 @@
 /**
  * Shape tool.
  */
+import { isOnSide, uprightQuad } from '../layers/upright.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { addLayer } from '../layers/content.js';
-import { rectQuad } from '../math/geometry.js';
 import { mediaById } from '../media/library.js';
 import { scheduleSave } from '../project/storage.js';
 import { finishBrush } from './brush.js';
@@ -135,12 +135,12 @@ export function shapeBox(k, a, b, even) {
 export function addShapeZone(k, q) {
   recordUndo();
   const o = {
-    quad: rectQuad(q.x, q.y, q.w, q.h),
+    quad: uprightQuad(q.x, q.y, q.w, q.h),
     fit: 'cover',
     name: nextZoneName(),
   };
   if (k === 'round') o.round = true;
-  else if (k !== 'rect') o.poly = shapeOutline(k, q.w / q.h);
+  else if (k !== 'rect') o.poly = shapeOutline(k, isOnSide() ? q.h / q.w : q.w / q.h);
   state.shapeTool = null;
   addLayer(mediaById(null), o);
   scheduleSave();

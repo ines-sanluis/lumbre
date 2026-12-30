@@ -730,6 +730,73 @@ test('with the view turned, the mouse on the wall goes where the view shows', as
   expect(errors).toEqual([]);
 });
 
+test('new things come out upright in a turned view', async ({ page }) => {
+  test.slow();
+  const errors = await openApp(page);
+  // A wide picture, red at the top and blue at the bottom.
+  const data = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 200 }),
+      ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(0, 0, 400, 100);
+    ctx.fillStyle = '#00f';
+    ctx.fillRect(0, 100, 400, 100);
+    return canvas.toDataURL().split(',')[1];
+  });
+  const file = { name: 'wide.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') };
+  const upload = async () => {
+    await page.setInputFiles('#f3', file);
+    await expect.poll(async () => (await layers(page)).map(({ kind }) => kind)).toEqual(['image']);
+    // Without its handles.
+    await page.keyboard.press('Escape');
+  };
+  /** Colors at some points of the view, from 0 to 1. */
+  const seen = async (points) => {
+    const { x, y, width, height } = await page.locator('#gl').boundingBox(),
+      colors = await pixels(
+        page,
+        points.map(([u, v]) => [x + width * u, y + height * v]),
+      );
+    return colors.map(([r, , b]) => (r > 150 ? 'red' : b > 150 ? 'blue' : 'none'));
+  };
+  for (let turn = 1; turn < 4; turn++) {
+    await page.click('#trnv');
+    await upload();
+    await expect
+      .poll(() =>
+        seen([
+          [0.2, 0.45],
+          [0.8, 0.45],
+          [0.2, 0.55],
+          [0.8, 0.55],
+        ]),
+      )
+      .toEqual(['red', 'red', 'blue', 'blue']);
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Delete');
+  }
+  // On its side, a zone drawn wide is wide, and what fills it is upright too.
+  await page.click('#tshape');
+  await page.click('[data-sh="arch"]');
+  const box = await page.locator('#gl').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.6, { steps: 4 });
+  await page.mouse.up();
+  await upload();
+  // The upper corners of an arch are empty, and the lower ones are not.
+  await expect
+    .poll(() =>
+      seen([
+        [0.22, 0.405],
+        [0.5, 0.45],
+        [0.22, 0.59],
+      ]),
+    )
+    .toEqual(['none', 'red', 'blue']);
+  expect(errors).toEqual([]);
+});
+
 test('opens projects of version 1.6 with the projector upside down', async ({ page }) => {
   await openApp(page);
   await page.click('#nodes');

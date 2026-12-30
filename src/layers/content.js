@@ -169,6 +169,11 @@ export function addLayer(media, o = {}, at) {
   setLayerContent(layer, media);
   if (!layer.quad) {
     layer.quad = defaultQuad(layer);
+    if (state.viewTurn && coversCanvas(layer) && media.kind !== 'trazo') {
+      // With a fit of its own, it takes the shape in which it is seen.
+      layer.fit = 'cover';
+      resizeEffectCanvas(layer);
+    }
   }
   state.selectedLayer = state.layers.indexOf(layer);
   if (!isRestoring) {

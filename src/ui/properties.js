@@ -1,6 +1,7 @@
 /**
  * Settings of the selected layer.
  */
+import { isOnSide, uprightQuad } from '../layers/upright.js';
 import { borderWidthFor, setLineThickness, typedPixels } from '../layers/thickness.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
@@ -16,14 +17,7 @@ import {
   singleLayer,
   transformSelection,
 } from '../layers/transform.js';
-import {
-  quadAngle,
-  quadCenter,
-  quadSize,
-  rectQuad,
-  rotationAbout,
-  scaleAbout,
-} from '../math/geometry.js';
+import { quadAngle, quadCenter, quadSize, rotationAbout, scaleAbout } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
 import { render } from './render.js';
 
@@ -251,13 +245,12 @@ export function init() {
     layer.mesh = undefined;
     const w = layer.w || state.canvasWidth,
       h = layer.h || state.canvasHeight,
-      s = Math.max(state.canvasWidth / w, state.canvasHeight / h);
-    layer.quad = rectQuad(
-      (state.canvasWidth - w * s) / 2,
-      (state.canvasHeight - h * s) / 2,
-      w * s,
-      h * s,
-    );
+      [W, H] = [state.canvasWidth, state.canvasHeight],
+      // As it is seen, which may be on its side.
+      [across, down] = isOnSide() ? [H, W] : [W, H],
+      s = Math.max(across / w, down / h),
+      [bw, bh] = isOnSide() ? [h * s, w * s] : [w * s, h * s];
+    layer.quad = uprightQuad((W - bw) / 2, (H - bh) / 2, bw, bh);
     render();
     scheduleSave();
   };

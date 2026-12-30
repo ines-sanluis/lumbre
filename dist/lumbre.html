@@ -1779,7 +1779,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.7.1</small></h1>
+      <h1>Lumbre <small>1.7.2</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -3074,6 +3074,67 @@ body.timed #stage {
     toastTimer = setTimeout(() => t.hidden = true, ms);
   }
 
+  // src/math/geometry.js
+  var distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  var modulo = (a, b) => (a % b + b) % b;
+  var quadCenter = (q) => [0, 1].map((a) => q.reduce((t, v) => t + v[a], 0) / 4);
+  var rotationAbout = (c, a) => {
+    const C = Math.cos(a), Z = Math.sin(a);
+    return (v) => {
+      const x = v[0] - c[0], y = v[1] - c[1];
+      return [c[0] + x * C - y * Z, c[1] + x * Z + y * C];
+    };
+  };
+  var scaleAbout = (c, k) => (v) => [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k];
+  function edgeStretch(q, i, p) {
+    const m = (a, b) => [(q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2], A = m(i, (i + 1) % 4), O = m((i + 2) % 4, (i + 3) % 4), n = [A[0] - O[0], A[1] - O[1]], L = n[0] * n[0] + n[1] * n[1] || 1, k = Math.max(0.03, ((p[0] - O[0]) * n[0] + (p[1] - O[1]) * n[1]) / L);
+    return (v) => {
+      const a = ((v[0] - O[0]) * n[0] + (v[1] - O[1]) * n[1]) / L * (k - 1);
+      return [v[0] + n[0] * a, v[1] + n[1] * a];
+    };
+  }
+  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function pointInPolygon(p, q) {
+    let r = false;
+    for (let i = 0, j = q.length - 1; i < q.length; j = i++)
+      if (q[i][1] > p[1] !== q[j][1] > p[1] && p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0])
+        r = !r;
+    return r;
+  }
+  var rectQuad = (x, y, w, h) => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h]
+  ];
+  var quadAspect = (q) => (distance(q[0], q[1]) + distance(q[3], q[2])) / Math.max(1, distance(q[0], q[3]) + distance(q[1], q[2]));
+  var quadArea = (q) => Math.abs(
+    q.reduce((t, a, i) => {
+      const b = q[(i + 1) % 4];
+      return t + a[0] * b[1] - b[0] * a[1];
+    }, 0)
+  );
+  var quadSize = (q) => [
+    (distance(q[0], q[1]) + distance(q[3], q[2])) / 2,
+    (distance(q[0], q[3]) + distance(q[1], q[2])) / 2
+  ];
+  var quadAngle = (q) => Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]);
+
+  // src/layers/upright.js
+  var isOnSide = () => state.viewTurn % 2 === 1;
+  function uprightQuad(x, y, w, h) {
+    const corners2 = rectQuad(x, y, w, h);
+    return corners2.map((_, i) => corners2[(i - state.viewTurn + 4) % 4]);
+  }
+  function uprightPoint([x, y], w = 1, h = 1) {
+    for (let i = 0; i < state.viewTurn; i++) [x, y, w, h] = [h - y, x, h, w];
+    return [x, y];
+  }
+  function seenAt([x, y]) {
+    for (let i = 0; i < state.viewTurn; i++) [x, y] = [-y, x];
+    return [x, y];
+  }
+
   // src/projector/placement.js
   var details = null;
   var windowed = false;
@@ -3264,52 +3325,6 @@ body.timed #stage {
       ...side((t) => [0, 1 - t])
     ];
   }
-
-  // src/math/geometry.js
-  var distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  var modulo = (a, b) => (a % b + b) % b;
-  var quadCenter = (q) => [0, 1].map((a) => q.reduce((t, v) => t + v[a], 0) / 4);
-  var rotationAbout = (c, a) => {
-    const C = Math.cos(a), Z = Math.sin(a);
-    return (v) => {
-      const x = v[0] - c[0], y = v[1] - c[1];
-      return [c[0] + x * C - y * Z, c[1] + x * Z + y * C];
-    };
-  };
-  var scaleAbout = (c, k) => (v) => [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k];
-  function edgeStretch(q, i, p) {
-    const m = (a, b) => [(q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2], A = m(i, (i + 1) % 4), O = m((i + 2) % 4, (i + 3) % 4), n = [A[0] - O[0], A[1] - O[1]], L = n[0] * n[0] + n[1] * n[1] || 1, k = Math.max(0.03, ((p[0] - O[0]) * n[0] + (p[1] - O[1]) * n[1]) / L);
-    return (v) => {
-      const a = ((v[0] - O[0]) * n[0] + (v[1] - O[1]) * n[1]) / L * (k - 1);
-      return [v[0] + n[0] * a, v[1] + n[1] * a];
-    };
-  }
-  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  function pointInPolygon(p, q) {
-    let r = false;
-    for (let i = 0, j = q.length - 1; i < q.length; j = i++)
-      if (q[i][1] > p[1] !== q[j][1] > p[1] && p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0])
-        r = !r;
-    return r;
-  }
-  var rectQuad = (x, y, w, h) => [
-    [x, y],
-    [x + w, y],
-    [x + w, y + h],
-    [x, y + h]
-  ];
-  var quadAspect = (q) => (distance(q[0], q[1]) + distance(q[3], q[2])) / Math.max(1, distance(q[0], q[3]) + distance(q[1], q[2]));
-  var quadArea = (q) => Math.abs(
-    q.reduce((t, a, i) => {
-      const b = q[(i + 1) % 4];
-      return t + a[0] * b[1] - b[0] * a[1];
-    }, 0)
-  );
-  var quadSize = (q) => [
-    (distance(q[0], q[1]) + distance(q[3], q[2])) / 2,
-    (distance(q[0], q[3]) + distance(q[1], q[2])) / 2
-  ];
-  var quadAngle = (q) => Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]);
 
   // src/layers/bake.js
   function bakeLines(layer, map, { from, to, scale }) {
@@ -4882,7 +4897,8 @@ body.timed #stage {
       );
       let k = 0;
       q.forEach((v, i) => {
-        if (v[0] + v[1] < q[k][0] + q[k][1]) k = i;
+        const [a, b] = [seenAt(v), seenAt(q[k])];
+        if (a[0] + a[1] < b[0] + b[1]) k = i;
       });
       q = [...q.slice(k), ...q.slice(0, k)];
       if (!q.every((a, i) => {
@@ -4894,8 +4910,8 @@ body.timed #stage {
     if (q) o.quad = q;
     else {
       const X = p.map((v) => v[0]), Y = p.map((v) => v[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x || 1, h = Math.max(...Y) - y || 1;
-      o.quad = rectQuad(x, y, w, h);
-      o.poly = p.map((v) => [(v[0] - x) / w, (v[1] - y) / h]);
+      o.quad = uprightQuad(x, y, w, h);
+      o.poly = p.map((v) => uprightPoint([(v[0] - x) / w, (v[1] - y) / h]));
     }
     addLayer(mediaById(null), o);
   }
@@ -4983,14 +4999,14 @@ body.timed #stage {
           }
       if (m < 0) return toast(tr("Pinta algo antes de terminar."));
       const x0 = a / k, y0 = b / k, w = (m + 1) / k - x0, h = (n + 1) / k - y0, paint = {
-        w,
-        h,
+        w: isOnSide() ? h : w,
+        h: isOnSide() ? w : h,
         s: tool.s.map((q) => ({
           e: q.e,
           r: q.r,
-          p: q.p.map((p) => [+(p[0] - x0).toFixed(1), +(p[1] - y0).toFixed(1)])
+          p: q.p.map((p) => uprightPoint([p[0] - x0, p[1] - y0], w, h).map((v) => +v.toFixed(1)))
         }))
-      }, quad = rectQuad(x0, y0, w, h);
+      }, quad = uprightQuad(x0, y0, w, h);
       state.brush = null;
       if (tool.edit) {
         const e = tool.edit;
@@ -5606,12 +5622,12 @@ body.timed #stage {
   function addShapeZone(k, q) {
     recordUndo();
     const o = {
-      quad: rectQuad(q.x, q.y, q.w, q.h),
+      quad: uprightQuad(q.x, q.y, q.w, q.h),
       fit: "cover",
       name: nextZoneName()
     };
     if (k === "round") o.round = true;
-    else if (k !== "rect") o.poly = shapeOutline(k, q.w / q.h);
+    else if (k !== "rect") o.poly = shapeOutline(k, isOnSide() ? q.h / q.w : q.w / q.h);
     state.shapeTool = null;
     addLayer(mediaById(null), o);
     scheduleSave();
@@ -5676,7 +5692,9 @@ body.timed #stage {
       if (state.shapeTool && runtime.drag && runtime.drag.kind === "shape") {
         const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
         if (q.w && q.h)
-          h += `<polygon points="${shapeOutline(state.shapeTool, q.w / q.h).map((p) => canvasToStage(q.x + p[0] * q.w, q.y + p[1] * q.h)).join(" ")}" fill="#74e0b433" stroke="#74e0b4" stroke-width="2.5"/>`;
+          h += `<polygon points="${shapeOutline(state.shapeTool, isOnSide() ? q.h / q.w : q.w / q.h).map(
+            (p) => canvasToStage(...homography(UNIT_SQUARE, uprightQuad(q.x, q.y, q.w, q.h))(...p))
+          ).join(" ")}" fill="#74e0b433" stroke="#74e0b4" stroke-width="2.5"/>`;
       }
       if (state.lineTool) {
         const tool = state.lineTool, lz = runtime.drag && runtime.drag.kind === "node", pl = (q) => q.map((p) => canvasToStage(p[0], p[1]).map((v) => v.toFixed(1))).join(" ");
@@ -7116,7 +7134,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   function layoutStage() {
     const top = Math.max(62, $("#bar").offsetHeight + 20) + "px";
     if (stageBox.style.top !== top) stageBox.style.top = top;
-    const space = [stageBox.clientWidth, stageBox.clientHeight], [W, H] = state.viewTurn % 2 ? [space[1], space[0]] : space, a = state.canvasWidth / state.canvasHeight, z = state.zoom, w = Math.min(W, H * a) * z, h = w / a, ps = (v, D, d2) => d2 <= D ? (D - d2) / 2 : Math.max(D - d2, Math.min(0, D / 2 - v * d2));
+    const space = [stageBox.clientWidth, stageBox.clientHeight], [W, H] = state.viewTurn % 2 ? [space[1], space[0]] : space, a = state.canvasWidth / state.canvasHeight, z = state.zoom, room = state.viewTurn % 2 ? 80 : 0, w = Math.min(W - room, H * a) * z, h = w / a, ps = (v, D, d2) => d2 <= D ? (D - d2) / 2 : Math.max(D - d2, Math.min(0, D / 2 - v * d2));
     stageEl.style.cssText = `left:${(space[0] - W) / 2}px;top:${(space[1] - H) / 2}px;width:${W}px;height:${H}px;transform:rotate(${state.viewTurn * 90}deg)`;
     view = {
       x: ps(state.panX, W, w),
@@ -7691,11 +7709,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     i.onerror = j;
     i.src = u;
   });
-  function defaultQuad(layer, pw = state.canvasWidth, ph = state.canvasHeight) {
+  function defaultQuad(layer) {
+    const { canvasWidth: W, canvasHeight: H } = state, [pw, ph] = isOnSide() ? [H, W] : [W, H];
     if (isGenerated(layer) && layer.kind !== "texto" && layer.kind !== "mix")
-      return rectQuad(0, 0, pw, ph);
-    const s = Math.min(pw / layer.w, ph / layer.h) * (layer.kind === "texto" ? 0.6 : 1), w = layer.w * s, h = layer.h * s;
-    return rectQuad((pw - w) / 2, (ph - h) / 2, w, h);
+      return uprightQuad(0, 0, W, H);
+    const s = Math.min(pw / layer.w, ph / layer.h) * (layer.kind === "texto" ? 0.6 : 1), seen = [layer.w * s, layer.h * s], [w, h] = isOnSide() ? seen.reverse() : seen;
+    return uprightQuad((W - w) / 2, (H - h) / 2, w, h);
   }
   async function addFiles(files, target) {
     const added = [];
@@ -8645,6 +8664,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     setLayerContent(layer, media);
     if (!layer.quad) {
       layer.quad = defaultQuad(layer);
+      if (state.viewTurn && coversCanvas(layer) && media.kind !== "trazo") {
+        layer.fit = "cover";
+        resizeEffectCanvas(layer);
+      }
     }
     state.selectedLayer = state.layers.indexOf(layer);
     if (!isRestoring) {
@@ -10548,13 +10571,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       const layer = state.layers[state.selectedLayer];
       recordUndo();
       layer.mesh = void 0;
-      const w = layer.w || state.canvasWidth, h = layer.h || state.canvasHeight, s = Math.max(state.canvasWidth / w, state.canvasHeight / h);
-      layer.quad = rectQuad(
-        (state.canvasWidth - w * s) / 2,
-        (state.canvasHeight - h * s) / 2,
-        w * s,
-        h * s
-      );
+      const w = layer.w || state.canvasWidth, h = layer.h || state.canvasHeight, [W, H] = [state.canvasWidth, state.canvasHeight], [across, down] = isOnSide() ? [H, W] : [W, H], s = Math.max(across / w, down / h), [bw, bh] = isOnSide() ? [h * s, w * s] : [w * s, h * s];
+      layer.quad = uprightQuad((W - bw) / 2, (H - bh) / 2, bw, bh);
       render();
       scheduleSave();
     };

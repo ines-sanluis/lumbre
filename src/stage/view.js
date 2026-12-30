@@ -41,7 +41,9 @@ export function layoutStage() {
     [W, H] = state.viewTurn % 2 ? [space[1], space[0]] : space,
     a = state.canvasWidth / state.canvasHeight,
     z = state.zoom,
-    w = Math.min(W, H * a) * z,
+    // On its side it would take the whole height, with no room for the handle that rotates.
+    room = state.viewTurn % 2 ? 80 : 0,
+    w = Math.min(W - room, H * a) * z,
     h = w / a,
     ps = (v, D, d) => (d <= D ? (D - d) / 2 : Math.max(D - d, Math.min(0, D / 2 - v * d)));
   stageEl.style.cssText = `left:${(space[0] - W) / 2}px;top:${(space[1] - H) / 2}px;width:${W}px;height:${H}px;transform:rotate(${state.viewTurn * 90}deg)`;
