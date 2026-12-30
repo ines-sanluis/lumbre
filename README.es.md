@@ -38,6 +38,10 @@ La flecha circular de arriba gira 90° lo que ves en el ordenador, para cuando e
 
 Elige una línea o un grupo entero y su animación: que se dibuje **una vez** y se quede, que se dibuje en bucle, una luz que corre, que lata o rayas en marcha. En la función, **Empezar desde el principio** la dibuja de nuevo. En un grupo, marca **Dibujar las capas una tras otra** para que cada parte espere a la anterior.
 
+### Duplicar
+
+Elige una capa o un grupo y pulsa **Duplicar**, o `Cmd`/`Ctrl` + `D`. Cada copia se cambia por separado.
+
 ### Varios dibujos en un proyecto
 
 **Añadir dibujo (JSON)** añade una copia guardada al proyecto abierto, como un grupo de capas. Cada uno se ajusta por separado.
