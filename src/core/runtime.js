@@ -21,6 +21,8 @@ export const runtime = {
   fitted: false,
   /** Next id for layers, media and groups. */
   nextId: 1,
+  /** True once the projector has been filled, until the user leaves it on purpose. */
+  wantsFullscreen: false,
   /** Where the mouse is on the wall, on the canvas, or null. */
   projectorAt: null,
   /** True when the card of an empty project is no longer needed. */

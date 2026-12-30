@@ -255,6 +255,9 @@ export function renderTools() {
 /** Controls of the show. */
 export function renderShow() {
   $('#play').textContent = state.playing ? tr('Pausar') : tr('Reanudar');
+  $('#wbg').checked = state.backLight.on;
+  $('#wbll').hidden = !state.backLight.on;
+  setValue('#wbl', state.backLight.level);
   $('#black').textContent = state.blackout ? tr('Encender luz') : tr('Apagar luz');
   for (const [i, v] of [
     ['#black', state.blackout],

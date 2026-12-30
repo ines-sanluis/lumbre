@@ -572,6 +572,37 @@ test('inverts the grid, and shows or hides it while adding things', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('the show can have white light behind, with white lines in black', async ({
+  page,
+  context,
+}) => {
+  await openApp(page);
+  const projector = await openProjector(page, context, 1600, 900);
+  await openStep(page, 'add');
+  await page.click('#nodes');
+  await clickCanvas(page, 0.2, 0.5);
+  await clickCanvas(page, 0.8, 0.5);
+  await page.click('#ndok');
+  await page.evaluate(() => {
+    Object.assign(lumbre.state.layers[0], { color: '#ffffff', lineWidth: 0.02 });
+  });
+  await openStep(page, 'show');
+  // Away from the line, and on it.
+  const look = () =>
+    pixels(projector, [
+      [800, 200],
+      [800, 450],
+    ]).then((q) => q.map(([r]) => (r > 200 ? 'light' : r < 60 ? 'dark' : 'between')));
+  await expect.poll(look).toEqual(['dark', 'light']);
+  await page.click('#wbg');
+  await expect.poll(look).toEqual(['light', 'dark']);
+  const copy = JSON.parse(await readFile(await saveCopy(page)));
+  expect(copy.backLight).toEqual({ on: true, level: 1 });
+  // Lights off means everything.
+  await page.click('#black');
+  await expect.poll(look).toEqual(['dark', 'dark']);
+});
+
 test('hides the handles on the wall while H is held', async ({ page, context }) => {
   await openApp(page);
   const projector = await openProjector(page, context, 1600, 900);

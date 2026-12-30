@@ -5,6 +5,7 @@ import { $ } from '../core/dom.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { drawnTogether } from './sequence.js';
+import { scheduleSave } from '../project/storage.js';
 import { render } from '../ui/render.js';
 
 /** True when some visible layer has a start or end time. */
@@ -110,6 +111,16 @@ export function startShow() {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#wbg').onchange = (event) => {
+    event.target.blur();
+    state.backLight.on = event.target.checked;
+    render();
+    scheduleSave();
+  };
+  $('#wbl').oninput = (event) => {
+    state.backLight.level = +event.target.value;
+    scheduleSave();
+  };
   $('#gop').oninput = (event) => (state.brightness = +event.target.value);
   $('#play').onclick = () => setPlaying(!state.playing);
   $('#start').onclick = startShow;

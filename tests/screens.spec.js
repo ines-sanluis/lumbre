@@ -211,3 +211,31 @@ test('draws on the wall, stroke after stroke, and it lands in the same place', a
   expect(await layers(page)).toHaveLength(0);
   await expect(page.locator('#empty')).toBeHidden();
 });
+
+test('brings full screen back if it is lost, without instructions in the show', async () => {
+  await openWindow();
+  await setBounds(projector, { left: 1600, top: 100, width: 1200, height: 800 });
+  await page.click('#pfull');
+  const isFull = () => projector.evaluate(() => !!document.fullscreenElement);
+  await expect.poll(isFull).toBe(true);
+  await page.click('#nav button:last-child');
+  const lose = async () => {
+    await projector.evaluate(() => document.exitFullscreen());
+    await expect.poll(isFull).toBe(false);
+    await expect(page.locator('#pchip')).toHaveText('Not full screen yet');
+  };
+  await lose();
+  await expect(projector.locator('#i')).toBeHidden();
+  // The next click on either window is enough.
+  await page.click('#start');
+  await expect.poll(isFull).toBe(true);
+  await lose();
+  await projector.click('#s', { position: { x: 100, y: 100 } });
+  await expect.poll(isFull).toBe(true);
+  // Leaving it on purpose is respected.
+  await projector.keyboard.press('f');
+  await expect.poll(isFull).toBe(false);
+  await page.click('#start');
+  await page.waitForTimeout(400);
+  expect(await isFull()).toBe(false);
+});

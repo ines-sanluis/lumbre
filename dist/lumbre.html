@@ -1776,7 +1776,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.3.0</small></h1>
+      <h1>Lumbre <small>1.4.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -1941,6 +1941,10 @@ body.timed #stage {
         </div>
         <label class="rg"
           >Brillo<input type="range" id="gop" min=".1" max="1" step=".02" value="1"
+        /></label>
+        <label class="ck"><input type="checkbox" id="wbg" />Fondo de luz blanca<kbd>W</kbd></label>
+        <label class="rg" id="wbll"
+          >Luz del fondo<input type="range" id="wbl" min=".1" max="1" step=".02"
         /></label>
         <p class="big" style="margin-top: 14px !important">Puntero de luz</p>
         <p>Sigue a tu ratón para señalar algo. Enciéndelo y apágalo con la tecla L.</p>
@@ -2486,6 +2490,8 @@ body.timed #stage {
     fitted: false,
     /** Next id for layers, media and groups. */
     nextId: 1,
+    /** True once the projector has been filled, until the user leaves it on purpose. */
+    wantsFullscreen: false,
     /** Where the mouse is on the wall, on the canvas, or null. */
     projectorAt: null,
     /** True when the card of an empty project is no longer needed. */
@@ -2969,7 +2975,9 @@ body.timed #stage {
     "Dibujar a mano": "Draw freehand",
     "Empezar en blanco": "Start blank",
     "Con el proyector abierto, puedes dibujar aqu\xED o llevar el rat\xF3n a la pared y hacerlo all\xED.": "With the projector open, you can draw here or take the mouse to the wall and do it there.",
-    "Para dibujar en la pared, pasa a A\xF1adir.": "To draw on the wall, go to Add."
+    "Para dibujar en la pared, pasa a A\xF1adir.": "To draw on the wall, go to Add.",
+    "Fondo de luz blanca": "White light background",
+    "Luz del fondo": "Background light"
   };
 
   // src/core/state.js
@@ -3029,6 +3037,8 @@ body.timed #stage {
     blackout: false,
     sound: false,
     brightness: 1,
+    /** White light behind the show. */
+    backLight: { on: false, level: 1 },
     maskVersion: 0
   };
 
@@ -3700,6 +3710,7 @@ body.timed #stage {
     masks: state.blockedAreas,
     groups: state.groups,
     scenes: state.scenes,
+    backLight: state.backLight,
     autoB: state.defaultBorder,
     media: state.media.map(
       ({ id, kind, name, blob, code, dur, ...m }) => kind === "mix" ? {
@@ -3752,6 +3763,7 @@ body.timed #stage {
       state.guide = null;
       if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
       state.blockedAreas = o.masks || [];
+      state.backLight = { on: false, level: 1, ...o.backLight };
       if (o.media) {
         state.groups = o.groups || [];
         runtime.nextId = 1 + Math.max(
@@ -4084,6 +4096,16 @@ body.timed #stage {
     setPlaying(true);
   }
   function init2() {
+    $("#wbg").onchange = (event) => {
+      event.target.blur();
+      state.backLight.on = event.target.checked;
+      render();
+      scheduleSave();
+    };
+    $("#wbl").oninput = (event) => {
+      state.backLight.level = +event.target.value;
+      scheduleSave();
+    };
     $("#gop").oninput = (event) => state.brightness = +event.target.value;
     $("#play").onclick = () => setPlaying(!state.playing);
     $("#start").onclick = startShow;
@@ -4099,6 +4121,8 @@ body.timed #stage {
   }
 
   // src/render/renderer.js
+  var LIT = 0.4;
+  var isWhitish = (color) => !!color && Math.min(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))) > 165;
   var Renderer = class {
     constructor(cv) {
       this.canvas = cv;
@@ -4189,11 +4213,42 @@ body.timed #stage {
         gl.texParameteri(gl.TEXTURE_2D, a, b);
       return t;
     }
-    draw(map, gain, items = state.layers, plain = false, onWhite = false) {
-      const gl = this.gl, N = this.N;
+    /** Sends the grid of a layer. `project` takes it from the unit square to the canvas. */
+    place(project, map) {
+      const { gl, N, v } = this;
+      let q = 0;
+      for (let j = 0; j <= N; j++)
+        for (let i = 0; i <= N; i++) {
+          const [x, y] = project(i / N, j / N), e = map(x, y);
+          v[q++] = e[0] * 2 - 1;
+          v[q++] = 1 - e[1] * 2;
+          v[q++] = i / N;
+          v[q++] = j / N;
+          v[q++] = x / state.canvasWidth;
+          v[q++] = y / state.canvasHeight;
+        }
+      gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+    }
+    /** White light behind everything, except where the wall has to stay dark. */
+    drawBackLight(map, level) {
+      const { gl } = this;
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.wt);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.wt);
+      gl.uniform2f(this.us, 1, 1);
+      gl.uniform4f(this.ut, 0, 0, 0, 0);
+      gl.uniform4f(this.uw, 0, 0, 1, 0);
+      gl.uniform1f(this.uz, 1);
+      gl.uniform1f(this.uo, level);
+      gl.uniform1f(this.ub, 1);
+      this.place((u, v) => [u * state.canvasWidth, v * state.canvasHeight], map);
+      gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
+    }
+    draw(map, gain, items = state.layers, plain = false, backLight2 = 0) {
+      const gl = this.gl;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-      const back = onWhite ? 1 : 0;
-      gl.clearColor(back, back, back, 1);
+      gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (!state.canvasWidth || gain <= 0) return;
       gl.activeTexture(gl.TEXTURE1);
@@ -4204,6 +4259,7 @@ body.timed #stage {
         this.mv = state.maskVersion;
       }
       gl.activeTexture(gl.TEXTURE0);
+      if (backLight2 > 0) this.drawBackLight(map, backLight2);
       const seen = /* @__PURE__ */ new Set(), now = performance.now();
       for (const layer of items) {
         if (!isShown(layer)) continue;
@@ -4247,10 +4303,10 @@ body.timed #stage {
             this.tx.delete(key);
             continue;
           }
-          const tn = layer.tint && !hasOwnColor(src) ? layer.tint : null;
+          const isShadow = backLight2 > LIT && isWhitish(hasOwnColor(src) ? src.color : layer.tint), tn = isShadow ? "#000000" : layer.tint && !hasOwnColor(src) ? layer.tint : null;
           gl.uniform4f(
             this.ut,
-            ...tn ? [1, 3, 5].map((q2) => parseInt(tn.slice(q2, q2 + 2), 16) / 255) : [0, 0, 0],
+            ...tn ? [1, 3, 5].map((q) => parseInt(tn.slice(q, q + 2), 16) / 255) : [0, 0, 0],
             tn ? 1 : 0
           );
           const iv = layer.inner || [0, 0, 1, 0];
@@ -4260,28 +4316,10 @@ body.timed #stage {
           gl.uniform2f(this.us, fs[0], fs[1]);
           const project = layerMap(layer);
           if (!project) continue;
-          const v = this.v;
-          let q = 0;
-          for (let j = 0; j <= N; j++)
-            for (let i = 0; i <= N; i++) {
-              const [x, y] = project(i / N, j / N), e = map(x, y);
-              v[q++] = e[0] * 2 - 1;
-              v[q++] = 1 - e[1] * 2;
-              v[q++] = i / N;
-              v[q++] = j / N;
-              v[q++] = x / state.canvasWidth;
-              v[q++] = y / state.canvasHeight;
-            }
-          gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+          this.place(project, map);
           gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
-          gl.uniform1f(
-            this.ub,
-            {
-              key: 0,
-              over: 1,
-              add: 2
-            }[src.mode || layer.mode] || 0
-          );
+          const blend = { key: 0, over: 1, add: 2 }[src.mode || layer.mode] || 0;
+          gl.uniform1f(this.ub, blend === 2 && backLight2 > LIT ? 0 : blend);
           gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
         }
         if (layer.border && layer.borderCanvas) {
@@ -4303,19 +4341,7 @@ body.timed #stage {
           gl.uniform1f(this.uz, 1);
           const project = layerMap(layer);
           if (project) {
-            const v = this.v;
-            let q = 0;
-            for (let j = 0; j <= N; j++)
-              for (let i = 0; i <= N; i++) {
-                const [x, y] = project(i / N, j / N), e = map(x, y);
-                v[q++] = e[0] * 2 - 1;
-                v[q++] = 1 - e[1] * 2;
-                v[q++] = i / N;
-                v[q++] = j / N;
-                v[q++] = x / state.canvasWidth;
-                v[q++] = y / state.canvasHeight;
-              }
-            gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+            this.place(project, map);
             gl.uniform1f(this.uo, layer.opacity * vz * groupOpacity(layer));
             gl.uniform1f(this.ub, 1);
             gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
@@ -4561,6 +4587,7 @@ body.timed #stage {
   var SAVED_KEY = "lumbre-grid";
   var isGridOver = () => state.grid.over && !runtime.peek && ["add", "fit"].includes(state.step);
   var isOnWhite = () => isGridOver() && state.grid.inverted;
+  var backLight = () => state.step === "show" ? state.backLight.on ? state.backLight.level : 0 : isOnWhite() ? 1 : 0;
   function gridOverlay() {
     if (!isGridOver()) return "";
     const { inverted } = state.grid, [color, edge] = inverted ? ["#000", "#fff"] : ["#fff", "#000"], { x, y, w, h } = view;
@@ -6040,7 +6067,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         state.sideTab = tab;
         render();
       };
-    $("#pchip").onclick = () => setStep("projector");
     addEventListener("click", (event) => {
       if (!event.target.closest("#menu summary") && !event.target.closest("#lang"))
         $("#menu").open = false;
@@ -6381,6 +6407,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         $("#play").click();
       }
       if (k === "b") $("#black").click();
+      if (k === "w") $("#wbg").click();
       if (k === "r") $("#start").click();
     }
     if (k === "f" && runtime.projectorWindow && !runtime.projectorWindow.closed) {
@@ -6715,7 +6742,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   async function toggleFullscreen() {
     const d = runtime.projectorWindow.document;
-    if (d.fullscreenElement && placement2() !== "wrong") return d.exitFullscreen();
+    if (d.fullscreenElement && placement2() !== "wrong") {
+      runtime.wantsFullscreen = false;
+      return d.exitFullscreen();
+    }
     try {
       await enterFullscreen();
     } catch (e) {
@@ -6725,6 +6755,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         9e3
       );
     }
+  }
+  var isLost = (now) => now === "click" || now === "bar";
+  function recoverFullscreen(event) {
+    if (runtime.wantsFullscreen && state.step !== "projector" && isLost(placement2()) && // These need the click for themselves.
+    !event.target.closest("label,input,select,#pchip,#pclose,#hopen"))
+      fillProjector();
   }
   var FILL = "lumbre-fill";
   async function fillProjector() {
@@ -6841,7 +6877,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       state.live && state.blackout || wall !== "show" ? 0 : state.brightness,
       void 0,
       false,
-      isOnWhite()
+      backLight()
     );
     const ctx = overlay.getContext("2d");
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -6856,7 +6892,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   function renderIntro(now) {
     const intro = runtime.projectorWindow?.document?.getElementById("i");
     if (!intro) return;
-    intro.hidden = now === "ready" || now === "window";
+    intro.hidden = now === "ready" || now === "window" || state.live && isLost(now);
     if (intro.hidden) return;
     const [title, text] = {
       drag: [
@@ -6898,6 +6934,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   async function openProjector() {
     if (isProjectorOpen()) return runtime.projectorWindow.focus();
     setWindowed(false);
+    runtime.wantsFullscreen = false;
     const asked = canAskForScreens();
     await askForScreens();
     const me = runtime.projectorWindow = window.open("", "lumbre_proyector", windowFeatures());
@@ -6921,13 +6958,17 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const svg = runtime.projectorSvg = d.getElementById("s");
     copiedHandles = "";
     d.getElementById("i").onclick = (event) => {
-      if (event.target.tagName === "BUTTON") setWindowed(true);
-      else if (["click", "bar"].includes(placement2())) toggleFullscreen();
+      if (event.target.tagName === "BUTTON") {
+        setWindowed(true);
+        runtime.wantsFullscreen = false;
+      } else if (["click", "bar"].includes(placement2())) toggleFullscreen();
       onProjectorResize();
     };
     connectSurface(svg);
+    svg.addEventListener("click", () => {
+      if (runtime.wantsFullscreen && isLost(placement2())) toggleFullscreen();
+    });
     svg.addEventListener("pointermove", (event) => {
-      if (!d.hasFocus()) me.focus();
       if (!runtime.projectorMouse && !runtime.welcomed && state.step === "add") {
         runtime.projectorMouse = [0, 0];
         render();
@@ -6949,7 +6990,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     me.addEventListener("keyup", onKeyUp);
     me.addEventListener("blur", () => setPeek(false));
     d.addEventListener("visibilitychange", keepAwake);
-    d.addEventListener("fullscreenchange", onProjectorResize);
+    d.addEventListener("fullscreenchange", () => {
+      if (d.fullscreenElement) runtime.wantsFullscreen = true;
+      onProjectorResize();
+    });
     me.addEventListener("resize", onProjectorResize);
     const loop2 = () => {
       if (me.closed || runtime.projectorWindow !== me) return;
@@ -6984,6 +7028,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
     $("#pfull").onclick = fillProjector;
+    $("#pchip").onclick = () => isLost(placement2()) && state.step !== "projector" ? fillProjector() : setStep("projector");
+    addEventListener("click", recoverFullscreen);
     $("#pclose").onclick = () => runtime.projectorWindow?.close();
     window.screen.addEventListener?.("change", () => render());
     $$("#wall button").forEach(
@@ -9875,6 +9921,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   function renderShow() {
     $("#play").textContent = state.playing ? tr("Pausar") : tr("Reanudar");
+    $("#wbg").checked = state.backLight.on;
+    $("#wbll").hidden = !state.backLight.on;
+    setValue("#wbl", state.backLight.level);
     $("#black").textContent = state.blackout ? tr("Encender luz") : tr("Apagar luz");
     for (const [i, v] of [
       ["#black", state.blackout],
@@ -10525,8 +10574,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       state.live && state.blackout ? 0 : state.brightness,
       void 0,
       false,
-      // With a photo of the wall, white would cover it.
-      isOnWhite() && !state.guide
+      // With a photo of the wall, all that white would cover it.
+      backLight() * (!state.guide ? 1 : state.live ? 0.4 : 0)
     );
     requestAnimationFrame(frame);
   }

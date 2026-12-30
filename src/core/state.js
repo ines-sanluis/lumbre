@@ -59,5 +59,7 @@ export const state = {
   blackout: false,
   sound: false,
   brightness: 1,
+  /** White light behind the show. */
+  backLight: { on: false, level: 1 },
   maskVersion: 0,
 };

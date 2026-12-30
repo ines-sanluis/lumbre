@@ -15,7 +15,11 @@ const SAVED_KEY = 'lumbre-grid';
 const isGridOver = () => state.grid.over && !runtime.peek && ['add', 'fit'].includes(state.step);
 
 /** True when the content has to be seen on white, because the grid is black. */
-export const isOnWhite = () => isGridOver() && state.grid.inverted;
+const isOnWhite = () => isGridOver() && state.grid.inverted;
+
+/** Light behind the content, from 0 to 1: chosen for the show, or for a black grid. */
+export const backLight = () =>
+  state.step === 'show' ? (state.backLight.on ? state.backLight.level : 0) : isOnWhite() ? 1 : 0;
 
 /**
  * The grid over the content, as SVG for the overlay, which is also copied to the wall.

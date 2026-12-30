@@ -155,6 +155,7 @@ export function onKeyDown(event) {
       $('#play').click();
     }
     if (k === 'b') $('#black').click();
+    if (k === 'w') $('#wbg').click();
     if (k === 'r') $('#start').click();
   }
   if (k === 'f' && runtime.projectorWindow && !runtime.projectorWindow.closed) {

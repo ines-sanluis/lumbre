@@ -16,8 +16,9 @@ import { onKeyDown, onKeyUp, setPeek } from '../stage/keyboard.js';
 import { connectSurface } from '../stage/pointer.js';
 import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
+import { setStep } from '../ui/steps.js';
 import { fitCanvasTo } from './canvas.js';
-import { isOnWhite } from './grid.js';
+import { backLight } from './grid.js';
 import { keepAwake } from '../show/wake.js';
 import {
   askForScreens,
@@ -108,7 +109,10 @@ export function renderProjectorInfo() {
 /** Enters or leaves full screen in the projector window. */
 export async function toggleFullscreen() {
   const d = runtime.projectorWindow.document;
-  if (d.fullscreenElement && placement() !== 'wrong') return d.exitFullscreen();
+  if (d.fullscreenElement && placement() !== 'wrong') {
+    runtime.wantsFullscreen = false;
+    return d.exitFullscreen();
+  }
   try {
     await enterFullscreen();
   } catch (e) {
@@ -118,6 +122,24 @@ export async function toggleFullscreen() {
       9000,
     );
   }
+}
+
+/** True when the window is on the projector and only full screen is missing. */
+const isLost = (now) => now === 'click' || now === 'bar';
+
+/**
+ * Full screen can end by itself, for example when another window comes to the front. The
+ * next click on Lumbre brings it back, except in the first step, where it is set up.
+ */
+function recoverFullscreen(event) {
+  if (
+    runtime.wantsFullscreen &&
+    state.step !== 'projector' &&
+    isLost(placement()) &&
+    // These need the click for themselves.
+    !event.target.closest('label,input,select,#pchip,#pclose,#hopen')
+  )
+    fillProjector();
 }
 
 /** Message that lends a click of Lumbre to the projector window. */
@@ -265,7 +287,7 @@ export function drawProjector() {
     (state.live && state.blackout) || wall !== 'show' ? 0 : state.brightness,
     undefined,
     false,
-    isOnWhite(),
+    backLight(),
   );
   const ctx = overlay.getContext('2d');
   ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -288,7 +310,8 @@ export function drawProjector() {
 function renderIntro(now) {
   const intro = runtime.projectorWindow?.document?.getElementById('i');
   if (!intro) return;
-  intro.hidden = now === 'ready' || now === 'window';
+  // In the show, the audience should not see instructions: a click on the wall is enough.
+  intro.hidden = now === 'ready' || now === 'window' || (state.live && isLost(now));
   if (intro.hidden) return;
   const [title, text] = {
       drag: [
@@ -343,6 +366,7 @@ function onProjectorResize() {
 export async function openProjector() {
   if (isProjectorOpen()) return runtime.projectorWindow.focus();
   setWindowed(false);
+  runtime.wantsFullscreen = false;
   const asked = canAskForScreens();
   await askForScreens();
   const me = (runtime.projectorWindow = window.open('', 'lumbre_proyector', windowFeatures()));
@@ -370,15 +394,19 @@ export async function openProjector() {
   const svg = (runtime.projectorSvg = d.getElementById('s'));
   copiedHandles = '';
   d.getElementById('i').onclick = (event) => {
-    if (event.target.tagName === 'BUTTON') setWindowed(true);
+    if (event.target.tagName === 'BUTTON') {
+      setWindowed(true);
+      runtime.wantsFullscreen = false;
+    }
     // On the computer's screen, a click must not fill the wrong one.
     else if (['click', 'bar'].includes(placement())) toggleFullscreen();
     onProjectorResize();
   };
   connectSurface(svg);
+  svg.addEventListener('click', () => {
+    if (runtime.wantsFullscreen && isLost(placement())) toggleFullscreen();
+  });
   svg.addEventListener('pointermove', (event) => {
-    // On macOS, the first click on a window behind only brings it to the front.
-    if (!d.hasFocus()) me.focus();
     if (!runtime.projectorMouse && !runtime.welcomed && state.step === 'add') {
       runtime.projectorMouse = [0, 0];
       render();
@@ -401,7 +429,10 @@ export async function openProjector() {
   me.addEventListener('keyup', onKeyUp);
   me.addEventListener('blur', () => setPeek(false));
   d.addEventListener('visibilitychange', keepAwake);
-  d.addEventListener('fullscreenchange', onProjectorResize);
+  d.addEventListener('fullscreenchange', () => {
+    if (d.fullscreenElement) runtime.wantsFullscreen = true;
+    onProjectorResize();
+  });
   me.addEventListener('resize', onProjectorResize);
   const loop = () => {
     if (me.closed || runtime.projectorWindow !== me) return;
@@ -439,6 +470,9 @@ export function init() {
   rememberScreens();
   for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
   $('#pfull').onclick = fillProjector;
+  $('#pchip').onclick = () =>
+    isLost(placement()) && state.step !== 'projector' ? fillProjector() : setStep('projector');
+  addEventListener('click', recoverFullscreen);
   $('#pclose').onclick = () => runtime.projectorWindow?.close();
   // A projector has been connected or disconnected.
   window.screen.addEventListener?.('change', () => render());

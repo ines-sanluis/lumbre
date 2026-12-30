@@ -27,7 +27,7 @@ import { drawPointerOnStage } from './show/pointer.js';
 import { layoutStage } from './stage/view.js';
 import { init as initLineStyles } from './ui/line-styles.js';
 import { init as initTimeline, movePlayhead } from './ui/timeline.js';
-import { init as initGrid, isOnWhite } from './projector/grid.js';
+import { init as initGrid, backLight } from './projector/grid.js';
 import { drawingTime } from './show/sequence.js';
 import { init as initWake } from './show/wake.js';
 import { drawLayerThumbs } from './ui/layers-panel.js';
@@ -102,8 +102,8 @@ export function frame() {
     state.live && state.blackout ? 0 : state.brightness,
     undefined,
     false,
-    // With a photo of the wall, white would cover it.
-    isOnWhite() && !state.guide,
+    // With a photo of the wall, all that white would cover it.
+    backLight() * (!state.guide ? 1 : state.live ? 0.4 : 0),
   );
   requestAnimationFrame(frame);
 }

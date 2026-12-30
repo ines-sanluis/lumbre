@@ -62,6 +62,7 @@ export const serializeProject = () => ({
   masks: state.blockedAreas,
   groups: state.groups,
   scenes: state.scenes,
+  backLight: state.backLight,
   autoB: state.defaultBorder,
   media: state.media.map(({ id, kind, name, blob, code, dur, ...m }) =>
     kind === 'mix'
@@ -119,6 +120,7 @@ export async function restoreProject(saved) {
     state.guide = null;
     if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
     state.blockedAreas = o.masks || [];
+    state.backLight = { on: false, level: 1, ...o.backLight };
     if (o.media) {
       state.groups = o.groups || [];
       runtime.nextId =

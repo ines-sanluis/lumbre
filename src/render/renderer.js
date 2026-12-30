@@ -9,6 +9,12 @@ import { quadAspect } from '../math/geometry.js';
 import { blockedAreasMask, drawZoneMask, fitScale } from './masks.js';
 import { timingOpacity } from '../show/playback.js';
 
+/** From this much light behind, white content is shown as a shadow. */
+const LIT = 0.4;
+
+const isWhitish = (color) =>
+  !!color && Math.min(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))) > 165;
+
 /** WebGL compositor. Draws every layer as a warped mesh, back to front, on one canvas. */
 export class Renderer {
   constructor(cv) {
@@ -104,12 +110,43 @@ export class Renderer {
       gl.texParameteri(gl.TEXTURE_2D, a, b);
     return t;
   }
-  draw(map, gain, items = state.layers, plain = false, onWhite = false) {
-    const gl = this.gl,
-      N = this.N;
+  /** Sends the grid of a layer. `project` takes it from the unit square to the canvas. */
+  place(project, map) {
+    const { gl, N, v } = this;
+    let q = 0;
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const [x, y] = project(i / N, j / N),
+          e = map(x, y);
+        v[q++] = e[0] * 2 - 1;
+        v[q++] = 1 - e[1] * 2;
+        v[q++] = i / N;
+        v[q++] = j / N;
+        v[q++] = x / state.canvasWidth;
+        v[q++] = y / state.canvasHeight;
+      }
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+  }
+  /** White light behind everything, except where the wall has to stay dark. */
+  drawBackLight(map, level) {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.wt);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wt);
+    gl.uniform2f(this.us, 1, 1);
+    gl.uniform4f(this.ut, 0, 0, 0, 0);
+    gl.uniform4f(this.uw, 0, 0, 1, 0);
+    gl.uniform1f(this.uz, 1);
+    gl.uniform1f(this.uo, level);
+    gl.uniform1f(this.ub, 1);
+    this.place((u, v) => [u * state.canvasWidth, v * state.canvasHeight], map);
+    gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
+  }
+  draw(map, gain, items = state.layers, plain = false, backLight = 0) {
+    const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    const back = onWhite ? 1 : 0;
-    gl.clearColor(back, back, back, 1);
+    gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (!state.canvasWidth || gain <= 0) return;
     gl.activeTexture(gl.TEXTURE1);
@@ -120,6 +157,7 @@ export class Renderer {
       this.mv = state.maskVersion;
     }
     gl.activeTexture(gl.TEXTURE0);
+    if (backLight > 0) this.drawBackLight(map, backLight);
     const seen = new Set(),
       now = performance.now();
     for (const layer of items) {
@@ -172,7 +210,9 @@ export class Renderer {
           this.tx.delete(key);
           continue;
         }
-        const tn = layer.tint && !hasOwnColor(src) ? layer.tint : null;
+        // White light over white light cannot be seen: it is shown as a shadow.
+        const isShadow = backLight > LIT && isWhitish(hasOwnColor(src) ? src.color : layer.tint),
+          tn = isShadow ? '#000000' : layer.tint && !hasOwnColor(src) ? layer.tint : null;
         gl.uniform4f(
           this.ut,
           ...(tn ? [1, 3, 5].map((q) => parseInt(tn.slice(q, q + 2), 16) / 255) : [0, 0, 0]),
@@ -185,29 +225,11 @@ export class Renderer {
         gl.uniform2f(this.us, fs[0], fs[1]);
         const project = layerMap(layer);
         if (!project) continue;
-        const v = this.v;
-        let q = 0;
-        for (let j = 0; j <= N; j++)
-          for (let i = 0; i <= N; i++) {
-            const [x, y] = project(i / N, j / N),
-              e = map(x, y);
-            v[q++] = e[0] * 2 - 1;
-            v[q++] = 1 - e[1] * 2;
-            v[q++] = i / N;
-            v[q++] = j / N;
-            v[q++] = x / state.canvasWidth;
-            v[q++] = y / state.canvasHeight;
-          }
-        gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+        this.place(project, map);
         gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
-        gl.uniform1f(
-          this.ub,
-          {
-            key: 0,
-            over: 1,
-            add: 2,
-          }[src.mode || layer.mode] || 0,
-        );
+        const blend = { key: 0, over: 1, add: 2 }[src.mode || layer.mode] || 0;
+        // Adding light to white changes nothing.
+        gl.uniform1f(this.ub, blend === 2 && backLight > LIT ? 0 : blend);
         gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
       }
       if (layer.border && layer.borderCanvas) {
@@ -229,20 +251,7 @@ export class Renderer {
         gl.uniform1f(this.uz, 1);
         const project = layerMap(layer);
         if (project) {
-          const v = this.v;
-          let q = 0;
-          for (let j = 0; j <= N; j++)
-            for (let i = 0; i <= N; i++) {
-              const [x, y] = project(i / N, j / N),
-                e = map(x, y);
-              v[q++] = e[0] * 2 - 1;
-              v[q++] = 1 - e[1] * 2;
-              v[q++] = i / N;
-              v[q++] = j / N;
-              v[q++] = x / state.canvasWidth;
-              v[q++] = y / state.canvasHeight;
-            }
-          gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
+          this.place(project, map);
           gl.uniform1f(this.uo, layer.opacity * vz * groupOpacity(layer));
           gl.uniform1f(this.ub, 1);
           gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);

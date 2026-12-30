@@ -116,7 +116,6 @@ export function init() {
       state.sideTab = tab;
       render();
     };
-  $('#pchip').onclick = () => setStep('projector');
   // The project menu closes after choosing something, or when clicking elsewhere.
   addEventListener('click', (event) => {
     if (!event.target.closest('#menu summary') && !event.target.closest('#lang'))

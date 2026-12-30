@@ -527,4 +527,6 @@ export const EN = {
   'Con el proyector abierto, puedes dibujar aquí o llevar el ratón a la pared y hacerlo allí.':
     'With the projector open, you can draw here or take the mouse to the wall and do it there.',
   'Para dibujar en la pared, pasa a Añadir.': 'To draw on the wall, go to Add.',
+  'Fondo de luz blanca': 'White light background',
+  'Luz del fondo': 'Background light',
 };
