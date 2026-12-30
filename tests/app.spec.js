@@ -603,6 +603,37 @@ test('the show can have white light behind, with white lines in black', async ({
   await expect.poll(look).toEqual(['dark', 'dark']);
 });
 
+test('thickness is typed in pixels, for one drawing or for a group', async ({ page, context }) => {
+  await openApp(page);
+  const projector = await openProjector(page, context, 1920, 1080);
+  await openStep(page, 'add');
+  for (const y of [0.3, 0.7]) {
+    await page.click('#nodes');
+    await clickCanvas(page, 0.2, y);
+    await clickCanvas(page, 0.8, y);
+    await page.click('#ndok');
+  }
+  await page.fill('#tw', '40');
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => lumbre.state.layers.forEach((layer) => (layer.glow = 0)));
+  await openStep(page, 'show');
+  // Pixels lit across the second line.
+  const lit = async (y) => {
+    const column = Array.from({ length: 160 }, (_, i) => [960, y - 80 + i]);
+    return (await pixels(projector, column)).filter(([, g]) => g > 110).length;
+  };
+  await expect.poll(async () => Math.abs((await lit(756)) - 40)).toBeLessThan(4);
+  await openStep(page, 'add');
+  await page.keyboard.press('Control+a');
+  await expect(page.locator('#klw')).toHaveValue('');
+  await page.fill('#klw', '20');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#klw')).toHaveValue('20');
+  await openStep(page, 'show');
+  for (const y of [324, 756])
+    await expect.poll(async () => Math.abs((await lit(y)) - 20)).toBeLessThan(4);
+});
+
 test('hides the handles on the wall while H is held', async ({ page, context }) => {
   await openApp(page);
   const projector = await openProjector(page, context, 1600, 900);

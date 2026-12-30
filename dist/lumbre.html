@@ -1776,7 +1776,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.4.1</small></h1>
+      <h1>Lumbre <small>1.5.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -2200,6 +2200,8 @@ body.timed #stage {
                 <option value="late">Late</option>
                 <option value="raya">Rayas en marcha</option>
               </select></label
+            ><label class="fl"
+              >Grosor (píxeles)<input type="number" id="klw" min=".5" max="300" step=".5" /></label
             ><button class="sm" id="klagain" style="margin-bottom: 10px" hidden>
               Dibujar otra vez
             </button>
@@ -2237,7 +2239,7 @@ body.timed #stage {
                 <option value="raya">Rayas en marcha</option>
               </select></label
             ><label class="fl"
-              >Grosor<input type="range" id="kbw" min=".006" max=".14" step=".002"
+              >Grosor (píxeles)<input type="number" id="kbw" min=".5" max="300" step=".5"
             /></label>
           </div>
           <label class="fl"
@@ -2320,7 +2322,7 @@ body.timed #stage {
               ><button class="sm" id="tagain" style="margin-bottom: 10px" hidden>
                 Dibujar otra vez</button
               ><label class="fl"
-                >Grosor<input type="range" id="tw" min=".0006" max=".06" step=".0001" /></label
+                >Grosor (píxeles)<input type="number" id="tw" min=".5" max="300" step=".5" /></label
               ><label class="fl"
                 >Halo<input type="range" id="tg" min="0" max="1" step=".05" /></label
               ><label class="ck"
@@ -2379,7 +2381,7 @@ body.timed #stage {
                   <option value="raya">Rayas en marcha</option>
                 </select></label
               ><label class="fl"
-                >Grosor<input type="range" id="bw" min=".006" max=".14" step=".002" /></label
+                >Grosor (píxeles)<input type="number" id="bw" min=".5" max="300" step=".5" /></label
               ><label class="ck"
                 ><input type="checkbox" id="bau" />Usar este borde en las zonas nuevas</label
               >
@@ -2696,7 +2698,6 @@ body.timed #stage {
     "Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.": "Click to mark. Drag a point to move it. Pinch or use + to zoom in.",
     L\u00EDneas: "Lines",
     "Editar puntos": "Edit points",
-    Grosor: "Thickness",
     Animaci\u00F3n: "Animation",
     Fija: "Still",
     "Luz que corre": "Running light",
@@ -2977,7 +2978,8 @@ body.timed #stage {
     "Con el proyector abierto, puedes dibujar aqu\xED o llevar el rat\xF3n a la pared y hacerlo all\xED.": "With the projector open, you can draw here or take the mouse to the wall and do it there.",
     "Para dibujar en la pared, pasa a A\xF1adir.": "To draw on the wall, go to Add.",
     "Fondo de luz blanca": "White light background",
-    "Luz del fondo": "Background light"
+    "Luz del fondo": "Background light",
+    "Grosor (p\xEDxeles)": "Thickness (pixels)"
   };
 
   // src/core/state.js
@@ -7440,6 +7442,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return layerPolylines(layer).map((l) => ({ c: l.c, p: l.p.map((p) => project(p[0], p[1])) }));
   };
   var linePoints = (layer) => placedLines(layer).flatMap((l) => l.p);
+  var placedLineWidth = (layer) => (layer.lineWidth || 3e-3) * Math.max(state.canvasWidth, state.canvasHeight) * Math.sqrt(quadArea(layer.quad) / 2 / (state.canvasWidth * state.canvasHeight));
   var isNearLine = (i, p) => {
     const L = linePoints(i), d = 12 / view.s + (i.lineWidth || 3e-3) * state.canvasWidth;
     for (let k = 0; k < L.length; k++) if (distance(L[k], p) < d) return true;
@@ -8983,6 +8986,18 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   var contentFromValue = (v) => v === "" ? mediaById(null) : allContent().find((media) => String(media.id) === v);
 
+  // src/layers/thickness.js
+  var MAX_PX = 300;
+  var round = (px) => Math.round(px * 10) / 10;
+  var typedPixels = (input) => +input.value > 0 ? clamp(+input.value, 0.1, MAX_PX) : null;
+  var lineThickness = (layer) => round(placedLineWidth(layer));
+  function setLineThickness(layer, px) {
+    layer.lineWidth = (layer.lineWidth || 3e-3) * px / placedLineWidth(layer);
+  }
+  var zoneSide = (layer) => Math.sqrt(quadArea(layer.quad) / 2) || 1;
+  var borderThickness = (layer) => round(layer.border.w * zoneSide(layer));
+  var borderWidthFor = (layer, px) => px / zoneSide(layer);
+
   // src/layers/merge.js
   var mergeRenderer = null;
   function drawMergedLayer(layer) {
@@ -9753,6 +9768,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const field = $(selector);
     if (document.activeElement !== field) field.value = value;
   }
+  function showPixels(selector, px) {
+    setValue(selector, px || "");
+    $(selector).placeholder = tr("Varios");
+  }
   var isMultiSelection = () => runtime.multiSelection.size > 1 && !state.selectedGroup;
   function activeTool() {
     if (state.shapeTool) return "tshape";
@@ -9835,6 +9854,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       const L = selected.filter((layer) => layer.kind === "trazo"), style = L[0]?.style || "corre";
       $("#kln").hidden = !L.length;
       $("#klst").value = L.every((layer) => (layer.style || "corre") === style) ? style : "";
+      if (L.length) {
+        const px = lineThickness(L[0]);
+        showPixels("#klw", L.every((layer) => lineThickness(layer) === px) && px);
+      }
       $("#klagain").hidden = !L.some((layer) => layer.style === "unavez");
       const nb = B.filter((layer) => layer.border).length;
       $("#kbon").checked = nb > 0 && nb === B.length;
@@ -9842,8 +9865,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#kbon").disabled = !B.length;
       $("#kbo").hidden = !nb;
       if (nb) {
-        const f = B.find((layer) => layer.border).border;
-        setValue("#kbw", f.w);
+        const first = B.find((layer) => layer.border), f = first.border, px = borderThickness(first);
+        showPixels("#kbw", B.every((layer) => layer.border && borderThickness(layer) === px) && px);
         if (bc) setValue("#kbc", bc);
         $("#kbs").value = B.every((layer) => layer.border && layer.border.s === f.s) ? f.s : "";
         $$("#kbsw button").forEach((b) => b.classList.toggle("on", b.dataset.k === bc));
@@ -9863,7 +9886,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       $("#nedit").hidden = !layer.lines;
       setValue("#tst", layer.style || "corre");
       $("#tagain").hidden = layer.style !== "unavez";
-      setValue("#tw", layer.lineWidth || 3e-3);
+      if (layer.kind === "trazo") setValue("#tw", lineThickness(layer));
       setValue("#tg", layer.glow ?? 1);
       $("#tsharp").checked = !!layer.sharp;
       $("#bdbox").hidden = coversCanvas(layer);
@@ -9872,7 +9895,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (layer.border) {
         setValue("#bcol", layer.border.c);
         setValue("#bst", layer.border.s);
-        setValue("#bw", layer.border.w);
+        setValue("#bw", borderThickness(layer));
         $("#bau").checked = !!state.defaultBorder;
         $$("#bsw button").forEach((b) => b.classList.toggle("on", b.dataset.c === layer.border.c));
       }
@@ -10303,7 +10326,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         if (other === layer || layer.groupId && other.groupId === layer.groupId)
           restartDrawing(other);
     };
-    bindLayerInput("#tw", "input", (layer, input) => layer.lineWidth = +input.value);
+    bindLayerInput("#tw", "input", (layer, input) => {
+      const px = typedPixels(input);
+      if (px) setLineThickness(layer, px);
+    });
     bindLayerInput("#tsharp", "change", (layer, input) => layer.sharp = input.checked);
     bindLayerInput("#tg", "input", (layer, input) => layer.glow = +input.value);
     $("#bon").onchange = (event) => {
@@ -10332,13 +10358,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         s: input.value
       })
     );
-    bindLayerInput(
-      "#bw",
-      "input",
-      (layer, input) => setBorder(layer, {
-        w: +input.value
-      })
-    );
+    bindLayerInput("#bw", "input", (layer, input) => {
+      const px = typedPixels(input);
+      if (px) setBorder(layer, { w: borderWidthFor(layer, px) });
+    });
     $("#bau").onchange = (event) => {
       const layer = state.layers[state.selectedLayer];
       state.defaultBorder = event.target.checked && layer ? layer.border : null;
@@ -10471,7 +10494,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/ui/bulk-panel.js
   function init31() {
-    for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw"]) {
+    for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw", "#klw"]) {
       $(q).addEventListener("focus", () => runtime.bulkUndoRecorded = false);
       $(q).addEventListener("change", () => {
         runtime.bulkUndoRecorded = false;
@@ -10487,12 +10510,15 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       }),
       true
     );
-    $("#kbw").oninput = (event) => editSelected(
-      (layer) => setBorderOrCreate(layer, {
-        w: +event.target.value
-      }),
-      true
-    );
+    $("#kbw").oninput = (event) => {
+      const px = typedPixels(event.target);
+      if (px)
+        editSelected((layer) => setBorderOrCreate(layer, { w: borderWidthFor(layer, px) }), true);
+    };
+    $("#klw").oninput = (event) => {
+      const px = typedPixels(event.target);
+      if (px) editSelected((layer) => layer.kind === "trazo" && setLineThickness(layer, px), true);
+    };
     $("#korig").onclick = () => editSelected((layer) => {
       layer.tint = void 0;
       if (hasOwnColor(layer)) layer.color = DEFAULT_EFFECT_COLOR[layer.kind] || "#ffc845";

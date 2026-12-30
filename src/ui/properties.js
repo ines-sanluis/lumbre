@@ -1,6 +1,7 @@
 /**
  * Settings of the selected layer.
  */
+import { borderWidthFor, setLineThickness, typedPixels } from '../layers/thickness.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
@@ -85,7 +86,10 @@ export function init() {
       if (other === layer || (layer.groupId && other.groupId === layer.groupId))
         restartDrawing(other);
   };
-  bindLayerInput('#tw', 'input', (layer, input) => (layer.lineWidth = +input.value));
+  bindLayerInput('#tw', 'input', (layer, input) => {
+    const px = typedPixels(input);
+    if (px) setLineThickness(layer, px);
+  });
   bindLayerInput('#tsharp', 'change', (layer, input) => (layer.sharp = input.checked));
   bindLayerInput('#tg', 'input', (layer, input) => (layer.glow = +input.value));
   $('#bon').onchange = (event) => {
@@ -112,11 +116,10 @@ export function init() {
       s: input.value,
     }),
   );
-  bindLayerInput('#bw', 'input', (layer, input) =>
-    setBorder(layer, {
-      w: +input.value,
-    }),
-  );
+  bindLayerInput('#bw', 'input', (layer, input) => {
+    const px = typedPixels(input);
+    if (px) setBorder(layer, { w: borderWidthFor(layer, px) });
+  });
   $('#bau').onchange = (event) => {
     const layer = state.layers[state.selectedLayer];
     state.defaultBorder = event.target.checked && layer ? layer.border : null;

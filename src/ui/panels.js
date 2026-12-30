@@ -16,6 +16,7 @@ import {
   isGenerated,
   layerName,
 } from '../layers/kinds.js';
+import { borderThickness, lineThickness } from '../layers/thickness.js';
 import { layersToMerge } from '../layers/merge.js';
 import { selectionBox, singleLayer } from '../layers/transform.js';
 import { quadAngle, quadSize } from '../math/geometry.js';
@@ -32,6 +33,12 @@ import { renderLibrary } from './library.js';
 function setValue(selector, value) {
   const field = $(selector);
   if (document.activeElement !== field) field.value = value;
+}
+
+/** Thickness shared by several layers, or nothing if they do not have the same. */
+function showPixels(selector, px) {
+  setValue(selector, px || '');
+  $(selector).placeholder = tr('Varios');
 }
 
 const isMultiSelection = () => runtime.multiSelection.size > 1 && !state.selectedGroup;
@@ -151,6 +158,10 @@ export function renderBulk() {
       style = L[0]?.style || 'corre';
     $('#kln').hidden = !L.length;
     $('#klst').value = L.every((layer) => (layer.style || 'corre') === style) ? style : '';
+    if (L.length) {
+      const px = lineThickness(L[0]);
+      showPixels('#klw', L.every((layer) => lineThickness(layer) === px) && px);
+    }
     $('#klagain').hidden = !L.some((layer) => layer.style === 'unavez');
     const nb = B.filter((layer) => layer.border).length;
     $('#kbon').checked = nb > 0 && nb === B.length;
@@ -158,8 +169,10 @@ export function renderBulk() {
     $('#kbon').disabled = !B.length;
     $('#kbo').hidden = !nb;
     if (nb) {
-      const f = B.find((layer) => layer.border).border;
-      setValue('#kbw', f.w);
+      const first = B.find((layer) => layer.border),
+        f = first.border,
+        px = borderThickness(first);
+      showPixels('#kbw', B.every((layer) => layer.border && borderThickness(layer) === px) && px);
       if (bc) setValue('#kbc', bc);
       $('#kbs').value = B.every((layer) => layer.border && layer.border.s === f.s) ? f.s : '';
       $$('#kbsw button').forEach((b) => b.classList.toggle('on', b.dataset.k === bc));
@@ -182,7 +195,7 @@ export function renderLayer() {
     $('#nedit').hidden = !layer.lines;
     setValue('#tst', layer.style || 'corre');
     $('#tagain').hidden = layer.style !== 'unavez';
-    setValue('#tw', layer.lineWidth || 0.003);
+    if (layer.kind === 'trazo') setValue('#tw', lineThickness(layer));
     setValue('#tg', layer.glow ?? 1);
     $('#tsharp').checked = !!layer.sharp;
     $('#bdbox').hidden = coversCanvas(layer);
@@ -191,7 +204,7 @@ export function renderLayer() {
     if (layer.border) {
       setValue('#bcol', layer.border.c);
       setValue('#bst', layer.border.s);
-      setValue('#bw', layer.border.w);
+      setValue('#bw', borderThickness(layer));
       $('#bau').checked = !!state.defaultBorder;
       $$('#bsw button').forEach((b) => b.classList.toggle('on', b.dataset.c === layer.border.c));
     }

@@ -189,7 +189,6 @@ export const EN = {
     'Click to mark. Drag a point to move it. Pinch or use + to zoom in.',
   Líneas: 'Lines',
   'Editar puntos': 'Edit points',
-  Grosor: 'Thickness',
   Animación: 'Animation',
   Fija: 'Still',
   'Luz que corre': 'Running light',
@@ -529,4 +528,5 @@ export const EN = {
   'Para dibujar en la pared, pasa a Añadir.': 'To draw on the wall, go to Add.',
   'Fondo de luz blanca': 'White light background',
   'Luz del fondo': 'Background light',
+  'Grosor (píxeles)': 'Thickness (pixels)',
 };

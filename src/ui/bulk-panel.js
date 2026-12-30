@@ -8,13 +8,14 @@ import { contentFromValue, editSelected } from '../layers/bulk.js';
 import { placeContent, setLayerColor } from '../layers/content.js';
 import { selectedLayers } from '../layers/groups.js';
 import { hasOwnColor } from '../layers/kinds.js';
+import { borderWidthFor, setLineThickness, typedPixels } from '../layers/thickness.js';
 import { restartDrawing } from '../show/playback.js';
 import { setBorderOrCreate } from './properties.js';
 import { render } from './render.js';
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
-  for (const q of ['#kcol', '#kop', '#ksp', '#kbc', '#kbw']) {
+  for (const q of ['#kcol', '#kop', '#ksp', '#kbc', '#kbw', '#klw']) {
     $(q).addEventListener('focus', () => (runtime.bulkUndoRecorded = false));
     $(q).addEventListener('change', () => {
       runtime.bulkUndoRecorded = false;
@@ -34,14 +35,15 @@ export function init() {
         }),
       true,
     );
-  $('#kbw').oninput = (event) =>
-    editSelected(
-      (layer) =>
-        setBorderOrCreate(layer, {
-          w: +event.target.value,
-        }),
-      true,
-    );
+  $('#kbw').oninput = (event) => {
+    const px = typedPixels(event.target);
+    if (px)
+      editSelected((layer) => setBorderOrCreate(layer, { w: borderWidthFor(layer, px) }), true);
+  };
+  $('#klw').oninput = (event) => {
+    const px = typedPixels(event.target);
+    if (px) editSelected((layer) => layer.kind === 'trazo' && setLineThickness(layer, px), true);
+  };
   $('#korig').onclick = () =>
     editSelected((layer) => {
       layer.tint = undefined;
