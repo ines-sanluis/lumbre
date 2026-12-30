@@ -23,7 +23,7 @@ import { clamp, distance, pointInPolygon } from '../math/geometry.js';
 import { homography } from '../math/linear.js';
 import { scheduleSave } from '../project/storage.js';
 import { brushRadius } from '../tools/brush.js';
-import { onLinesPointerDown } from '../tools/lines.js';
+import { onLinesPointerDown, startNewLine } from '../tools/lines.js';
 import { addStroke } from '../tools/freehand.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
@@ -356,7 +356,15 @@ function onPointerUp() {
 /** Listens to a surface: the stage, or the projector window. */
 export function connectSurface(svg) {
   svg.addEventListener('pointerdown', (event) => {
-    if (event.button === 0 && press(event)) svg.setPointerCapture(event.pointerId);
+    // On macOS, Ctrl with a click is the right button.
+    const isRight = event.button !== 0 || (event.ctrlKey && !!state.lineTool);
+    if (!isRight && press(event)) svg.setPointerCapture(event.pointerId);
+  });
+  // The right button, or two fingers on a trackpad, starts another line without having to
+  // go for the button.
+  svg.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    if (state.lineTool) startNewLine();
   });
   svg.addEventListener('pointermove', onPointerMove);
   svg.addEventListener('pointerup', onPointerUp);

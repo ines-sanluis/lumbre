@@ -307,7 +307,7 @@ function hintText() {
     return tr('Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.');
   if (state.lineTool)
     return tr(
-      'Clic para marcar. Arrastra un punto para moverlo. Intro: listo. Mayús + Intro: otra línea.',
+      'Clic para marcar. Clic derecho (dos dedos): otra línea. Intro: listo. Arrastra un punto para moverlo.',
     );
   if (state.brush) return tr('Pinta la forma que quieras iluminar. Intro: listo.');
   if (state.freehandPath)

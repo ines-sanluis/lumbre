@@ -15,6 +15,7 @@ import { drawPointerOnWall, hidePointer, movePointer } from '../show/pointer.js'
 import { onKeyDown, onKeyUp, setPeek } from '../stage/keyboard.js';
 import { connectSurface } from '../stage/pointer.js';
 import { view } from '../stage/view.js';
+import { comeBack } from '../ui/cursor.js';
 import { render } from '../ui/render.js';
 import { setStep } from '../ui/steps.js';
 import { fitCanvasTo } from './canvas.js';
@@ -431,9 +432,11 @@ export async function openProjector() {
     runtime.projectorAt = [x * state.canvasWidth, y * state.canvasHeight];
     movePointer('proy', x, y);
   });
-  svg.addEventListener('pointerleave', () => {
+  svg.addEventListener('pointerleave', (event) => {
     runtime.projectorMouse = runtime.projectorAt = null;
     hidePointer('proy');
+    // In the show, the wall keeps the keyboard and nobody needs to see where the mouse is.
+    if (!state.live && !event.buttons) comeBack(event);
   });
   me.addEventListener('message', ({ source, data }) => {
     if (source !== window || data !== FILL) return;

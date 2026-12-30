@@ -260,15 +260,37 @@ test('the wall does not hide the cursor while adding things, only when still in 
   expect(await cursor()).toBe('default');
 });
 
-test('a ring shows where the mouse is when it comes back from the wall', async () => {
+test('coming back from the wall, a ring shows where the mouse is', async () => {
   await openWindow();
-  await expect(page.locator('#ring')).toBeHidden();
-  // Chrome without a screen always says that every window has the focus.
-  await page.evaluate(() => (document.hasFocus = () => false));
+  await setBounds(projector, { left: 1440, top: 0, width: 1200, height: 800 });
+  await page.click('#pfull');
+  await expect(projector.locator('#i')).toBeHidden();
+  await page.click('#next');
+  await page.click('#nodes');
+  const ring = page.locator('#ring');
+  await projector.mouse.move(300, 300);
+  await projector.mouse.click(300, 300);
+  await projector.mouse.click(500, 300);
+  await expect(ring).toBeHidden();
+  // Another line, and the end, without going back.
+  await projector.mouse.click(500, 500, { button: 'right' });
+  await projector.mouse.click(300, 500);
+  await projector.mouse.click(500, 500);
+  expect(await page.evaluate(() => lumbre.state.lineTool.L.map((line) => line.n.length))).toEqual([
+    2, 2,
+  ]);
+  await projector.evaluate(() =>
+    document
+      .querySelector('#s')
+      .dispatchEvent(new PointerEvent('pointerleave', { screenX: 1440, screenY: 300 })),
+  );
+  await expect(ring).toBeVisible();
   await page.mouse.move(400, 300);
-  const ring = await page.locator('#ring').boundingBox();
-  expect(ring.x + ring.width / 2).toBeCloseTo(400, 0);
-  expect(ring.y + ring.height / 2).toBeCloseTo(300, 0);
-  await page.evaluate(() => dispatchEvent(new Event('focus')));
-  await expect(page.locator('#ring')).toBeHidden();
+  const box = await ring.boundingBox();
+  expect(box.x + box.width / 2).toBeCloseTo(400, 0);
+  expect(box.y + box.height / 2).toBeCloseTo(300, 0);
+  await expect(ring).toBeHidden();
+  expect(await projector.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await projector.keyboard.press('Enter');
+  expect((await layers(page))[0].lines).toHaveLength(2);
 });

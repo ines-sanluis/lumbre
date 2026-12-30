@@ -1791,7 +1791,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.8.0</small></h1>
+      <h1>Lumbre <small>1.8.1</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -2017,9 +2017,10 @@ body.timed #stage {
                 <option value="recta">Recta</option>
                 <option value="surco">Seguir surco</option>
               </select></label
-            ><button class="sm" id="ndn">Nueva línea</button
+            ><button class="sm" id="ndn" title="Clic derecho, o Mayúsculas + Intro">
+              Nueva línea</button
             ><button class="sm" id="ndc">Cerrar línea</button
-            ><button class="sm pri" id="ndok">Listo</button
+            ><button class="sm pri" id="ndok" title="Intro">Listo</button
             ><button class="sm" id="ndno">Cancelar</button>
           </div>
           <button class="sm" id="unmask" hidden>Quitar zonas tapadas</button><span id="hint"></span>
@@ -3012,8 +3013,10 @@ body.timed #stage {
     "Mira la pared y arrastra los puntos. Con May\xFAsculas eliges varios.": "Look at the wall and drag the points. Hold Shift to choose several.",
     "Para mover varios puntos a la vez, haz clic en ellos con May\xFAsculas, o rod\xE9alos arrastrando con May\xFAsculas.": "To move several points at once, Shift-click them, or hold Shift and drag around them.",
     "Con las flechas mueves poco a poco los puntos elegidos.": "The arrow keys move the chosen points little by little.",
-    "Clic para marcar. Arrastra un punto para moverlo. Intro: listo. May\xFAs + Intro: otra l\xEDnea.": "Click to mark. Drag a point to move it. Enter: done. Shift + Enter: another line.",
-    "Pinta la forma que quieras iluminar. Intro: listo.": "Paint the shape you want to light up. Enter: done."
+    "Pinta la forma que quieras iluminar. Intro: listo.": "Paint the shape you want to light up. Enter: done.",
+    "Clic para marcar. Clic derecho (dos dedos): otra l\xEDnea. Intro: listo. Arrastra un punto para moverlo.": "Click to mark. Right click (two fingers): another line. Enter: done. Drag a point to move it.",
+    "Clic derecho, o May\xFAsculas + Intro": "Right click, or Shift + Enter",
+    Intro: "Enter"
   };
 
   // src/core/state.js
@@ -6793,7 +6796,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   function connectSurface(svg) {
     svg.addEventListener("pointerdown", (event) => {
-      if (event.button === 0 && press(event)) svg.setPointerCapture(event.pointerId);
+      const isRight = event.button !== 0 || event.ctrlKey && !!state.lineTool;
+      if (!isRight && press(event)) svg.setPointerCapture(event.pointerId);
+    });
+    svg.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      if (state.lineTool) startNewLine();
     });
     svg.addEventListener("pointermove", onPointerMove);
     svg.addEventListener("pointerup", onPointerUp);
@@ -6804,6 +6812,31 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     overlaySvg.addEventListener("pointerleave", () => {
       if (!runtime.drag) loupeCanvas.hidden = true;
     });
+  }
+
+  // src/ui/cursor.js
+  function showRing(x, y) {
+    $("#ring").hidden = false;
+    $("#ring").style.transform = `translate(${x}px, ${y}px)`;
+  }
+  var hideRing = () => $("#ring").hidden = true;
+  function comeBack({ screenX, screenY }) {
+    showRing(
+      clamp(screenX - window.screenX, 20, innerWidth - 20),
+      clamp(screenY - window.screenY - (outerHeight - innerHeight), 20, innerHeight - 20)
+    );
+    window.focus();
+  }
+  function init17() {
+    let settled;
+    addEventListener("pointermove", ({ clientX, clientY }) => {
+      if ($("#ring").hidden && (document.hasFocus() || !isProjectorOpen())) return;
+      showRing(clientX, clientY);
+      clearTimeout(settled);
+      if (document.hasFocus()) settled = setTimeout(hideRing, 900);
+    });
+    addEventListener("pointerdown", hideRing);
+    document.documentElement.addEventListener("pointerleave", hideRing);
   }
 
   // src/show/wake.js
@@ -6827,7 +6860,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (isProjectorOpen()) hold(runtime.projectorWindow);
     } else for (const lock of locks.values()) if (lock !== true) lock.release();
   }
-  function init17() {
+  function init18() {
     document.addEventListener("visibilitychange", keepAwake);
   }
 
@@ -7068,8 +7101,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       if (!isProjectorReady()) return;
-      const { innerWidth, innerHeight } = runtime.projectorWindow;
-      if (!fitCanvasTo(innerWidth / innerHeight)) return;
+      const { innerWidth: innerWidth2, innerHeight: innerHeight2 } = runtime.projectorWindow;
+      if (!fitCanvasTo(innerWidth2 / innerHeight2)) return;
       render();
       scheduleSave();
     }, SETTLE_MS);
@@ -7128,9 +7161,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       runtime.projectorAt = [x * state.canvasWidth, y * state.canvasHeight];
       movePointer("proy", x, y);
     });
-    svg.addEventListener("pointerleave", () => {
+    svg.addEventListener("pointerleave", (event) => {
       runtime.projectorMouse = runtime.projectorAt = null;
       hidePointer("proy");
+      if (!state.live && !event.buttons) comeBack(event);
     });
     me.addEventListener("message", ({ source, data }) => {
       if (source !== window || data !== FILL) return;
@@ -7171,7 +7205,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     moveToProjector();
   }
-  function init18() {
+  function init19() {
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
     $("#pfull").onclick = fillProjector;
@@ -7269,7 +7303,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const [x, y] = eventToStage(event);
     return [(x - view.x) / view.s, (y - view.y) / view.s];
   };
-  function init19() {
+  function init20() {
     stageEl.addEventListener(
       "wheel",
       (event) => {
@@ -7812,7 +7846,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     event.target.value = "";
     return files;
   };
-  function init20() {
+  function init21() {
     for (const id of ["#f3", "#e3"]) $(id).onchange = (event) => addFiles(chosenFiles(event));
     for (const id of ["#fj", "#ej"]) $(id).onchange = (event) => addDrawings(chosenFiles(event));
     addEventListener("dragover", (event) => {
@@ -8997,7 +9031,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         button.setAttribute("aria-pressed", on);
       }
   }
-  function init21() {
+  function init22() {
     $$("select.lines").forEach(replaceMenu);
   }
 
@@ -9096,7 +9130,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     runtime.multiSelection = /* @__PURE__ */ new Set();
     render();
   }
-  function init22() {
+  function init23() {
     const timeline = $("#tl");
     timeline.addEventListener("pointerdown", startDrag);
     timeline.addEventListener("pointermove", moveDrag);
@@ -9311,7 +9345,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
 
   // src/media/record.js
   var isRecording = false;
-  function init23() {
+  function init24() {
     $("#rec").onclick = async () => {
       const layer = state.layers[state.selectedLayer];
       if (!layer || isRecording) return;
@@ -9683,7 +9717,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     render();
     scheduleSave();
   }
-  function init24() {
+  function init25() {
     $("#lup1").onclick = () => moveSelection(1);
     $("#ldn1").onclick = () => moveSelection(-1);
     {
@@ -9910,7 +9944,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       (d) => d.classList.toggle("now", !!layer && String(layer.mediaId) === d.dataset.id)
     );
   }
-  function init25() {
+  function init26() {
     $$("[data-tab]").forEach(
       (b) => b.onclick = () => {
         state.libraryTab = +b.dataset.tab;
@@ -10136,7 +10170,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return tr("Arrastra para dibujar la forma. Con May\xFAsculas, sale proporcionada.");
     if (state.lineTool)
       return tr(
-        "Clic para marcar. Arrastra un punto para moverlo. Intro: listo. May\xFAs + Intro: otra l\xEDnea."
+        "Clic para marcar. Clic derecho (dos dedos): otra l\xEDnea. Intro: listo. Arrastra un punto para moverlo."
       );
     if (state.brush) return tr("Pinta la forma que quieras iluminar. Intro: listo.");
     if (state.freehandPath)
@@ -10217,7 +10251,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $$("button.ic[aria-label],#zm button").forEach((b) => b.title = b.getAttribute("aria-label"));
     render();
   }
-  function init26() {
+  function init27() {
     try {
       language = localStorage.getItem("lumbre-lang") || ((navigator.language || "es").startsWith("es") ? "es" : "en");
     } catch (e) {
@@ -10360,20 +10394,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (run.frames === FRAMES_TO_ACCEPT) run.accept();
     }
   }
-  function init27() {
-    addEventListener("message", onSandboxMessage);
-  }
-
-  // src/ui/cursor.js
   function init28() {
-    const ring = $("#ring");
-    addEventListener("pointermove", ({ clientX, clientY }) => {
-      ring.hidden = document.hasFocus() || !isProjectorOpen();
-      ring.style.transform = `translate(${clientX}px, ${clientY}px)`;
-    });
-    const hide = () => ring.hidden = true;
-    addEventListener("focus", hide);
-    document.documentElement.addEventListener("pointerleave", hide);
+    addEventListener("message", onSandboxMessage);
   }
 
   // src/project/controls.js
@@ -10779,31 +10801,31 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     requestAnimationFrame(frame);
   }
   async function start() {
-    init26();
-    init19();
+    init27();
+    init20();
     init16();
     init15();
-    init27();
+    init28();
     init11();
-    init23();
+    init24();
     init29();
-    init20();
-    init18();
+    init21();
+    init19();
     init3();
     init13();
     init14();
-    init21();
-    init4();
-    init28();
-    init17();
     init22();
+    init4();
+    init17();
+    init18();
+    init23();
     init9();
     init();
     init5();
     init30();
-    init25();
+    init26();
     init31();
-    init24();
+    init25();
     init12();
     init32();
     init2();

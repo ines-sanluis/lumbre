@@ -532,8 +532,10 @@ export const EN = {
     'To move several points at once, Shift-click them, or hold Shift and drag around them.',
   'Con las flechas mueves poco a poco los puntos elegidos.':
     'The arrow keys move the chosen points little by little.',
-  'Clic para marcar. Arrastra un punto para moverlo. Intro: listo. Mayús + Intro: otra línea.':
-    'Click to mark. Drag a point to move it. Enter: done. Shift + Enter: another line.',
   'Pinta la forma que quieras iluminar. Intro: listo.':
     'Paint the shape you want to light up. Enter: done.',
+  'Clic para marcar. Clic derecho (dos dedos): otra línea. Intro: listo. Arrastra un punto para moverlo.':
+    'Click to mark. Right click (two fingers): another line. Enter: done. Drag a point to move it.',
+  'Clic derecho, o Mayúsculas + Intro': 'Right click, or Shift + Enter',
+  Intro: 'Enter',
 };
