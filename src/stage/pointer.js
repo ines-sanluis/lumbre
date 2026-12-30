@@ -8,7 +8,7 @@ import { loupeCanvas, overlaySvg } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { addEffect, resizeEffectCanvas } from '../layers/content.js';
+import { resizeEffectCanvas } from '../layers/content.js';
 import { groupMembers, isLocked, isShown, selectGroup, selectedLayers } from '../layers/groups.js';
 import { coversCanvas } from '../layers/kinds.js';
 import { UNIT_SQUARE, layerOutline } from '../layers/mesh.js';
@@ -24,6 +24,9 @@ import { homography } from '../math/linear.js';
 import { scheduleSave } from '../project/storage.js';
 import { brushRadius } from '../tools/brush.js';
 import { onLinesPointerDown } from '../tools/lines.js';
+import { addStroke } from '../tools/freehand.js';
+import { toast } from '../core/toast.js';
+import { tr } from '../i18n/index.js';
 import { addShapeZone, shapeBox } from '../tools/shapes.js';
 import { moveHandle, warpHandles, warpTarget } from '../tools/warp.js';
 import { closeArea } from '../tools/zones.js';
@@ -182,7 +185,10 @@ function pressOnLayers(event, point) {
 
 /** Decides what a press does. Tools go first. */
 function press(event) {
-  if (state.step === 'projector') return false;
+  if (state.step === 'projector') {
+    if (event.view !== window) toast(tr('Para dibujar en la pared, pasa a Añadir.'), 5000);
+    return false;
+  }
   const point = eventToCanvas(event);
   if (state.shapeTool) {
     runtime.drag = { kind: 'shape', from: point, to: point };
@@ -299,9 +305,10 @@ const DRAG_ENDS = {
     addShapeZone(shape, box);
   },
   freehand() {
-    const path = state.freehandPath;
-    state.freehandPath = null;
-    if (path.length > 3) addEffect('trazo', { path, color: '#ffc845' });
+    const stroke = state.freehandPath;
+    // The tool goes on: a drawing is usually more than one stroke.
+    state.freehandPath = [];
+    if (stroke.length > 1) addStroke(stroke);
   },
 };
 

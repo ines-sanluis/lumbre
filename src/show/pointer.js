@@ -2,6 +2,7 @@
  * Light that follows the mouse, to point things out on the wall.
  */
 import { $, pointerCanvas, stageEl } from '../core/dom.js';
+import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
@@ -95,8 +96,9 @@ export function drawPointer(ctx, P, r, col, sty) {
 export function drawPointerOnStage() {
   const w = stageEl.clientWidth,
     h = stageEl.clientHeight,
-    on = state.pointer.on && trail.T.length;
-  if (!on) {
+    on = state.pointer.on && trail.T.length,
+    onWall = ['add', 'fit'].includes(state.step) && runtime.projectorAt;
+  if (!on && !onWall) {
     if (pointerCanvas.width !== 1) {
       pointerCanvas.width = pointerCanvas.height = 1;
     }
@@ -108,7 +110,24 @@ export function drawPointerOnStage() {
   }
   const ctx = pointerCanvas.getContext('2d');
   ctx.clearRect(0, 0, w, h);
-  if (trail.src !== 'foto') return;
+  if (onWall) {
+    // Where the mouse is on the wall.
+    const [x, y] = canvasToStage(...onWall);
+    for (const [color, width] of [
+      ['#000', 5],
+      ['#ffc845', 2],
+    ]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x - 12, y);
+      ctx.lineTo(x + 12, y);
+      ctx.moveTo(x, y - 12);
+      ctx.lineTo(x, y + 12);
+      ctx.stroke();
+    }
+  }
+  if (!on || trail.src !== 'foto') return;
   drawPointer(
     ctx,
     trail.T.map((p) => [...canvasToStage(p[0], p[1]), p[2]]),

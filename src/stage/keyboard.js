@@ -81,7 +81,7 @@ export function onKeyDown(event) {
     }
     return;
   }
-  if (k === 'escape' && state.freehandPath) {
+  if ((k === 'escape' || k === 'enter') && state.freehandPath) {
     state.freehandPath = null;
     return render();
   }

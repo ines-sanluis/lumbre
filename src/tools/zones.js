@@ -1,6 +1,7 @@
 /**
  * Free corners, freehand lines and blocked areas.
  */
+import { setFreehand } from './freehand.js';
 import { $ } from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { state } from '../core/state.js';
@@ -96,7 +97,7 @@ export function addZoneFromPoints(p) {
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
   $('#pen').onclick = () => {
-    state.freehandPath = state.freehandPath ? null : [];
+    setFreehand(!state.freehandPath);
     state.areaPoints = null;
     render();
   };

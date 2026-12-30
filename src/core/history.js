@@ -119,7 +119,9 @@ export function travel(from, to) {
       : state.layers.findIndex((layer) => layer.id === data.s);
   state.selectedGroup = state.selectedLayer < 0 ? kg : null;
   state.warpHandle = -1;
-  state.areaPoints = state.freehandPath = null;
+  state.areaPoints = null;
+  // Undoing a stroke does not leave the tool.
+  if (state.freehandPath) state.freehandPath = [];
   state.maskVersion++;
   if (document.activeElement && document.activeElement !== document.body)
     document.activeElement.blur();

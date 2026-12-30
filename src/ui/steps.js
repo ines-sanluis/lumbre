@@ -101,6 +101,11 @@ export function renderSteps() {
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
+  $('#edraw').onclick = () => $('#pen').click();
+  $('#eclose').onclick = () => {
+    runtime.welcomed = true;
+    render();
+  };
   $$('#nav button').forEach((b, i) => (b.onclick = () => setStep(STEPS[i])));
   $('#next').onclick = () => setStep(STEPS[STEPS.indexOf(state.step) + 1]);
   for (const [id, tab] of [

@@ -51,7 +51,9 @@ export function renderWorkspace() {
   renderLibrary();
   const busy =
     state.shapeTool || state.lineTool || state.brush || state.freehandPath || state.areaPoints;
-  $('#empty').hidden = !!state.layers.length || !!busy || state.step !== 'add';
+  // Once something is under way, it does not come back to get in the way.
+  if (busy || state.layers.length || runtime.projectorMouse) runtime.welcomed = true;
+  $('#empty').hidden = runtime.welcomed || state.step !== 'add';
   $('#lhint').hidden = state.layers.length && !state.live;
   $('#lhint').textContent = state.layers.length
     ? tr('Elige una zona y cambia su vídeo con la biblioteca o con las flechas del teclado.')
@@ -289,7 +291,10 @@ function hintText() {
   if (state.lineTool)
     return tr('Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.');
   if (state.brush) return tr('Pinta la forma que quieras iluminar.');
-  if (state.freehandPath) return tr('Mantén pulsado y dibuja.');
+  if (state.freehandPath)
+    return tr(
+      'Mantén pulsado y dibuja, aquí o en la pared, todos los trazos que quieras. Intro para terminar.',
+    );
   if (state.areaPoints)
     return state.drawingZone
       ? tr('Haz clic en las esquinas de la zona. Ciérrala en el primer punto o con Intro.')
@@ -302,7 +307,10 @@ function hintText() {
   if (state.warping) return warpHint();
   if (state.editInside && singleLayer())
     return tr('Arrastra para mover el contenido dentro de la zona. Rueda: zoom.');
-  if (!state.layers.length) return tr('Este rectángulo es la pantalla del proyector.');
+  if (!state.layers.length)
+    return isProjectorOpen()
+      ? tr('Elige una herramienta y úsala aquí o directamente en la pared.')
+      : tr('Este rectángulo es la pantalla del proyector.');
   if (state.layers[state.selectedLayer]?.kind === 'vacia')
     return tr('La zona está vacía: elige en la biblioteca con qué rellenarla.');
   return tr('Arrastra para mover. Esquinas: tamaño. Para encajarlo en la pared, pasa a Ajustar.');

@@ -377,13 +377,20 @@ export async function openProjector() {
   };
   connectSurface(svg);
   svg.addEventListener('pointermove', (event) => {
+    // On macOS, the first click on a window behind only brings it to the front.
+    if (!d.hasFocus()) me.focus();
+    if (!runtime.projectorMouse && !runtime.welcomed && state.step === 'add') {
+      runtime.projectorMouse = [0, 0];
+      render();
+    }
     const { x, y, w, h } = canvasRect(me),
       at = [event.clientX - x, event.clientY - y];
     runtime.projectorMouse = at;
+    runtime.projectorAt = [(at[0] / w) * state.canvasWidth, (at[1] / h) * state.canvasHeight];
     movePointer('proy', at[0] / w, at[1] / h);
   });
   svg.addEventListener('pointerleave', () => {
-    runtime.projectorMouse = null;
+    runtime.projectorMouse = runtime.projectorAt = null;
     hidePointer('proy');
   });
   me.addEventListener('message', ({ source, data }) => {
@@ -418,7 +425,8 @@ export async function openProjector() {
     clearInterval(watch);
     if (runtime.projectorWindow !== me) return;
     runtime.projectorWindow = runtime.projectorRenderer = null;
-    runtime.projectorOverlay = runtime.projectorSvg = runtime.projectorMouse = null;
+    runtime.projectorOverlay = runtime.projectorSvg = null;
+    runtime.projectorMouse = runtime.projectorAt = null;
     state.wall = 'show';
     render();
   }, 300);

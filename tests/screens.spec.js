@@ -166,3 +166,48 @@ test('sizes on the way to full screen do not shrink what is projected', async ()
   const [after] = await layers(page);
   expect(after.quad[1][0] - after.quad[0][0]).toBeCloseTo(before.quad[1][0] - before.quad[0][0], 3);
 });
+
+test('draws on the wall, stroke after stroke, and it lands in the same place', async () => {
+  await openWindow();
+  await setBounds(projector, { left: 1600, top: 100, width: 1200, height: 800 });
+  await page.click('#pfull');
+  await expect(projector.locator('#i')).toBeHidden();
+  // The canvas takes the shape of the screen a moment after filling it.
+  const aspect = await projector.evaluate(() => innerWidth / innerHeight);
+  await expect.poll(async () => (await canvas())[0] / 1080).toBeCloseTo(aspect, 2);
+  await page.click('#next');
+  await expect(page.locator('#empty')).toBeVisible();
+  await page.click('#pen');
+  await expect(page.locator('#empty')).toBeHidden();
+  const box = await projector.locator('#s').boundingBox(),
+    stroke = async (from, to) => {
+      await projector.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1]);
+      await projector.mouse.down();
+      await projector.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], {
+        steps: 6,
+      });
+      await projector.mouse.up();
+    };
+  await stroke([0.2, 0.2], [0.4, 0.3]);
+  await stroke([0.6, 0.6], [0.8, 0.5]);
+  const drawings = await layers(page);
+  expect(drawings).toHaveLength(1);
+  const { lines } = drawings[0],
+    [width, height] = await canvas();
+  expect(lines).toHaveLength(2);
+  expect(lines[0].n[0][0] / width).toBeCloseTo(0.2, 2);
+  expect(lines[1].n.at(-1)[0] / width).toBeCloseTo(0.8, 2);
+  expect(lines[1].n.at(-1)[1] / height).toBeCloseTo(0.5, 2);
+  // Undo takes one stroke, and the tool goes on.
+  await projector.keyboard.press('Control+z');
+  expect((await layers(page))[0].lines).toHaveLength(1);
+  await stroke([0.5, 0.2], [0.5, 0.7]);
+  expect((await layers(page))[0].lines).toHaveLength(2);
+  await projector.keyboard.press('Enter');
+  await expect(page.locator('#tsel')).toHaveClass(/on/);
+  // The card does not come back, even with nothing left.
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  expect(await layers(page)).toHaveLength(0);
+  await expect(page.locator('#empty')).toBeHidden();
+});

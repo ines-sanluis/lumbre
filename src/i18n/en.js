@@ -289,8 +289,6 @@ export const EN = {
   'Curva suave': 'Smooth curve',
   Enderezar: 'Straighten',
   'Abrir proyector': 'Open projector',
-  'También puedes elegir un efecto de la biblioteca o dibujar con las herramientas.':
-    'You can also pick an effect from the library or draw with the tools.',
   'Enviar a Claude una imagen del lienzo para que sepa dónde está cada cosa':
     'Send Claude a picture of the canvas so it knows where everything is',
   'Mueve, gira o cambia de tamaño todo el grupo. Doble clic en una capa para tocar solo esa.':
@@ -324,7 +322,6 @@ export const EN = {
   'Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.':
     'Drag to draw the shape. Hold Shift to keep its proportions.',
   'Pinta la forma que quieras iluminar.': 'Paint the shape you want to light up.',
-  'Mantén pulsado y dibuja.': 'Hold down and draw.',
   'Así se ve en la pared.': 'This is how it looks on the wall.',
   'Este rectángulo es la pantalla del proyector.': "This rectangle is the projector's screen.",
   'Luces de colores': 'Colored lights',
@@ -520,4 +517,14 @@ export const EN = {
   'Queda una barra arriba en la pared': 'There is a bar at the top of the wall',
   'Pasa si usas el botón verde de la ventana. Pulsa «Pantalla completa» en el paso 1. Si la que sale es la barra de menús de Mac, aparta el ratón del borde de arriba. Si no se va, en Ajustes del Sistema busca «barra de menús» y elige que se oculte a pantalla completa.':
     'It happens with the green button of the window. Press “Full screen” in step 1. If it is the menu bar of the Mac, move the mouse away from the top edge. If it stays, search for “menu bar” in System Settings and choose to hide it in full screen.',
+  'Dibujo a mano': 'Freehand drawing',
+  'Mantén pulsado y dibuja, aquí o en la pared, todos los trazos que quieras. Intro para terminar.':
+    'Hold and draw, here or on the wall, as many strokes as you want. Enter to finish.',
+  'Elige una herramienta y úsala aquí o directamente en la pared.':
+    'Choose a tool and use it here or directly on the wall.',
+  'Dibujar a mano': 'Draw freehand',
+  'Empezar en blanco': 'Start blank',
+  'Con el proyector abierto, puedes dibujar aquí o llevar el ratón a la pared y hacerlo allí.':
+    'With the projector open, you can draw here or take the mouse to the wall and do it there.',
+  'Para dibujar en la pared, pasa a Añadir.': 'To draw on the wall, go to Add.',
 };

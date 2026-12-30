@@ -43,6 +43,7 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Drawings in order**: the layers of a group can be drawn one after another.
 - **Only the light**: hold `H` to hide the handles on the wall and check the fit.
 - **Stays awake**: the computer does not go to sleep while you project.
+- **Draw on the wall**: choose a tool on the computer and use the mouse on the projection. Everything lands in the same place on both screens.
 - **Times**: decide when each layer appears and leaves, and see it on a timeline in the show.
 - **Names of your own** for uploads, layers and groups: double-click a layer to rename it.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.

@@ -21,6 +21,10 @@ export const runtime = {
   fitted: false,
   /** Next id for layers, media and groups. */
   nextId: 1,
+  /** Where the mouse is on the wall, on the canvas, or null. */
+  projectorAt: null,
+  /** True when the card of an empty project is no longer needed. */
+  welcomed: false,
   /** True while the handles are hidden to see only the light. */
   peek: false,
   /** What is being dragged on the stage, or null. */

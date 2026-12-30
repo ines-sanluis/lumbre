@@ -1776,7 +1776,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.2.0</small></h1>
+      <h1>Lumbre <small>1.3.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -2066,7 +2066,14 @@ body.timed #stage {
                 (JSON)</label
               >
             </div>
-            <p>También puedes elegir un efecto de la biblioteca o dibujar con las herramientas.</p>
+            <div class="row">
+              <button id="edraw">Dibujar a mano</button
+              ><button id="eclose">Empezar en blanco</button>
+            </div>
+            <p>
+              Con el proyector abierto, puedes dibujar aquí o llevar el ratón a la pared y hacerlo
+              allí.
+            </p>
           </div>
         </div>
       </div>
@@ -2479,6 +2486,10 @@ body.timed #stage {
     fitted: false,
     /** Next id for layers, media and groups. */
     nextId: 1,
+    /** Where the mouse is on the wall, on the canvas, or null. */
+    projectorAt: null,
+    /** True when the card of an empty project is no longer needed. */
+    welcomed: false,
     /** True while the handles are hidden to see only the light. */
     peek: false,
     /** What is being dragged on the stage, or null. */
@@ -2775,7 +2786,6 @@ body.timed #stage {
     "Curva suave": "Smooth curve",
     Enderezar: "Straighten",
     "Abrir proyector": "Open projector",
-    "Tambi\xE9n puedes elegir un efecto de la biblioteca o dibujar con las herramientas.": "You can also pick an effect from the library or draw with the tools.",
     "Enviar a Claude una imagen del lienzo para que sepa d\xF3nde est\xE1 cada cosa": "Send Claude a picture of the canvas so it knows where everything is",
     "Mueve, gira o cambia de tama\xF1o todo el grupo. Doble clic en una capa para tocar solo esa.": "Move, rotate or resize the whole group. Double-click a layer to work on just that one.",
     "Ocupar toda la pantalla": "Fill the whole screen",
@@ -2799,7 +2809,6 @@ body.timed #stage {
     "Aqu\xED aparecer\xE1 todo lo que a\xF1adas. Lo de arriba tapa lo de abajo.": "Everything you add will appear here. Layers on top cover the ones below.",
     "Arrastra para dibujar la forma. Con May\xFAsculas, sale proporcionada.": "Drag to draw the shape. Hold Shift to keep its proportions.",
     "Pinta la forma que quieras iluminar.": "Paint the shape you want to light up.",
-    "Mant\xE9n pulsado y dibuja.": "Hold down and draw.",
     "As\xED se ve en la pared.": "This is how it looks on the wall.",
     "Este rect\xE1ngulo es la pantalla del proyector.": "This rectangle is the projector's screen.",
     "Luces de colores": "Colored lights",
@@ -2953,7 +2962,14 @@ body.timed #stage {
     "El proyector funciona, pero la ventana de Lumbre sigue en tu ordenador. Pulsa \xABLlevarla al proyector\xBB, o arr\xE1strala hasta que salga por ese lado, y luego \xABPantalla completa\xBB.": "The projector works, but the Lumbre window is still on your computer. Press \u201CTake it to the projector\u201D, or drag it out on that side, and then \u201CFull screen\u201D.",
     "Falta la pantalla completa: ve al paso 1 y pulsa el bot\xF3n, o la tecla F. Si se cortan los bordes, busca \xABoverscan\xBB en el men\xFA del proyector y ponlo a 0.": "It is not full screen: go to step 1 and press the button, or the F key. If the edges are cut off, look for \u201Coverscan\u201D in the menu of the projector and set it to 0.",
     "Queda una barra arriba en la pared": "There is a bar at the top of the wall",
-    "Pasa si usas el bot\xF3n verde de la ventana. Pulsa \xABPantalla completa\xBB en el paso 1. Si la que sale es la barra de men\xFAs de Mac, aparta el rat\xF3n del borde de arriba. Si no se va, en Ajustes del Sistema busca \xABbarra de men\xFAs\xBB y elige que se oculte a pantalla completa.": "It happens with the green button of the window. Press \u201CFull screen\u201D in step 1. If it is the menu bar of the Mac, move the mouse away from the top edge. If it stays, search for \u201Cmenu bar\u201D in System Settings and choose to hide it in full screen."
+    "Pasa si usas el bot\xF3n verde de la ventana. Pulsa \xABPantalla completa\xBB en el paso 1. Si la que sale es la barra de men\xFAs de Mac, aparta el rat\xF3n del borde de arriba. Si no se va, en Ajustes del Sistema busca \xABbarra de men\xFAs\xBB y elige que se oculte a pantalla completa.": "It happens with the green button of the window. Press \u201CFull screen\u201D in step 1. If it is the menu bar of the Mac, move the mouse away from the top edge. If it stays, search for \u201Cmenu bar\u201D in System Settings and choose to hide it in full screen.",
+    "Dibujo a mano": "Freehand drawing",
+    "Mant\xE9n pulsado y dibuja, aqu\xED o en la pared, todos los trazos que quieras. Intro para terminar.": "Hold and draw, here or on the wall, as many strokes as you want. Enter to finish.",
+    "Elige una herramienta y \xFAsala aqu\xED o directamente en la pared.": "Choose a tool and use it here or directly on the wall.",
+    "Dibujar a mano": "Draw freehand",
+    "Empezar en blanco": "Start blank",
+    "Con el proyector abierto, puedes dibujar aqu\xED o llevar el rat\xF3n a la pared y hacerlo all\xED.": "With the projector open, you can draw here or take the mouse to the wall and do it there.",
+    "Para dibujar en la pared, pasa a A\xF1adir.": "To draw on the wall, go to Add."
   };
 
   // src/core/state.js
@@ -4387,8 +4403,8 @@ body.timed #stage {
     ctx.restore();
   }
   function drawPointerOnStage() {
-    const w = stageEl.clientWidth, h = stageEl.clientHeight, on = state.pointer.on && trail.T.length;
-    if (!on) {
+    const w = stageEl.clientWidth, h = stageEl.clientHeight, on = state.pointer.on && trail.T.length, onWall = ["add", "fit"].includes(state.step) && runtime.projectorAt;
+    if (!on && !onWall) {
       if (pointerCanvas.width !== 1) {
         pointerCanvas.width = pointerCanvas.height = 1;
       }
@@ -4400,7 +4416,23 @@ body.timed #stage {
     }
     const ctx = pointerCanvas.getContext("2d");
     ctx.clearRect(0, 0, w, h);
-    if (trail.src !== "foto") return;
+    if (onWall) {
+      const [x, y] = canvasToStage(...onWall);
+      for (const [color, width] of [
+        ["#000", 5],
+        ["#ffc845", 2]
+      ]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y);
+        ctx.lineTo(x + 12, y);
+        ctx.moveTo(x, y - 12);
+        ctx.lineTo(x, y + 12);
+        ctx.stroke();
+      }
+    }
+    if (!on || trail.src !== "foto") return;
     drawPointer(
       ctx,
       trail.T.map((p) => [...canvasToStage(p[0], p[1]), p[2]]),
@@ -4673,6 +4705,57 @@ body.timed #stage {
     };
   }
 
+  // src/lines/simplify.js
+  function distanceToSegment([x, y], [ax, ay], [bx, by]) {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+  }
+  function simplifyStroke(points, tolerance) {
+    if (points.length < 3) return points;
+    const first = points[0], last = points.at(-1);
+    let far = 0, at = 0;
+    for (let i = 1; i < points.length - 1; i++) {
+      const d = distanceToSegment(points[i], first, last);
+      if (d > far) [far, at] = [d, i];
+    }
+    if (far <= tolerance) return [first, last];
+    return [
+      ...simplifyStroke(points.slice(0, at + 1), tolerance).slice(0, -1),
+      ...simplifyStroke(points.slice(at), tolerance)
+    ];
+  }
+
+  // src/tools/freehand.js
+  var TOLERANCE = 1.5;
+  var drawing = null;
+  function setFreehand(on) {
+    state.freehandPath = on ? [] : null;
+    drawing = null;
+  }
+  function addStroke(points) {
+    const line = {
+      n: simplifyStroke(points, TOLERANCE).map((p) => p.map((v) => +v.toFixed(1))),
+      c: false
+    };
+    recordUndo();
+    if (drawing && state.layers.includes(drawing)) {
+      drawing.lines = [...drawing.lines, line];
+      return;
+    }
+    drawing = addLayer(
+      { id: null, kind: "trazo" },
+      {
+        lines: [line],
+        join: "curva",
+        style: "fija",
+        lineWidth: 35e-4,
+        color: "#ffc845",
+        quad: rectQuad(0, 0, state.canvasWidth, state.canvasHeight),
+        name: tr("Dibujo a mano")
+      }
+    );
+  }
+
   // src/tools/zones.js
   function closeArea() {
     if (state.drawingZone) {
@@ -4737,7 +4820,7 @@ body.timed #stage {
   }
   function init6() {
     $("#pen").onclick = () => {
-      state.freehandPath = state.freehandPath ? null : [];
+      setFreehand(!state.freehandPath);
       state.areaPoints = null;
       render();
     };
@@ -5942,6 +6025,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       }[next];
   }
   function init13() {
+    $("#edraw").onclick = () => $("#pen").click();
+    $("#eclose").onclick = () => {
+      runtime.welcomed = true;
+      render();
+    };
     $$("#nav button").forEach((b, i) => b.onclick = () => setStep(STEPS[i]));
     $("#next").onclick = () => setStep(STEPS[STEPS.indexOf(state.step) + 1]);
     for (const [id, tab] of [
@@ -6224,7 +6312,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       }
       return;
     }
-    if (k === "escape" && state.freehandPath) {
+    if ((k === "escape" || k === "enter") && state.freehandPath) {
       state.freehandPath = null;
       return render();
     }
@@ -6419,7 +6507,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return true;
   }
   function press(event) {
-    if (state.step === "projector") return false;
+    if (state.step === "projector") {
+      if (event.view !== window) toast(tr("Para dibujar en la pared, pasa a A\xF1adir."), 5e3);
+      return false;
+    }
     const point = eventToCanvas(event);
     if (state.shapeTool) {
       runtime.drag = { kind: "shape", from: point, to: point };
@@ -6517,9 +6608,9 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       addShapeZone(shape, box);
     },
     freehand() {
-      const path = state.freehandPath;
-      state.freehandPath = null;
-      if (path.length > 3) addEffect("trazo", { path, color: "#ffc845" });
+      const stroke = state.freehandPath;
+      state.freehandPath = [];
+      if (stroke.length > 1) addStroke(stroke);
     }
   };
   function onPointerUp() {
@@ -6836,12 +6927,18 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     };
     connectSurface(svg);
     svg.addEventListener("pointermove", (event) => {
+      if (!d.hasFocus()) me.focus();
+      if (!runtime.projectorMouse && !runtime.welcomed && state.step === "add") {
+        runtime.projectorMouse = [0, 0];
+        render();
+      }
       const { x, y, w, h } = canvasRect(me), at = [event.clientX - x, event.clientY - y];
       runtime.projectorMouse = at;
+      runtime.projectorAt = [at[0] / w * state.canvasWidth, at[1] / h * state.canvasHeight];
       movePointer("proy", at[0] / w, at[1] / h);
     });
     svg.addEventListener("pointerleave", () => {
-      runtime.projectorMouse = null;
+      runtime.projectorMouse = runtime.projectorAt = null;
       hidePointer("proy");
     });
     me.addEventListener("message", ({ source, data }) => {
@@ -6875,7 +6972,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       clearInterval(watch);
       if (runtime.projectorWindow !== me) return;
       runtime.projectorWindow = runtime.projectorRenderer = null;
-      runtime.projectorOverlay = runtime.projectorSvg = runtime.projectorMouse = null;
+      runtime.projectorOverlay = runtime.projectorSvg = null;
+      runtime.projectorMouse = runtime.projectorAt = null;
       state.wall = "show";
       render();
     }, 300);
@@ -8433,16 +8531,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     }
     return layer;
   }
-  var addEffect = (kind, o = {}, q) => {
-    if (!q && !isRestoring) recordUndo();
-    return addLayer(
-      kind === "trazo" ? {
-        id: null,
-        kind
-      } : mediaById("fx:" + kind),
-      o
-    );
-  };
   function replaceContent(layer, media) {
     if (!layer || layer.lock || layer.kind === "trazo") return false;
     if (layer.mediaId === media.id) return true;
@@ -8568,7 +8656,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     state.selectedLayer = kg && state.groups.some((g) => g.id === kg) ? -1 : state.layers.findIndex((layer) => layer.id === data.s);
     state.selectedGroup = state.selectedLayer < 0 ? kg : null;
     state.warpHandle = -1;
-    state.areaPoints = state.freehandPath = null;
+    state.areaPoints = null;
+    if (state.freehandPath) state.freehandPath = [];
     state.maskVersion++;
     if (document.activeElement && document.activeElement !== document.body)
       document.activeElement.blur();
@@ -9623,7 +9712,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   function renderWorkspace() {
     renderLibrary();
     const busy = state.shapeTool || state.lineTool || state.brush || state.freehandPath || state.areaPoints;
-    $("#empty").hidden = !!state.layers.length || !!busy || state.step !== "add";
+    if (busy || state.layers.length || runtime.projectorMouse) runtime.welcomed = true;
+    $("#empty").hidden = runtime.welcomed || state.step !== "add";
     $("#lhint").hidden = state.layers.length && !state.live;
     $("#lhint").textContent = state.layers.length ? tr("Elige una zona y cambia su v\xEDdeo con la biblioteca o con las flechas del teclado.") : tr("Aqu\xED aparecer\xE1 todo lo que a\xF1adas. Lo de arriba tapa lo de abajo.");
     if (!runtime.isDraggingRow) renderLayerList(state.live);
@@ -9811,7 +9901,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.lineTool)
       return tr("Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.");
     if (state.brush) return tr("Pinta la forma que quieras iluminar.");
-    if (state.freehandPath) return tr("Mant\xE9n pulsado y dibuja.");
+    if (state.freehandPath)
+      return tr(
+        "Mant\xE9n pulsado y dibuja, aqu\xED o en la pared, todos los trazos que quieras. Intro para terminar."
+      );
     if (state.areaPoints)
       return state.drawingZone ? tr("Haz clic en las esquinas de la zona. Ci\xE9rrala en el primer punto o con Intro.") : tr("Haz clic en las esquinas de la zona y ci\xE9rrala en el primer punto.");
     if (state.step === "projector")
@@ -9820,7 +9913,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.warping) return warpHint();
     if (state.editInside && singleLayer())
       return tr("Arrastra para mover el contenido dentro de la zona. Rueda: zoom.");
-    if (!state.layers.length) return tr("Este rect\xE1ngulo es la pantalla del proyector.");
+    if (!state.layers.length)
+      return isProjectorOpen() ? tr("Elige una herramienta y \xFAsala aqu\xED o directamente en la pared.") : tr("Este rect\xE1ngulo es la pantalla del proyector.");
     if (state.layers[state.selectedLayer]?.kind === "vacia")
       return tr("La zona est\xE1 vac\xEDa: elige en la biblioteca con qu\xE9 rellenarla.");
     return tr("Arrastra para mover. Esquinas: tama\xF1o. Para encajarlo en la pared, pasa a Ajustar.");
