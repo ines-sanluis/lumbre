@@ -30,6 +30,7 @@ import { tr } from '../i18n/index.js';
 import { addShapeZone, shapeBox } from '../tools/shapes.js';
 import { moveHandle, warpHandles, warpTarget } from '../tools/warp.js';
 import { closeArea } from '../tools/zones.js';
+import { pressedElement } from '../projector/placement.js';
 import { render } from '../ui/render.js';
 import { renderOverlay, showLoupe } from './overlay.js';
 import { eventToCanvas, view } from './view.js';
@@ -115,7 +116,8 @@ function toggleInSelection(index, wholeGroup) {
 
 /** With the Move tool or in the Fit step. */
 function pressOnLayers(event, point) {
-  const { c: corner, e: side, r: rotate } = event.target.dataset;
+  const pressed = pressedElement(event).dataset,
+    { c: corner, e: side, r: rotate } = pressed;
   const onHandle = corner != null || side != null || rotate;
   const single = singleLayer();
   const current = state.layers[state.selectedLayer];
@@ -131,8 +133,8 @@ function pressOnLayers(event, point) {
     };
     return true;
   }
-  if (event.target.dataset.w != null) {
-    const handle = +event.target.dataset.w,
+  if (pressed.w != null) {
+    const handle = +pressed.w,
       from = warpHandles(warpTarget())[handle];
     recordUndo();
     state.warpHandle = handle;

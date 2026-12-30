@@ -688,6 +688,48 @@ test('turns the view of the computer without changing the wall', async ({ page, 
   expect(errors).toEqual([]);
 });
 
+test('with the view turned, the mouse on the wall goes where the view shows', async ({
+  page,
+  context,
+}) => {
+  const errors = await openApp(page);
+  const projector = await openProjector(page, context, 1600, 900);
+  await openStep(page, 'add');
+  await page.click('#trnv');
+  await page.click('#trnv');
+  await page.click('#pen');
+  // Up and to the left, from the middle.
+  await projector.mouse.move(800, 450);
+  await projector.mouse.down();
+  await projector.mouse.move(600, 350, { steps: 4 });
+  await projector.mouse.move(400, 225, { steps: 4 });
+  await projector.mouse.up();
+  await page.keyboard.press('Enter');
+  const [{ lines }] = await layers(page),
+    end = lines[0].n.at(-1);
+  expect(end[0] / 1920).toBeCloseTo(0.75, 2);
+  expect(end[1] / 1080).toBeCloseTo(0.75, 2);
+  // In the turned view that is also up and to the left.
+  const seen = await page.evaluate(([x, y]) => {
+    const box = document.querySelector('#gl').getBoundingClientRect();
+    return [box.right - (x / 1920) * box.width, box.bottom - (y / 1080) * box.height].map(
+      (v, i) => v < (i ? box.top + box.height / 2 : box.left + box.width / 2),
+    );
+  }, end);
+  expect(seen).toEqual([true, true]);
+  // Handles are taken where the cross is.
+  const before = (await layers(page))[0].quad;
+  const corner = await projector.locator('#s [data-c="2"]').boundingBox(),
+    at = [1600 - corner.x - corner.width / 2, 900 - corner.y - corner.height / 2];
+  await projector.mouse.move(...at);
+  await projector.mouse.down();
+  await projector.mouse.move(at[0] - 80, at[1] - 45, { steps: 4 });
+  await projector.mouse.up();
+  const after = (await layers(page))[0].quad;
+  expect(after[2][0]).toBeGreaterThan(before[2][0] + 20);
+  expect(errors).toEqual([]);
+});
+
 test('opens projects of version 1.6 with the projector upside down', async ({ page }) => {
   await openApp(page);
   await page.click('#nodes');

@@ -143,8 +143,22 @@ export function canvasRect(win = runtime.projectorWindow) {
   return { x: (W - w) / 2, y: (H - h) / 2, w, h };
 }
 
-/** Where an event of the projector window is on the canvas, from 0 to 1. */
+/**
+ * Where an event of the projector window is on the canvas, from 0 to 1. With the view of
+ * the computer turned, the hand has to go where the eyes see it go: moving up always moves
+ * up in that view.
+ */
 export function wallPosition(event) {
   const { x, y, w, h } = canvasRect(event.view);
-  return [(event.clientX - x) / w, (event.clientY - y) / h];
+  let at = [(event.clientX - x) / w, (event.clientY - y) / h];
+  for (let i = 0; i < state.viewTurn; i++) at = [at[1], 1 - at[0]];
+  return at;
+}
+
+/** Element under the cross, which is not under the system cursor if the view is turned. */
+export function pressedElement(event) {
+  if (!event.view || event.view === window || !state.viewTurn) return event.target;
+  const { x, y, w, h } = canvasRect(event.view),
+    [u, v] = wallPosition(event);
+  return event.view.document.elementFromPoint(x + u * w, y + v * h) ?? event.target;
 }

@@ -1779,7 +1779,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.7.0</small></h1>
+      <h1>Lumbre <small>1.7.1</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -3074,6 +3074,84 @@ body.timed #stage {
     toastTimer = setTimeout(() => t.hidden = true, ms);
   }
 
+  // src/projector/placement.js
+  var details = null;
+  var windowed = false;
+  var setWindowed = (value) => windowed = value;
+  var isProjectorOpen = () => !!runtime.projectorWindow && !runtime.projectorWindow.closed;
+  function isOnThisScreen() {
+    const a = window.screen, b = runtime.projectorWindow.screen;
+    return a.isExtended === true && a.availLeft === b.availLeft && a.availTop === b.availTop && a.width === b.width && a.height === b.height;
+  }
+  var isFullscreen = () => !!runtime.projectorWindow.document.fullscreenElement;
+  function fillsScreen() {
+    const w = runtime.projectorWindow;
+    return isFullscreen() || w.outerWidth >= w.screen.width - 2 && w.innerHeight / w.innerWidth >= w.screen.height / w.screen.width * 0.9 && w.outerHeight >= w.screen.height * 0.9;
+  }
+  var hasBar = () => runtime.projectorWindow.innerHeight < runtime.projectorWindow.screen.height - 4;
+  function placement() {
+    if (!isProjectorOpen()) return "closed";
+    const here = isOnThisScreen();
+    if (windowed) return fillsScreen() ? "ready" : "window";
+    if (!here && fillsScreen()) return isFullscreen() || !hasBar() ? "ready" : "bar";
+    if (here && isFullscreen()) return "wrong";
+    return here && !otherScreen() ? "drag" : "click";
+  }
+  var isProjectorReady = () => placement() === "ready";
+  var otherScreen = () => details?.screens.find((screen) => screen !== details.currentScreen);
+  function windowFeatures() {
+    const other = otherScreen();
+    return other ? `popup,left=${other.availLeft},top=${other.availTop},width=${other.availWidth},height=${other.availHeight}` : `popup,left=${window.screenX + 260},top=${window.screenY + 240},width=960,height=540`;
+  }
+  var refused = false;
+  var canAskForScreens = () => !details && !refused && "getScreenDetails" in window && window.screen.isExtended;
+  async function askForScreens() {
+    if (!canAskForScreens()) return;
+    try {
+      details = await getScreenDetails();
+    } catch (e) {
+      refused = true;
+    }
+  }
+  function moveToProjector() {
+    const other = otherScreen();
+    if (!other || !isProjectorOpen() || fillsScreen() || !isOnThisScreen()) return;
+    runtime.projectorWindow.moveTo(other.availLeft, other.availTop);
+    runtime.projectorWindow.resizeTo(other.availWidth, other.availHeight);
+  }
+  async function rememberScreens() {
+    try {
+      const { state: answer } = await navigator.permissions.query({ name: "window-management" });
+      if (answer === "granted") details = await getScreenDetails();
+    } catch (e) {
+    }
+  }
+  var canFill = () => isProjectorOpen() && (!isOnThisScreen() || !!otherScreen());
+  async function enterFullscreen() {
+    const page2 = runtime.projectorWindow.document.documentElement, other = isOnThisScreen() ? otherScreen() : null;
+    if (other)
+      try {
+        return await page2.requestFullscreen({ screen: other });
+      } catch (e) {
+      }
+    await page2.requestFullscreen();
+  }
+  function canvasRect(win = runtime.projectorWindow) {
+    const { innerWidth: W, innerHeight: H } = win, aspect = state.canvasWidth / state.canvasHeight, exact = Math.abs(W / H / aspect - 1) < 6e-3, w = exact ? W : Math.min(W, H * aspect), h = exact ? H : Math.min(H, W / aspect);
+    return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  }
+  function wallPosition(event) {
+    const { x, y, w, h } = canvasRect(event.view);
+    let at = [(event.clientX - x) / w, (event.clientY - y) / h];
+    for (let i = 0; i < state.viewTurn; i++) at = [at[1], 1 - at[0]];
+    return at;
+  }
+  function pressedElement(event) {
+    if (!event.view || event.view === window || !state.viewTurn) return event.target;
+    const { x, y, w, h } = canvasRect(event.view), [u, v] = wallPosition(event);
+    return event.view.document.elementFromPoint(x + u * w, y + v * h) ?? event.target;
+  }
+
   // src/math/linear.js
   function solveLinear(A, b) {
     const n = b.length, M = A.map((r, i) => [...r, b[i]]);
@@ -3282,7 +3360,7 @@ body.timed #stage {
     state.guide = { blob, photo, marks };
     rebuildGuide();
   }
-  function placement() {
+  function placement2() {
     const c = $("#gcv"), k = Math.min(c.width / draft.photo.width, c.height / draft.photo.height);
     return {
       k,
@@ -3295,7 +3373,7 @@ body.timed #stage {
     const c = $("#gcv"), ratio = Math.min(2, devicePixelRatio || 1);
     c.width = Math.round(c.clientWidth * ratio);
     c.height = Math.round(c.clientHeight * ratio);
-    const ctx = c.getContext("2d"), { k, x, y } = placement(), on = (p) => [p[0] * k + x, p[1] * k + y];
+    const ctx = c.getContext("2d"), { k, x, y } = placement2(), on = (p) => [p[0] * k + x, p[1] * k + y];
     ctx.drawImage(draft.photo, x, y, draft.photo.width * k, draft.photo.height * k);
     ctx.beginPath();
     draft.marks.forEach((p) => ctx.lineTo(...on(p)));
@@ -3405,7 +3483,7 @@ body.timed #stage {
   function init() {
     const canvas = $("#gcv");
     const toPhoto = (event) => {
-      const box = canvas.getBoundingClientRect(), s = canvas.width / box.width, { k, x, y } = placement();
+      const box = canvas.getBoundingClientRect(), s = canvas.width / box.width, { k, x, y } = placement2();
       return [((event.clientX - box.left) * s - x) / k, ((event.clientY - box.top) * s - y) / k];
     };
     $("#gph").onclick = openGuideDialog;
@@ -3441,7 +3519,7 @@ body.timed #stage {
       canvas.setPointerCapture(event.pointerId);
       draft.drag = best;
       draft.offset = [0, 1].map((k) => draft.marks[best][k] - p[k]);
-      if (Math.hypot(...draft.offset) * placement().k > 60) draft.offset = [0, 0];
+      if (Math.hypot(...draft.offset) * placement2().k > 60) draft.offset = [0, 0];
       canvas.onpointermove(event);
     };
     canvas.onpointermove = (event) => {
@@ -3898,77 +3976,6 @@ body.timed #stage {
       return null;
     }
   };
-
-  // src/projector/placement.js
-  var details = null;
-  var windowed = false;
-  var setWindowed = (value) => windowed = value;
-  var isProjectorOpen = () => !!runtime.projectorWindow && !runtime.projectorWindow.closed;
-  function isOnThisScreen() {
-    const a = window.screen, b = runtime.projectorWindow.screen;
-    return a.isExtended === true && a.availLeft === b.availLeft && a.availTop === b.availTop && a.width === b.width && a.height === b.height;
-  }
-  var isFullscreen = () => !!runtime.projectorWindow.document.fullscreenElement;
-  function fillsScreen() {
-    const w = runtime.projectorWindow;
-    return isFullscreen() || w.outerWidth >= w.screen.width - 2 && w.innerHeight / w.innerWidth >= w.screen.height / w.screen.width * 0.9 && w.outerHeight >= w.screen.height * 0.9;
-  }
-  var hasBar = () => runtime.projectorWindow.innerHeight < runtime.projectorWindow.screen.height - 4;
-  function placement2() {
-    if (!isProjectorOpen()) return "closed";
-    const here = isOnThisScreen();
-    if (windowed) return fillsScreen() ? "ready" : "window";
-    if (!here && fillsScreen()) return isFullscreen() || !hasBar() ? "ready" : "bar";
-    if (here && isFullscreen()) return "wrong";
-    return here && !otherScreen() ? "drag" : "click";
-  }
-  var isProjectorReady = () => placement2() === "ready";
-  var otherScreen = () => details?.screens.find((screen) => screen !== details.currentScreen);
-  function windowFeatures() {
-    const other = otherScreen();
-    return other ? `popup,left=${other.availLeft},top=${other.availTop},width=${other.availWidth},height=${other.availHeight}` : `popup,left=${window.screenX + 260},top=${window.screenY + 240},width=960,height=540`;
-  }
-  var refused = false;
-  var canAskForScreens = () => !details && !refused && "getScreenDetails" in window && window.screen.isExtended;
-  async function askForScreens() {
-    if (!canAskForScreens()) return;
-    try {
-      details = await getScreenDetails();
-    } catch (e) {
-      refused = true;
-    }
-  }
-  function moveToProjector() {
-    const other = otherScreen();
-    if (!other || !isProjectorOpen() || fillsScreen() || !isOnThisScreen()) return;
-    runtime.projectorWindow.moveTo(other.availLeft, other.availTop);
-    runtime.projectorWindow.resizeTo(other.availWidth, other.availHeight);
-  }
-  async function rememberScreens() {
-    try {
-      const { state: answer } = await navigator.permissions.query({ name: "window-management" });
-      if (answer === "granted") details = await getScreenDetails();
-    } catch (e) {
-    }
-  }
-  var canFill = () => isProjectorOpen() && (!isOnThisScreen() || !!otherScreen());
-  async function enterFullscreen() {
-    const page2 = runtime.projectorWindow.document.documentElement, other = isOnThisScreen() ? otherScreen() : null;
-    if (other)
-      try {
-        return await page2.requestFullscreen({ screen: other });
-      } catch (e) {
-      }
-    await page2.requestFullscreen();
-  }
-  function canvasRect(win = runtime.projectorWindow) {
-    const { innerWidth: W, innerHeight: H } = win, aspect = state.canvasWidth / state.canvasHeight, exact = Math.abs(W / H / aspect - 1) < 6e-3, w = exact ? W : Math.min(W, H * aspect), h = exact ? H : Math.min(H, W / aspect);
-    return { x: (W - w) / 2, y: (H - h) / 2, w, h };
-  }
-  function wallPosition(event) {
-    const { x, y, w, h } = canvasRect(event.view);
-    return [(event.clientX - x) / w, (event.clientY - y) / h];
-  }
 
   // src/render/masks.js
   function drawZoneMask(layer, n = 512) {
@@ -6526,7 +6533,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     state.selectedLayer = index;
   }
   function pressOnLayers(event, point) {
-    const { c: corner, e: side, r: rotate } = event.target.dataset;
+    const pressed = pressedElement(event).dataset, { c: corner, e: side, r: rotate } = pressed;
     const onHandle = corner != null || side != null || rotate;
     const single = singleLayer();
     const current = state.layers[state.selectedLayer];
@@ -6541,8 +6548,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       };
       return true;
     }
-    if (event.target.dataset.w != null) {
-      const handle = +event.target.dataset.w, from = warpHandles(warpTarget())[handle];
+    if (pressed.w != null) {
+      const handle = +pressed.w, from = warpHandles(warpTarget())[handle];
       recordUndo();
       state.warpHandle = handle;
       runtime.drag = { kind: "warp", handle, from, start: point };
@@ -6742,7 +6749,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   // src/projector/window.js
   var wallMode = () => state.live || runtime.peek && state.step !== "projector" ? "show" : state.step === "projector" ? "grid" : state.wall;
   function renderProjectorInfo() {
-    const chip = $("#pchip"), now = placement2(), ready = now === "ready", open = now !== "closed", hasBarLeft = ready && !!runtime.projectorWindow.document.fullscreenElement && hasBar(), { isExtended } = window.screen;
+    const chip = $("#pchip"), now = placement(), ready = now === "ready", open = now !== "closed", hasBarLeft = ready && !!runtime.projectorWindow.document.fullscreenElement && hasBar(), { isExtended } = window.screen;
     chip.classList.toggle("warn", !ready);
     chip.classList.toggle("on", ready);
     if (ready) {
@@ -6792,7 +6799,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   async function toggleFullscreen() {
     const d = runtime.projectorWindow.document;
-    if (d.fullscreenElement && placement2() !== "wrong") {
+    if (d.fullscreenElement && placement() !== "wrong") {
       runtime.wantsFullscreen = false;
       return d.exitFullscreen();
     }
@@ -6809,7 +6816,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   var isLost = (now) => now === "click" || now === "bar";
   function recoverFullscreen(event) {
-    if (runtime.wantsFullscreen && state.step !== "projector" && isLost(placement2()) && // These need the click for themselves.
+    if (runtime.wantsFullscreen && state.step !== "projector" && isLost(placement()) && // These need the click for themselves.
     !event.target.closest("label,input,select,#pchip,#pclose,#hopen"))
       fillProjector();
   }
@@ -6938,6 +6945,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     drawPointerOnWall(ctx, w, h);
     if (!state.live && !runtime.peek && wall !== "grid" && !state.pointer.on && runtime.projectorMouse)
       drawCross(ctx, runtime.projectorMouse);
+    runtime.projectorSvg.classList.toggle("turned", state.viewTurn > 0);
     copyHandles();
   }
   function renderIntro(now) {
@@ -7002,7 +7010,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const d = me.document;
     d.open();
     d.write(
-      "<!doctype html><title>" + tr("Proyector") + "</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:crosshair;touch-action:none}svg *{cursor:inherit!important}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>"
+      "<!doctype html><title>" + tr("Proyector") + '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:crosshair;touch-action:none}svg *{cursor:inherit!important}svg.turned{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%275%27 fill=%27none%27 stroke=%27%23888%27 stroke-width=%271.5%27/%3E%3C/svg%3E") 8 8,crosshair}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>'
     );
     d.close();
     runtime.projectorRenderer = new Renderer(d.getElementById("g"));
@@ -7013,12 +7021,12 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       if (event.target.tagName === "BUTTON") {
         setWindowed(true);
         runtime.wantsFullscreen = false;
-      } else if (["click", "bar"].includes(placement2())) toggleFullscreen();
+      } else if (["click", "bar"].includes(placement())) toggleFullscreen();
       onProjectorResize();
     };
     connectSurface(svg);
     svg.addEventListener("click", () => {
-      if (runtime.wantsFullscreen && isLost(placement2())) toggleFullscreen();
+      if (runtime.wantsFullscreen && isLost(placement())) toggleFullscreen();
     });
     let stillTimer;
     svg.addEventListener("pointermove", () => {
@@ -7042,7 +7050,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     });
     me.addEventListener("message", ({ source, data }) => {
       if (source !== window || data !== FILL) return;
-      if (!d.fullscreenElement || placement2() === "wrong") toggleFullscreen();
+      if (!d.fullscreenElement || placement() === "wrong") toggleFullscreen();
     });
     me.addEventListener("keydown", onKeyDown);
     me.addEventListener("keyup", onKeyUp);
@@ -7063,7 +7071,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     let last = "";
     const watch = setInterval(() => {
       if (!me.closed) {
-        const now = placement2();
+        const now = placement();
         if (now !== last) onProjectorResize();
         last = now;
         return;
@@ -7083,7 +7091,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
     $("#pfull").onclick = fillProjector;
-    $("#pchip").onclick = () => isLost(placement2()) && state.step !== "projector" ? fillProjector() : setStep("projector");
+    $("#pchip").onclick = () => isLost(placement()) && state.step !== "projector" ? fillProjector() : setStep("projector");
     addEventListener("click", recoverFullscreen);
     $("#pclose").onclick = () => runtime.projectorWindow?.close();
     window.screen.addEventListener?.("change", () => render());
@@ -7526,7 +7534,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     scheduleSave();
   }
   function startTransform(event, p, only) {
-    const box = selectionBox(), t = event.target.dataset;
+    const box = selectionBox(), t = pressedElement(event).dataset;
     if (!box || box.lock) return false;
     const m = t.c != null ? "c" : t.e != null ? "e" : t.r ? "r" : !only && pointInPolygon(p, box.quad) ? "m" : null;
     if (!m) return false;

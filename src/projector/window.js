@@ -306,6 +306,8 @@ export function drawProjector() {
     runtime.projectorMouse
   )
     drawCross(ctx, runtime.projectorMouse);
+  // The cross goes another way, so the system cursor is made less visible.
+  runtime.projectorSvg.classList.toggle('turned', state.viewTurn > 0);
   copyHandles();
 }
 
@@ -392,7 +394,7 @@ export async function openProjector() {
   d.write(
     '<!doctype html><title>' +
       tr('Proyector') +
-      '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:crosshair;touch-action:none}svg *{cursor:inherit!important}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>',
+      '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:crosshair;touch-action:none}svg *{cursor:inherit!important}svg.turned{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%275%27 fill=%27none%27 stroke=%27%23888%27 stroke-width=%271.5%27/%3E%3C/svg%3E") 8 8,crosshair}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>',
   );
   d.close();
   runtime.projectorRenderer = new Renderer(d.getElementById('g'));

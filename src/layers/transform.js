@@ -1,6 +1,7 @@
 /**
  * Moving, scaling, stretching and rotating whatever is selected.
  */
+import { pressedElement } from '../projector/placement.js';
 import { recordUndo } from '../core/history.js';
 import { runtime } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -115,7 +116,7 @@ export function transformSelection(T) {
  */
 export function startTransform(event, p, only) {
   const box = selectionBox(),
-    t = event.target.dataset;
+    t = pressedElement(event).dataset;
   if (!box || box.lock) return false;
   const m =
     t.c != null
