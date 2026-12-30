@@ -634,6 +634,53 @@ test('thickness is typed in pixels, for one drawing or for a group', async ({ pa
     await expect.poll(async () => Math.abs((await lit(y)) - 20)).toBeLessThan(4);
 });
 
+test('with the projector upside down, the wall stays and the laptop turns', async ({
+  page,
+  context,
+}) => {
+  const errors = await openApp(page);
+  const projector = await openProjector(page, context, 1600, 900);
+  await openStep(page, 'add');
+  await page.click('#nodes');
+  await clickCanvas(page, 0.1, 0.2);
+  await clickCanvas(page, 0.4, 0.2);
+  await page.click('#ndok');
+  await page.evaluate(() => (lumbre.state.layers[0].lineWidth = 0.02));
+  // The line, and the same place half a turn away.
+  const wall = () =>
+    pixels(projector, [
+      [400, 180],
+      [1200, 720],
+    ]).then((q) => q.map(([, g]) => g > 100));
+  await page.keyboard.press('Escape');
+  await expect.poll(wall).toEqual([true, false]);
+  await page.click('#wmenu summary');
+  await page.click('#trn2');
+  await expect.poll(async () => (await layers(page))[0].lines[0].n[0][0]).toBeGreaterThan(1500);
+  await expect.poll(wall).toEqual([true, false]);
+  // The mouse on the wall still draws where it is.
+  await page.click('#pen');
+  await projector.mouse.move(1100, 720);
+  await projector.mouse.down();
+  await projector.mouse.move(1300, 720, { steps: 5 });
+  await projector.mouse.up();
+  await page.evaluate(() => (lumbre.state.layers[1].lineWidth = 0.02));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tsel')).toHaveClass(/on/);
+  await page.keyboard.press('Escape');
+  await expect.poll(wall).toEqual([true, true]);
+  const [, drawn] = await layers(page);
+  expect(drawn.lines[0].n[0][0] / 1920).toBeCloseTo(1 - 1100 / 1600, 2);
+  const copy = JSON.parse(await readFile(await saveCopy(page)));
+  expect(copy.turned).toBe(true);
+  // And back.
+  await page.click('#wmenu summary');
+  await page.click('#trn2');
+  await expect.poll(async () => (await layers(page))[0].lines[0].n[0][0]).toBeLessThan(300);
+  await expect.poll(wall).toEqual([true, true]);
+  expect(errors).toEqual([]);
+});
+
 test('hides the handles on the wall while H is held', async ({ page, context }) => {
   await openApp(page);
   const projector = await openProjector(page, context, 1600, 900);

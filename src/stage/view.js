@@ -7,7 +7,7 @@ import { state } from '../core/state.js';
 import { singleLayer } from '../layers/transform.js';
 import { clamp, pointInPolygon } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
-import { canvasRect } from '../projector/placement.js';
+import { wallPosition } from '../projector/placement.js';
 import { drawGrid } from '../projector/window.js';
 import { renderOverlay } from './overlay.js';
 
@@ -100,11 +100,8 @@ export const canvasToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s
 /** Pointer event -> canvas pixels. Works in both windows. */
 export const eventToCanvas = (event) => {
   if (event.view && event.view !== window) {
-    const { x, y, w, h } = canvasRect(event.view);
-    return [
-      ((event.clientX - x) / w) * state.canvasWidth,
-      ((event.clientY - y) / h) * state.canvasHeight,
-    ];
+    const [x, y] = wallPosition(event);
+    return [x * state.canvasWidth, y * state.canvasHeight];
   }
   const bounds = stageEl.getBoundingClientRect();
   return [

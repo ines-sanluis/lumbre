@@ -82,6 +82,8 @@ export function onKeyDown(event) {
     return;
   }
   if ((k === 'escape' || k === 'enter') && state.freehandPath) {
+    // The button of the tool still has the focus, and Enter would press it again.
+    event.preventDefault();
     state.freehandPath = null;
     return render();
   }

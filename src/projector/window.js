@@ -18,6 +18,7 @@ import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 import { setStep } from '../ui/steps.js';
 import { fitCanvasTo } from './canvas.js';
+import { turnAround } from './turn.js';
 import { backLight } from './grid.js';
 import { keepAwake } from '../show/wake.js';
 import {
@@ -27,6 +28,7 @@ import {
   canvasRect,
   enterFullscreen,
   hasBar,
+  wallPosition,
   isProjectorOpen,
   isProjectorReady,
   moveToProjector,
@@ -98,6 +100,7 @@ export function renderProjectorInfo() {
   $('#pclose').hidden = !open;
   $('#pok').hidden = !ready;
   $('#gph').textContent = state.guide ? tr('Cambiar la foto') : tr('Usar una foto de la pared');
+  $('#trn').checked = $('#trn2').checked = state.turned;
   $('#wall').hidden = !open;
   $$('#wall button').forEach((b) => {
     b.classList.toggle('on', b.dataset.wall === state.wall);
@@ -113,6 +116,8 @@ export async function toggleFullscreen() {
     runtime.wantsFullscreen = false;
     return d.exitFullscreen();
   }
+  // Noted when it is asked for: the event comes later, maybe after the user has left it.
+  runtime.wantsFullscreen = true;
   try {
     await enterFullscreen();
   } catch (e) {
@@ -270,7 +275,9 @@ export function drawProjector() {
     rect = canvasRect(win),
     { w, h } = rect,
     d = win.devicePixelRatio || 1;
-  const box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px`;
+  const turn = state.turned ? 'rotate(180deg)' : '',
+    box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px;transform:${turn || 'none'}`;
+  win.document.getElementById('i').style.transform = turn;
   for (const el of [renderer.canvas, overlay, runtime.projectorSvg])
     if (el.dataset.box !== box) {
       el.dataset.box = box;
@@ -422,11 +429,11 @@ export async function openProjector() {
       runtime.projectorMouse = [0, 0];
       render();
     }
-    const { x, y, w, h } = canvasRect(me),
-      at = [event.clientX - x, event.clientY - y];
-    runtime.projectorMouse = at;
-    runtime.projectorAt = [(at[0] / w) * state.canvasWidth, (at[1] / h) * state.canvasHeight];
-    movePointer('proy', at[0] / w, at[1] / h);
+    const { w, h } = canvasRect(me),
+      [x, y] = wallPosition(event);
+    runtime.projectorMouse = [x * w, y * h];
+    runtime.projectorAt = [x * state.canvasWidth, y * state.canvasHeight];
+    movePointer('proy', x, y);
   });
   svg.addEventListener('pointerleave', () => {
     runtime.projectorMouse = runtime.projectorAt = null;
@@ -440,10 +447,7 @@ export async function openProjector() {
   me.addEventListener('keyup', onKeyUp);
   me.addEventListener('blur', () => setPeek(false));
   d.addEventListener('visibilitychange', keepAwake);
-  d.addEventListener('fullscreenchange', () => {
-    if (d.fullscreenElement) runtime.wantsFullscreen = true;
-    onProjectorResize();
-  });
+  d.addEventListener('fullscreenchange', onProjectorResize);
   me.addEventListener('resize', onProjectorResize);
   const loop = () => {
     if (me.closed || runtime.projectorWindow !== me) return;
@@ -480,6 +484,11 @@ export async function openProjector() {
 export function init() {
   rememberScreens();
   for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
+  for (const id of ['#trn', '#trn2'])
+    $(id).onchange = (event) => {
+      event.target.blur();
+      turnAround();
+    };
   $('#pfull').onclick = fillProjector;
   $('#pchip').onclick = () =>
     isLost(placement()) && state.step !== 'projector' ? fillProjector() : setStep('projector');

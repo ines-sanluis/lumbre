@@ -1776,7 +1776,7 @@ body.timed #stage {
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.5.0</small></h1>
+      <h1>Lumbre <small>1.6.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -1882,6 +1882,7 @@ body.timed #stage {
           <button class="sm" data-grid="black"><i></i>Fondo negro</button
           ><button class="sm" data-grid="white"><i></i>Fondo blanco</button>
         </div>
+        <label class="ck"><input type="checkbox" id="trn" />El proyector está del revés</label>
         <p id="pok" class="note">
           Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
           ves entero, mueve el proyector ahora: después no se puede tocar.
@@ -2023,6 +2024,7 @@ body.timed #stage {
             <label class="ck" id="gdil"
               ><input type="checkbox" id="gdi" />Fondo blanco y líneas negras</label
             >
+            <label class="ck"><input type="checkbox" id="trn2" />El proyector está del revés</label>
           </div>
         </details>
         <span id="view"
@@ -2979,7 +2981,8 @@ body.timed #stage {
     "Para dibujar en la pared, pasa a A\xF1adir.": "To draw on the wall, go to Add.",
     "Fondo de luz blanca": "White light background",
     "Luz del fondo": "Background light",
-    "Grosor (p\xEDxeles)": "Thickness (pixels)"
+    "Grosor (p\xEDxeles)": "Thickness (pixels)",
+    "El proyector est\xE1 del rev\xE9s": "The projector is upside down"
   };
 
   // src/core/state.js
@@ -3010,6 +3013,8 @@ body.timed #stage {
     drawingZone: false,
     media: [],
     scenes: [],
+    /** The projector is upside down, so its window is turned to match the canvas. */
+    turned: false,
     /** The grid: whether it is over the content, and whether it is black on white. */
     grid: { over: false, inverted: false },
     /** Right panel: 'layers' or 'library'. */
@@ -3713,6 +3718,7 @@ body.timed #stage {
     groups: state.groups,
     scenes: state.scenes,
     backLight: state.backLight,
+    turned: state.turned,
     autoB: state.defaultBorder,
     media: state.media.map(
       ({ id, kind, name, blob, code, dur, ...m }) => kind === "mix" ? {
@@ -3765,6 +3771,7 @@ body.timed #stage {
       state.guide = null;
       if (o.guide) await setGuide(o.guide.blob, o.guide.marks);
       state.blockedAreas = o.masks || [];
+      state.turned = !!o.turned;
       state.backLight = { on: false, level: 1, ...o.backLight };
       if (o.media) {
         state.groups = o.groups || [];
@@ -3923,6 +3930,10 @@ body.timed #stage {
   function canvasRect(win = runtime.projectorWindow) {
     const { innerWidth: W, innerHeight: H } = win, aspect = state.canvasWidth / state.canvasHeight, exact = Math.abs(W / H / aspect - 1) < 6e-3, w = exact ? W : Math.min(W, H * aspect), h = exact ? H : Math.min(H, W / aspect);
     return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  }
+  function wallPosition(event) {
+    const { x, y, w, h } = canvasRect(event.view), at = [(event.clientX - x) / w, (event.clientY - y) / h];
+    return state.turned ? at.map((v) => 1 - v) : at;
   }
 
   // src/render/masks.js
@@ -6341,6 +6352,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return;
     }
     if ((k === "escape" || k === "enter") && state.freehandPath) {
+      event.preventDefault();
       state.freehandPath = null;
       return render();
     }
@@ -6666,6 +6678,33 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     });
   }
 
+  // src/projector/turn.js
+  function turnAround() {
+    cancelTools();
+    const size = [state.canvasWidth, state.canvasHeight], turn = ([x, y]) => [size[0] - x, size[1] - y];
+    state.turned = !state.turned;
+    for (const layer of state.layers) {
+      if (layer.kind === "trazo")
+        Object.assign(layer, bakeLines(layer, turn, { from: size, to: size, scale: 1 }));
+      else if (layer.kind === "gen" || !coversCanvas(layer)) {
+        if (coversCanvas(layer)) layer.fit = "cover";
+        layer.quad = layer.quad.map(turn);
+      }
+    }
+    state.blockedAreas = state.blockedAreas.map((area) => area.map(turn));
+    state.maskVersion++;
+    if (state.guide) {
+      const [a, b, c, d] = state.guide.marks;
+      state.guide.marks = [c, d, a, b];
+      rebuildGuide();
+    }
+    runtime.undoStack = [];
+    runtime.redoStack = [];
+    runtime.cage = null;
+    render();
+    scheduleSave();
+  }
+
   // src/show/wake.js
   var locks = /* @__PURE__ */ new Map();
   async function hold(win) {
@@ -6735,6 +6774,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     $("#pclose").hidden = !open;
     $("#pok").hidden = !ready;
     $("#gph").textContent = state.guide ? tr("Cambiar la foto") : tr("Usar una foto de la pared");
+    $("#trn").checked = $("#trn2").checked = state.turned;
     $("#wall").hidden = !open;
     $$("#wall button").forEach((b) => {
       b.classList.toggle("on", b.dataset.wall === state.wall);
@@ -6748,6 +6788,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       runtime.wantsFullscreen = false;
       return d.exitFullscreen();
     }
+    runtime.wantsFullscreen = true;
     try {
       await enterFullscreen();
     } catch (e) {
@@ -6862,7 +6903,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
   function drawProjector() {
     const { projectorWindow: win, projectorRenderer: renderer, projectorOverlay: overlay } = runtime, rect = canvasRect(win), { w, h } = rect, d = win.devicePixelRatio || 1;
-    const box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px`;
+    const turn = state.turned ? "rotate(180deg)" : "", box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px;transform:${turn || "none"}`;
+    win.document.getElementById("i").style.transform = turn;
     for (const el of [renderer.canvas, overlay, runtime.projectorSvg])
       if (el.dataset.box !== box) {
         el.dataset.box = box;
@@ -6982,10 +7024,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         runtime.projectorMouse = [0, 0];
         render();
       }
-      const { x, y, w, h } = canvasRect(me), at = [event.clientX - x, event.clientY - y];
-      runtime.projectorMouse = at;
-      runtime.projectorAt = [at[0] / w * state.canvasWidth, at[1] / h * state.canvasHeight];
-      movePointer("proy", at[0] / w, at[1] / h);
+      const { w, h } = canvasRect(me), [x, y] = wallPosition(event);
+      runtime.projectorMouse = [x * w, y * h];
+      runtime.projectorAt = [x * state.canvasWidth, y * state.canvasHeight];
+      movePointer("proy", x, y);
     });
     svg.addEventListener("pointerleave", () => {
       runtime.projectorMouse = runtime.projectorAt = null;
@@ -6999,10 +7041,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     me.addEventListener("keyup", onKeyUp);
     me.addEventListener("blur", () => setPeek(false));
     d.addEventListener("visibilitychange", keepAwake);
-    d.addEventListener("fullscreenchange", () => {
-      if (d.fullscreenElement) runtime.wantsFullscreen = true;
-      onProjectorResize();
-    });
+    d.addEventListener("fullscreenchange", onProjectorResize);
     me.addEventListener("resize", onProjectorResize);
     const loop2 = () => {
       if (me.closed || runtime.projectorWindow !== me) return;
@@ -7036,6 +7075,11 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   function init18() {
     rememberScreens();
     for (const id of ["#open", "#gopn"]) $(id).addEventListener("click", openProjector);
+    for (const id of ["#trn", "#trn2"])
+      $(id).onchange = (event) => {
+        event.target.blur();
+        turnAround();
+      };
     $("#pfull").onclick = fillProjector;
     $("#pchip").onclick = () => isLost(placement2()) && state.step !== "projector" ? fillProjector() : setStep("projector");
     addEventListener("click", recoverFullscreen);
@@ -7115,11 +7159,8 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   var canvasToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s];
   var eventToCanvas = (event) => {
     if (event.view && event.view !== window) {
-      const { x, y, w, h } = canvasRect(event.view);
-      return [
-        (event.clientX - x) / w * state.canvasWidth,
-        (event.clientY - y) / h * state.canvasHeight
-      ];
+      const [x, y] = wallPosition(event);
+      return [x * state.canvasWidth, y * state.canvasHeight];
     }
     const bounds = stageEl.getBoundingClientRect();
     return [
