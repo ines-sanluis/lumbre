@@ -14,7 +14,7 @@ import { distance, rectQuad } from '../math/geometry.js';
 import { homography } from '../math/linear.js';
 import { scheduleSave } from '../project/storage.js';
 import { renderOverlay } from '../stage/overlay.js';
-import { eventToCanvas, view } from '../stage/view.js';
+import { eventToCanvas, screenToStage, view } from '../stage/view.js';
 import { finishBrush } from './brush.js';
 import { render } from '../ui/render.js';
 
@@ -279,8 +279,9 @@ export function onLinesKeyDown(event, k) {
     recordLineUndo();
     const q = tool.L[tool.a[0]].n[tool.a[1]],
       m = (event.shiftKey ? 8 : 1) / view.s;
-    q[0] += ar[0] * m;
-    q[1] += ar[1] * m;
+    const [dx, dy] = event.view === window ? screenToStage(...ar) : ar;
+    q[0] += dx * m;
+    q[1] += dy * m;
     renderOverlay();
   }
   if (k === '+' || k === '-') $(k === '+' ? '#z2' : '#z0').click();

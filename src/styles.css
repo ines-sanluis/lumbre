@@ -1781,3 +1781,6 @@ body.timed #stage {
   min-width: 36px;
   padding: 0 7px;
 }
+#spin {
+  position: absolute;
+}

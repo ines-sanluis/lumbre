@@ -1,7 +1,15 @@
 /**
  * The stage: size, zoom and conversions between screen and canvas.
  */
-import { $, loupeCanvas, overlaySvg, guideCanvas, previewCanvas, stageEl } from '../core/dom.js';
+import {
+  $,
+  loupeCanvas,
+  overlaySvg,
+  guideCanvas,
+  previewCanvas,
+  stageBox,
+  stageEl,
+} from '../core/dom.js';
 import { recordUndo } from '../core/history.js';
 import { state } from '../core/state.js';
 import { singleLayer } from '../layers/transform.js';
@@ -9,7 +17,10 @@ import { clamp, pointInPolygon } from '../math/geometry.js';
 import { scheduleSave } from '../project/storage.js';
 import { wallPosition } from '../projector/placement.js';
 import { drawGrid } from '../projector/window.js';
+import { render } from '../ui/render.js';
 import { renderOverlay } from './overlay.js';
+
+const TURN_KEY = 'lumbre-view-turn';
 
 /** Where the canvas sits on the stage, in CSS pixels: x, y, w, h and s (scale). */
 export let view = {
@@ -24,14 +35,16 @@ export let view = {
 export function layoutStage() {
   // The bar on top grows with the options of some tools.
   const top = Math.max(62, $('#bar').offsetHeight + 20) + 'px';
-  if (stageEl.style.top !== top) stageEl.style.top = top;
-  const W = stageEl.clientWidth,
-    H = stageEl.clientHeight,
+  if (stageBox.style.top !== top) stageBox.style.top = top;
+  const space = [stageBox.clientWidth, stageBox.clientHeight],
+    // On its side, the stage is as wide as its space is high.
+    [W, H] = state.viewTurn % 2 ? [space[1], space[0]] : space,
     a = state.canvasWidth / state.canvasHeight,
     z = state.zoom,
     w = Math.min(W, H * a) * z,
     h = w / a,
     ps = (v, D, d) => (d <= D ? (D - d) / 2 : Math.max(D - d, Math.min(0, D / 2 - v * d)));
+  stageEl.style.cssText = `left:${(space[0] - W) / 2}px;top:${(space[1] - H) / 2}px;width:${W}px;height:${H}px;transform:rotate(${state.viewTurn * 90}deg)`;
   view = {
     x: ps(state.panX, W, w),
     y: ps(state.panY, H, h),
@@ -41,7 +54,7 @@ export function layoutStage() {
   };
   if (w > W) state.panX = (W / 2 - view.x) / w;
   if (h > H) state.panY = (H / 2 - view.y) / h;
-  stageEl.classList.toggle('zoom', z > 1);
+  stageBox.classList.toggle('zoom', z > 1);
   $('#z1').textContent = Math.round(z * 100) + '%';
   const d = Math.min(2, devicePixelRatio || 1, 3200 / Math.max(w, h));
   for (const c of [guideCanvas, previewCanvas]) {
@@ -97,17 +110,27 @@ export function drawScene(ctx, x, y, w, h, width, height) {
 /** Canvas pixels -> stage CSS pixels. */
 export const canvasToStage = (x, y) => [view.x + x * view.s, view.y + y * view.s];
 
+/** A direction on the screen of the computer -> the same one on the stage, if it is turned. */
+export function screenToStage(dx, dy) {
+  for (let i = 0; i < state.viewTurn; i++) [dx, dy] = [dy, -dx];
+  return [dx, dy];
+}
+
+/** Pointer event -> stage CSS pixels. */
+function eventToStage(event) {
+  const { left, top, width, height } = stageBox.getBoundingClientRect(),
+    [x, y] = screenToStage(event.clientX - left - width / 2, event.clientY - top - height / 2);
+  return [x + stageEl.clientWidth / 2, y + stageEl.clientHeight / 2];
+}
+
 /** Pointer event -> canvas pixels. Works in both windows. */
 export const eventToCanvas = (event) => {
   if (event.view && event.view !== window) {
     const [x, y] = wallPosition(event);
     return [x * state.canvasWidth, y * state.canvasHeight];
   }
-  const bounds = stageEl.getBoundingClientRect();
-  return [
-    (event.clientX - bounds.left - view.x) / view.s,
-    (event.clientY - bounds.top - view.y) / view.s,
-  ];
+  const [x, y] = eventToStage(event);
+  return [(x - view.x) / view.s, (y - view.y) / view.s];
 };
 
 /** Connects the controls of this module. Called once at start-up. */
@@ -131,16 +154,12 @@ export function init() {
           return;
         }
       }
-      const bounds = stageEl.getBoundingClientRect();
       if (event.ctrlKey || event.metaKey)
-        zoomAt(
-          state.zoom * Math.exp(-event.deltaY * 0.01),
-          event.clientX - bounds.left,
-          event.clientY - bounds.top,
-        );
+        zoomAt(state.zoom * Math.exp(-event.deltaY * 0.01), ...eventToStage(event));
       else if (state.zoom > 1) {
-        state.panX += event.deltaX / view.w;
-        state.panY += event.deltaY / view.h;
+        const [dx, dy] = screenToStage(event.deltaX, event.deltaY);
+        state.panX += dx / view.w;
+        state.panY += dy / view.h;
         layoutStage();
       }
     },
@@ -148,6 +167,17 @@ export function init() {
       passive: false,
     },
   );
+  try {
+    state.viewTurn = +localStorage.getItem(TURN_KEY) % 4 || 0;
+  } catch (e) {}
+  $('#trnv').onclick = () => {
+    state.viewTurn = (state.viewTurn + 1) % 4;
+    try {
+      localStorage.setItem(TURN_KEY, state.viewTurn);
+    } catch (e) {}
+    loupeCanvas.hidden = true;
+    render();
+  };
   $('#z0').onclick = () =>
     zoomAt(state.zoom / 1.5, stageEl.clientWidth / 2, stageEl.clientHeight / 2);
   $('#z2').onclick = () =>

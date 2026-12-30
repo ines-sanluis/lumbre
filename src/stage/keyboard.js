@@ -14,7 +14,7 @@ import { toggleGrid } from '../projector/grid.js';
 import { togglePointer } from '../show/pointer.js';
 import { applyScene } from '../show/scenes.js';
 import { renderOverlay } from './overlay.js';
-import { view } from './view.js';
+import { screenToStage, view } from './view.js';
 import { finishBrush } from '../tools/brush.js';
 import { onLinesKeyDown } from '../tools/lines.js';
 import { cancelTools } from '../tools/tools.js';
@@ -123,8 +123,9 @@ export function onKeyDown(event) {
     if (!state.live && !state.freehandPath && !state.areaPoints) {
       if (selectedLayers().length) {
         event.preventDefault();
-        if (state.warping && nudgeHandle((ar[0] * m) / view.s, (ar[1] * m) / view.s)) return;
-        transformSelection((v) => [v[0] + (ar[0] * m) / view.s, v[1] + (ar[1] * m) / view.s]);
+        const [dx, dy] = event.view === window ? screenToStage(...ar) : ar;
+        if (state.warping && nudgeHandle((dx * m) / view.s, (dy * m) / view.s)) return;
+        transformSelection((v) => [v[0] + (dx * m) / view.s, v[1] + (dy * m) / view.s]);
       }
       return;
     }

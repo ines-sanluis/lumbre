@@ -8,7 +8,10 @@ export const $ = (q) => document.querySelector(q);
 /** Shorthand for document.querySelectorAll, as a real array. */
 export const $$ = (q) => [...document.querySelectorAll(q)];
 
-export const stageEl = $('#stage');
+/** Space for the stage. */
+export const stageBox = $('#stage');
+/** The stage itself, which can be turned inside its space. */
+export const stageEl = $('#spin');
 
 export const guideCanvas = $('#ph');
 

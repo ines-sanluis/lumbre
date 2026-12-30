@@ -634,10 +634,8 @@ test('thickness is typed in pixels, for one drawing or for a group', async ({ pa
     await expect.poll(async () => Math.abs((await lit(y)) - 20)).toBeLessThan(4);
 });
 
-test('with the projector upside down, the wall stays and the laptop turns', async ({
-  page,
-  context,
-}) => {
+test('turns the view of the computer without changing the wall', async ({ page, context }) => {
+  test.slow();
   const errors = await openApp(page);
   const projector = await openProjector(page, context, 1600, 900);
   await openStep(page, 'add');
@@ -645,40 +643,69 @@ test('with the projector upside down, the wall stays and the laptop turns', asyn
   await clickCanvas(page, 0.1, 0.2);
   await clickCanvas(page, 0.4, 0.2);
   await page.click('#ndok');
-  await page.evaluate(() => (lumbre.state.layers[0].lineWidth = 0.02));
-  // The line, and the same place half a turn away.
-  const wall = () =>
-    pixels(projector, [
-      [400, 180],
-      [1200, 720],
-    ]).then((q) => q.map(([, g]) => g > 100));
-  await page.keyboard.press('Escape');
-  await expect.poll(wall).toEqual([true, false]);
-  await page.click('#wmenu summary');
-  await page.click('#trn2');
-  await expect.poll(async () => (await layers(page))[0].lines[0].n[0][0]).toBeGreaterThan(1500);
-  await expect.poll(wall).toEqual([true, false]);
-  // The mouse on the wall still draws where it is.
-  await page.click('#pen');
-  await projector.mouse.move(1100, 720);
-  await projector.mouse.down();
-  await projector.mouse.move(1300, 720, { steps: 5 });
-  await projector.mouse.up();
-  await page.evaluate(() => (lumbre.state.layers[1].lineWidth = 0.02));
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#tsel')).toHaveClass(/on/);
-  await page.keyboard.press('Escape');
-  await expect.poll(wall).toEqual([true, true]);
-  const [, drawn] = await layers(page);
-  expect(drawn.lines[0].n[0][0] / 1920).toBeCloseTo(1 - 1100 / 1600, 2);
-  const copy = JSON.parse(await readFile(await saveCopy(page)));
-  expect(copy.turned).toBe(true);
-  // And back.
-  await page.click('#wmenu summary');
-  await page.click('#trn2');
-  await expect.poll(async () => (await layers(page))[0].lines[0].n[0][0]).toBeLessThan(300);
-  await expect.poll(wall).toEqual([true, true]);
+  const before = await layers(page);
+  const wall = async () => (await pixels(projector, [[270, 180]]))[0][1] > 100;
+  // Middle of the stage, and a quarter of its long side from there, to the right as it was.
+  const box = await page.locator('#stage').boundingBox(),
+    center = [box.x + box.width / 2, box.y + box.height / 2];
+  for (const [turns, dx, dy] of [
+    [1, 0, 1],
+    [2, -1, 0],
+    [3, 0, -1],
+  ]) {
+    await page.click('#trnv');
+    expect(await page.evaluate(() => lumbre.state.viewTurn)).toBe(turns);
+    expect((await layers(page))[0].lines).toEqual(before[0].lines);
+    await expect.poll(wall).toBe(true);
+    // Drawing on the turned view lands where it is seen.
+    await page.click('#pen');
+    const side = await page.evaluate(() => {
+      const { width, height } = document.querySelector('#gl').getBoundingClientRect();
+      return Math.max(width, height);
+    });
+    const to = (k) => [center[0] + dx * side * k, center[1] + dy * side * k];
+    await page.mouse.move(...center);
+    await page.mouse.down();
+    await page.mouse.move(...to(0.1), { steps: 3 });
+    await page.mouse.move(...to(0.25), { steps: 3 });
+    await page.mouse.up();
+    await page.keyboard.press('Enter');
+    const { n } = (await layers(page)).at(-1).lines[0];
+    expect(n[0][0] / 1920).toBeCloseTo(0.5, 2);
+    expect(n.at(-1)[0] / 1920).toBeCloseTo(0.75, 2);
+    expect(n.at(-1)[1] / 1080).toBeCloseTo(0.5, 2);
+  }
+  await page.click('#trnv');
+  expect(await page.evaluate(() => lumbre.state.viewTurn)).toBe(0);
+  // The arrows go where they point.
+  await page.click('#trnv');
+  const x = async () => (await layers(page)).at(-1).quad[0];
+  const [x0, y0] = await x();
+  await page.keyboard.press('ArrowDown');
+  const [x1, y1] = await x();
+  expect(x1).toBeGreaterThan(x0);
+  expect(y1).toBeCloseTo(y0, 5);
   expect(errors).toEqual([]);
+});
+
+test('opens projects of version 1.6 with the projector upside down', async ({ page }) => {
+  await openApp(page);
+  await page.click('#nodes');
+  await clickCanvas(page, 0.1, 0.2);
+  await clickCanvas(page, 0.4, 0.2);
+  await page.click('#ndok');
+  const project = JSON.parse(await readFile(await saveCopy(page)));
+  project.turned = true;
+  await page.setInputFiles('#fp', {
+    name: 'old.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  // The wall is the same: what was turned with the window is now turned itself.
+  await expect
+    .poll(async () => (await layers(page))[0]?.lines[0].n[0].map(Math.round))
+    .toEqual([1728, 864]);
+  expect(await page.evaluate(() => lumbre.state.viewTurn)).toBe(2);
 });
 
 test('hides the handles on the wall while H is held', async ({ page, context }) => {

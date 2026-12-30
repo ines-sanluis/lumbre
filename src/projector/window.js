@@ -18,7 +18,6 @@ import { view } from '../stage/view.js';
 import { render } from '../ui/render.js';
 import { setStep } from '../ui/steps.js';
 import { fitCanvasTo } from './canvas.js';
-import { turnAround } from './turn.js';
 import { backLight } from './grid.js';
 import { keepAwake } from '../show/wake.js';
 import {
@@ -100,7 +99,6 @@ export function renderProjectorInfo() {
   $('#pclose').hidden = !open;
   $('#pok').hidden = !ready;
   $('#gph').textContent = state.guide ? tr('Cambiar la foto') : tr('Usar una foto de la pared');
-  $('#trn').checked = $('#trn2').checked = state.turned;
   $('#wall').hidden = !open;
   $$('#wall button').forEach((b) => {
     b.classList.toggle('on', b.dataset.wall === state.wall);
@@ -275,9 +273,7 @@ export function drawProjector() {
     rect = canvasRect(win),
     { w, h } = rect,
     d = win.devicePixelRatio || 1;
-  const turn = state.turned ? 'rotate(180deg)' : '',
-    box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px;transform:${turn || 'none'}`;
-  win.document.getElementById('i').style.transform = turn;
+  const box = `left:${rect.x}px;top:${rect.y}px;width:${w}px;height:${h}px`;
   for (const el of [renderer.canvas, overlay, runtime.projectorSvg])
     if (el.dataset.box !== box) {
       el.dataset.box = box;
@@ -484,11 +480,6 @@ export async function openProjector() {
 export function init() {
   rememberScreens();
   for (const id of ['#open', '#gopn']) $(id).addEventListener('click', openProjector);
-  for (const id of ['#trn', '#trn2'])
-    $(id).onchange = (event) => {
-      event.target.blur();
-      turnAround();
-    };
   $('#pfull').onclick = fillProjector;
   $('#pchip').onclick = () =>
     isLost(placement()) && state.step !== 'projector' ? fillProjector() : setStep('projector');

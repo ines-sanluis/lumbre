@@ -45,7 +45,7 @@ Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, a
 - **Stays awake**: the computer does not go to sleep while you project.
 - **Draw on the wall**: choose a tool on the computer and use the mouse on the projection. Everything lands in the same place on both screens.
 - **White light behind** the show: white lines turn into shadows.
-- **Upside-down projector**: one checkbox turns your view to match the wall, without moving anything on it.
+- **Turn your view** on the computer in steps of 90°, for a projector on its side or upside down. The wall does not change.
 - **Times**: decide when each layer appears and leaves, and see it on a timeline in the show.
 - **Names of your own** for uploads, layers and groups: double-click a layer to rename it.
 - **Lines made of nodes**, straight or curved. _Follow groove_ traces a carved groove in the photo of the wall between two points, which helps with rock art and reliefs.

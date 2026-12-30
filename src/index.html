@@ -114,7 +114,6 @@
           <button class="sm" data-grid="black"><i></i>Fondo negro</button
           ><button class="sm" data-grid="white"><i></i>Fondo blanco</button>
         </div>
-        <label class="ck"><input type="checkbox" id="trn" />El proyector está del revés</label>
         <p id="pok" class="note">
           Listo. El borde de la rejilla en la pared es <b>todo lo que puedes iluminar</b>. Si no lo
           ves entero, mueve el proyector ahora: después no se puede tocar.
@@ -256,7 +255,6 @@
             <label class="ck" id="gdil"
               ><input type="checkbox" id="gdi" />Fondo blanco y líneas negras</label
             >
-            <label class="ck"><input type="checkbox" id="trn2" />El proyector está del revés</label>
           </div>
         </details>
         <span id="view"
@@ -264,6 +262,14 @@
             ><button class="sm" id="z0" aria-label="Alejar">−</button
             ><button class="sm" id="z1" aria-label="Ver entera">100%</button
             ><button class="sm" id="z2" aria-label="Acercar">+</button></span
+          ><button
+            class="ic"
+            id="trnv"
+            aria-label="Girar 90° lo que ves en el ordenador. La pared no cambia"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M19 12a7 7 0 1 1-2.500-5.400M17 2.500v4.500h-4.500" />
+            </svg></button
           ><button class="ic" id="ptr" aria-label="Puntero de luz (L)">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="3.5" />
@@ -286,9 +292,11 @@
         ></span>
       </div>
       <div id="stage">
-        <canvas id="ph"></canvas><canvas id="gl"></canvas
-        ><canvas id="plc" style="pointer-events: none"></canvas><svg id="ov"></svg
-        ><canvas id="lup" width="340" height="340" hidden></canvas>
+        <div id="spin">
+          <canvas id="ph"></canvas><canvas id="gl"></canvas
+          ><canvas id="plc" style="pointer-events: none"></canvas><svg id="ov"></svg
+          ><canvas id="lup" width="340" height="340" hidden></canvas>
+        </div>
         <div id="empty">
           <div>
             <h2>¿Qué quieres proyectar?</h2>

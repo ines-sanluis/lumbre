@@ -2,7 +2,7 @@
  * Entry point: starts every module and runs the main loop.
  */
 import { requestFrame } from './claude/sandbox.js';
-import { $, previewCanvas, stageEl } from './core/dom.js';
+import { $, previewCanvas, stageBox } from './core/dom.js';
 import { runtime } from './core/runtime.js';
 import { state } from './core/state.js';
 import { toast } from './core/toast.js';
@@ -142,7 +142,7 @@ async function start() {
   initToolsBrush();
   initToolsShapes();
 
-  new ResizeObserver(() => layoutStage()).observe(stageEl);
+  new ResizeObserver(() => layoutStage()).observe(stageBox);
   new ResizeObserver(() => layoutStage()).observe($('#bar'));
   try {
     runtime.mainRenderer = new Renderer(previewCanvas);

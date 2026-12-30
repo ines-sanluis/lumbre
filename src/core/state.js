@@ -30,8 +30,8 @@ export const state = {
   drawingZone: false,
   media: [],
   scenes: [],
-  /** The projector is upside down, so its window is turned to match the canvas. */
-  turned: false,
+  /** Quarter turns of the stage on the computer. Nothing changes on the wall. */
+  viewTurn: 0,
   /** The grid: whether it is over the content, and whether it is black on white. */
   grid: { over: false, inverted: false },
   /** Right panel: 'layers' or 'library'. */

@@ -529,5 +529,6 @@ export const EN = {
   'Fondo de luz blanca': 'White light background',
   'Luz del fondo': 'Background light',
   'Grosor (píxeles)': 'Thickness (pixels)',
-  'El proyector está del revés': 'The projector is upside down',
+  'Girar 90° lo que ves en el ordenador. La pared no cambia':
+    'Turn what you see on the computer 90°. The wall does not change',
 };

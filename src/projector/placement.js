@@ -145,7 +145,6 @@ export function canvasRect(win = runtime.projectorWindow) {
 
 /** Where an event of the projector window is on the canvas, from 0 to 1. */
 export function wallPosition(event) {
-  const { x, y, w, h } = canvasRect(event.view),
-    at = [(event.clientX - x) / w, (event.clientY - y) / h];
-  return state.turned ? at.map((v) => 1 - v) : at;
+  const { x, y, w, h } = canvasRect(event.view);
+  return [(event.clientX - x) / w, (event.clientY - y) / h];
 }

@@ -292,6 +292,7 @@ export function renderShow() {
 /** Buttons to the right of the help line. */
 export function renderStageButtons() {
   $('#dim').hidden = !state.guide;
+  $('#trnv').classList.toggle('on', state.viewTurn > 0);
   $('#redo').disabled = !runtime.redoStack.length;
   $('#ptr').classList.toggle('on', state.pointer.on);
   $('#ptr').setAttribute('aria-pressed', state.pointer.on);
