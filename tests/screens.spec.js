@@ -251,11 +251,24 @@ test('the wall does not hide the cursor while adding things, only when still in 
     projector.evaluate(() => getComputedStyle(document.querySelector('#s')).cursor);
   await projector.mouse.move(300, 300);
   await projector.waitForTimeout(2300);
-  expect(await cursor()).toBe('crosshair');
+  expect(await cursor()).toBe('default');
   await page.click('#nav button:last-child');
   await projector.mouse.move(320, 300);
-  expect(await cursor()).toBe('crosshair');
+  expect(await cursor()).toBe('default');
   await expect.poll(cursor).toBe('none');
   await projector.mouse.move(340, 300);
-  expect(await cursor()).toBe('crosshair');
+  expect(await cursor()).toBe('default');
+});
+
+test('a ring shows where the mouse is when it comes back from the wall', async () => {
+  await openWindow();
+  await expect(page.locator('#ring')).toBeHidden();
+  // Chrome without a screen always says that every window has the focus.
+  await page.evaluate(() => (document.hasFocus = () => false));
+  await page.mouse.move(400, 300);
+  const ring = await page.locator('#ring').boundingBox();
+  expect(ring.x + ring.width / 2).toBeCloseTo(400, 0);
+  expect(ring.y + ring.height / 2).toBeCloseTo(300, 0);
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await expect(page.locator('#ring')).toBeHidden();
 });

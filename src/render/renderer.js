@@ -12,6 +12,19 @@ import { timingOpacity } from '../show/playback.js';
 /** From this much light behind, white content is shown as a shadow. */
 const LIT = 0.4;
 
+/**
+ * How the black of some content becomes transparent: from which brightness it can be seen,
+ * and how fast it becomes solid. What Lumbre draws is light: a halo at 30 % lets 70 % of
+ * what is behind through, or it would look like a dark edge. In videos and pictures, dark
+ * parts are often things that have to cover what is behind.
+ */
+function opacityOfLight(src) {
+  if (['video', 'image', 'mix', 'gen'].includes(src.kind)) return [0.03, 6];
+  if (!hasOwnColor(src) || !src.color) return [0, 1];
+  const brightest = Math.max(...[1, 3, 5].map((i) => parseInt(src.color.slice(i, i + 2), 16)));
+  return [0, 255 / Math.max(40, brightest)];
+}
+
 const isWhitish = (color) =>
   !!color && Math.min(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))) > 165;
 
@@ -43,7 +56,7 @@ export class Renderer {
       p,
       sh(
         gl.FRAGMENT_SHADER,
-        'precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}',
+        'precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;uniform vec2 y;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(c.a>0.)c.rgb/=c.a;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-y.x)*y.y,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}',
       ),
     );
     gl.linkProgram(p);
@@ -75,7 +88,10 @@ export class Renderer {
     this.ut = gl.getUniformLocation(p, 't');
     this.uw = gl.getUniformLocation(p, 'w');
     this.uz = gl.getUniformLocation(p, 'z');
+    this.uy = gl.getUniformLocation(p, 'y');
     gl.uniform1i(gl.getUniformLocation(p, 'Z'), 2);
+    // Without this, the soft edge of a cut-out picture mixes with the black around it.
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.tx = new Map();
@@ -227,6 +243,7 @@ export class Renderer {
         if (!project) continue;
         this.place(project, map);
         gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
+        gl.uniform2f(this.uy, ...opacityOfLight(src));
         const blend = { key: 0, over: 1, add: 2 }[src.mode || layer.mode] || 0;
         // Adding light to white changes nothing.
         gl.uniform1f(this.ub, blend === 2 && backLight > LIT ? 0 : blend);

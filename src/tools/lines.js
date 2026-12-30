@@ -251,7 +251,7 @@ export function onLinesKeyDown(event, k) {
   if (event.metaKey || event.ctrlKey) return;
   if (k === 'enter') {
     event.preventDefault();
-    return startNewLine();
+    return event.shiftKey ? startNewLine() : finishLines(true);
   }
   if (k === 'escape') return finishLines(false);
   if ((k === 'delete' || k === 'backspace') && tool.a) {

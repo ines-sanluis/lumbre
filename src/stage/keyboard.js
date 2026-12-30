@@ -132,7 +132,10 @@ export function onKeyDown(event) {
     return;
   }
   if (state.live && /^[1-9]$/.test(k)) return applyScene(+k - 1);
-  if (k === 'enter' && state.areaPoints) return closeArea();
+  if (k === 'enter' && state.areaPoints) {
+    event.preventDefault();
+    return closeArea();
+  }
   if (k === 'escape' && state.areaPoints) {
     state.areaPoints = null;
     state.drawingZone = false;

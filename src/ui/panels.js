@@ -306,8 +306,10 @@ function hintText() {
   if (state.shapeTool)
     return tr('Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.');
   if (state.lineTool)
-    return tr('Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.');
-  if (state.brush) return tr('Pinta la forma que quieras iluminar.');
+    return tr(
+      'Clic para marcar. Arrastra un punto para moverlo. Intro: listo. Mayús + Intro: otra línea.',
+    );
+  if (state.brush) return tr('Pinta la forma que quieras iluminar. Intro: listo.');
   if (state.freehandPath)
     return tr(
       'Mantén pulsado y dibuja, aquí o en la pared, todos los trazos que quieras. Intro para terminar.',

@@ -1784,3 +1784,17 @@ body.timed #stage {
 #spin {
   position: absolute;
 }
+#ring {
+  position: fixed;
+  left: -17px;
+  top: -17px;
+  z-index: 99;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #ffc845;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #0f1719,
+    inset 0 0 0 2px #0f1719;
+  pointer-events: none;
+}

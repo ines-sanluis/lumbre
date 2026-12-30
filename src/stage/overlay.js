@@ -59,6 +59,10 @@ export function renderOverlay() {
       (m) =>
         (h += `<polygon points="${m.map((p) => canvasToStage(...p)).join(' ')}" fill="#0008" stroke="#a3b5b4" stroke-dasharray="6 5"/>`),
     );
+    if (runtime.drag?.kind === 'choose') {
+      const [a, b] = [canvasToStage(...runtime.drag.from), canvasToStage(...runtime.drag.to)];
+      h += `<rect x="${Math.min(a[0], b[0])}" y="${Math.min(a[1], b[1])}" width="${Math.abs(a[0] - b[0])}" height="${Math.abs(a[1] - b[1])}" fill="#ffc84533" stroke="#ffc845" stroke-width="2" stroke-dasharray="6 5"/>`;
+    }
     if (state.shapeTool && runtime.drag && runtime.drag.kind === 'shape') {
       const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
       if (q.w && q.h)

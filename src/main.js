@@ -30,6 +30,7 @@ import { init as initTimeline, movePlayhead } from './ui/timeline.js';
 import { init as initGrid, backLight } from './projector/grid.js';
 import { drawingTime } from './show/sequence.js';
 import { init as initWake } from './show/wake.js';
+import { init as initCursor } from './ui/cursor.js';
 import { drawLayerThumbs } from './ui/layers-panel.js';
 
 import { init as initI18nIndex } from './i18n/index.js';
@@ -125,6 +126,7 @@ async function start() {
   initUiGuide();
   initLineStyles();
   initGrid();
+  initCursor();
   initWake();
   initTimeline();
   initToolsWarp();

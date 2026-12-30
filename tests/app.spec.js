@@ -797,6 +797,107 @@ test('new things come out upright in a turned view', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('Shift chooses several points of a mesh, which move together', async ({ page }) => {
+  const errors = await openApp(page);
+  await drawShape(page, 'rect', [0.2, 0.2], [0.8, 0.8]);
+  await openStep(page, 'fit');
+  await page.click('[data-mesh="1"]');
+  const points = () => page.evaluate(() => lumbre.state.layers[0].mesh?.p.map((p) => [...p])),
+    chosen = () => page.evaluate(() => lumbre.state.warpPoints),
+    at = (i) => handle(page, '#ov', i);
+  // The first one, and with Shift another two.
+  await page.mouse.click(...(await at(5)));
+  await page.keyboard.down('Shift');
+  await page.mouse.click(...(await at(6)));
+  await page.mouse.click(...(await at(9)));
+  expect(await chosen()).toEqual([5, 6, 9]);
+  // Again, it is taken out.
+  await page.mouse.click(...(await at(9)));
+  expect(await chosen()).toEqual([5, 6]);
+  await page.keyboard.up('Shift');
+  const [x, y] = await at(5);
+  await dragHandle(page, '#ov', 5, [x + 30, y + 20]);
+  const flat = (i) => [(i % 4) / 3, Math.floor(i / 4) / 3],
+    moved = (await points()).map((p, i) => p.map((v, k) => v - flat(i)[k]));
+  expect(moved[5][0]).toBeGreaterThan(0.02);
+  expect(moved[6][0]).toBeCloseTo(moved[5][0], 4);
+  expect(moved[6][1]).toBeCloseTo(moved[5][1], 4);
+  expect(moved[9]).toEqual([0, 0].map(() => expect.closeTo(0, 6)));
+  // With Shift, around them.
+  await page.mouse.click(...(await at(0)));
+  const [a, b] = [await at(8), await at(15)];
+  await page.keyboard.down('Shift');
+  await page.mouse.move(a[0] - 25, a[1] - 25);
+  await page.mouse.down();
+  await page.mouse.move(b[0] + 25, b[1] + 25, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  expect(await chosen()).toEqual([0, 8, 9, 10, 11, 12, 13, 14, 15]);
+  const before = await points();
+  await page.keyboard.press('ArrowRight');
+  const after = await points();
+  expect(after[15][0]).toBeGreaterThan(before[15][0]);
+  expect(after[5][0]).toBeCloseTo(before[5][0], 6);
+  // A click on one leaves only that one.
+  await page.mouse.click(...(await at(9)));
+  expect(await chosen()).toEqual([9]);
+  expect(errors).toEqual([]);
+});
+
+test('Enter finishes every tool', async ({ page }) => {
+  await openApp(page);
+  const isDone = () => expect(page.locator('#tsel')).toHaveClass(/on/);
+  await page.click('#nodes');
+  await clickCanvas(page, 0.1, 0.1);
+  await clickCanvas(page, 0.3, 0.1);
+  await page.keyboard.press('Shift+Enter');
+  await clickCanvas(page, 0.1, 0.3);
+  await clickCanvas(page, 0.3, 0.3);
+  await page.keyboard.press('Enter');
+  await isDone();
+  expect((await layers(page))[0].lines).toHaveLength(2);
+  await page.click('#zone');
+  for (const [x, y] of [
+    [0.5, 0.1],
+    [0.7, 0.1],
+    [0.6, 0.3],
+  ])
+    await clickCanvas(page, x, y);
+  await page.keyboard.press('Enter');
+  await isDone();
+  await page.click('#zpaint');
+  await clickCanvas(page, 0.5, 0.7);
+  await page.keyboard.press('Enter');
+  await isDone();
+  expect(await layers(page)).toHaveLength(3);
+});
+
+test('the halo of a line is light, also over something bright', async ({ page, context }) => {
+  await openApp(page);
+  const projector = await openProjector(page, context, 1920, 1080);
+  await openStep(page, 'add');
+  await page.click('#nodes');
+  await clickCanvas(page, 0.2, 0.5);
+  await clickCanvas(page, 0.8, 0.5);
+  await page.keyboard.press('Enter');
+  await page.evaluate(() =>
+    Object.assign(lumbre.state.layers[0], { color: '#ff4fd8', lineWidth: 0.02 }),
+  );
+  await openStep(page, 'show');
+  await page.click('#wbg');
+  // On the line, on its halo and away from both.
+  await expect
+    .poll(async () => {
+      const [line, halo, back] = await pixels(projector, [
+        [960, 540],
+        [960, 540 + 32],
+        [960, 200],
+      ]);
+      return line[1] < 100 && halo[1] > line[1] + 60 && halo[1] < back[1] && halo[0] > 240;
+    })
+    .toBe(true);
+});
+
 test('opens projects of version 1.6 with the projector upside down', async ({ page }) => {
   await openApp(page);
   await page.click('#nodes');

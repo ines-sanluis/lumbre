@@ -22,7 +22,8 @@ export const state = {
   /** Fit step: on, corners or mesh, selected handle and size for new meshes. */
   warping: false,
   meshMode: false,
-  warpHandle: -1,
+  /** Points chosen in the Fit step, as positions in its list of handles. */
+  warpPoints: [],
   meshSize: 3,
   meshSmooth: true,
   areaPoints: null,

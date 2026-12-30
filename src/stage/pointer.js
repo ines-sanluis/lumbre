@@ -28,7 +28,7 @@ import { addStroke } from '../tools/freehand.js';
 import { toast } from '../core/toast.js';
 import { tr } from '../i18n/index.js';
 import { addShapeZone, shapeBox } from '../tools/shapes.js';
-import { moveHandle, warpHandles, warpTarget } from '../tools/warp.js';
+import { chooseHandlesIn, shiftHandles, warpHandles, warpTarget } from '../tools/warp.js';
 import { closeArea } from '../tools/zones.js';
 import { pressedElement } from '../projector/placement.js';
 import { render } from '../ui/render.js';
@@ -135,10 +135,21 @@ function pressOnLayers(event, point) {
   }
   if (pressed.w != null) {
     const handle = +pressed.w,
-      from = warpHandles(warpTarget())[handle];
+      wasChosen = state.warpPoints.includes(handle);
     recordUndo();
-    state.warpHandle = handle;
-    runtime.drag = { kind: 'warp', handle, from, start: point };
+    if (!wasChosen) state.warpPoints = event.shiftKey ? [...state.warpPoints, handle] : [handle];
+    runtime.drag = {
+      kind: 'warp',
+      from: warpHandles(warpTarget()),
+      start: point,
+      // A click without dragging leaves only this point, or takes it out.
+      click: wasChosen && (event.shiftKey ? 'remove' : 'only'),
+      handle,
+    };
+    return true;
+  }
+  if (state.warping && event.shiftKey && warpTarget()) {
+    runtime.drag = { kind: 'choose', from: point, to: point };
     return true;
   }
   if (onHandle && startTransform(event, point, true)) return true;
@@ -257,8 +268,17 @@ const DRAG_MOVES = {
   },
 
   warp(point) {
-    const { handle, from, start } = runtime.drag;
-    moveHandle(handle, [from[0] + point[0] - start[0], from[1] + point[1] - start[1]]);
+    const { from, start } = runtime.drag,
+      [dx, dy] = [point[0] - start[0], point[1] - start[1]];
+    // A shaky click is still a click.
+    if (runtime.drag.click && Math.hypot(dx, dy) * view.s < 4) return;
+    runtime.drag.click = false;
+    shiftHandles(from, dx, dy);
+    renderOverlay();
+  },
+
+  choose(point) {
+    runtime.drag.to = point;
     renderOverlay();
   },
 
@@ -294,6 +314,13 @@ function defaultShapeBox(shape, [x, y]) {
 }
 
 const DRAG_ENDS = {
+  warp({ click, handle }) {
+    if (click === 'only') state.warpPoints = [handle];
+    if (click === 'remove') state.warpPoints = state.warpPoints.filter((i) => i !== handle);
+  },
+  choose({ from, to }) {
+    chooseHandlesIn(from, to);
+  },
   transform({ M: members }) {
     members.forEach(([layer]) => resizeEffectCanvas(layer));
   },

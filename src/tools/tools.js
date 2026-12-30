@@ -15,7 +15,7 @@ export function cancelTools() {
   if (state.brush) finishBrush(state.brush.s.length > 0);
   state.shapeTool = state.areaPoints = state.freehandPath = null;
   state.drawingZone = false;
-  state.warpHandle = -1;
+  state.warpPoints = [];
 }
 
 /** Connects the controls of this module. Called once at start-up. */

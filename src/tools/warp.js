@@ -114,8 +114,8 @@ const isConvex = (q) =>
     return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > 1;
   });
 
-/** Moves one handle to a point of the canvas. */
-export function moveHandle(index, point) {
+/** Moves some handles to points of the canvas, given as a Map from handle to point. */
+export function moveHandles(moves) {
   const target = warpTarget();
   if (!target) return;
   runtime.fitted = true;
@@ -123,14 +123,12 @@ export function moveHandle(index, point) {
     const back = homography(target.quad, UNIT_SQUARE);
     if (!back) return;
     const mesh = meshOf(target);
-    if (!mesh.p[index]) return;
     target.mesh = {
       ...mesh,
-      p: mesh.p.map((p, i) => (i === index ? back(...point).slice(0, 2) : p)),
+      p: mesh.p.map((p, i) => (moves.has(i) ? back(...moves.get(i)).slice(0, 2) : p)),
     };
   } else {
-    if (!target.quad[index]) return;
-    const quad = target.quad.map((p, i) => (i === index ? point : p));
+    const quad = target.quad.map((p, i) => moves.get(i) ?? p);
     // A corner that crosses the others would turn the picture inside out.
     if (isConvex(quad) || !isConvex(target.quad)) target.quad = quad;
   }
@@ -138,16 +136,33 @@ export function moveHandle(index, point) {
   else resizeEffectCanvas(target);
 }
 
-/** Moves the selected handle with the arrow keys. Returns false if there is none. */
+/** Moves the chosen points from where they were, in `from`. */
+export const shiftHandles = (from, dx, dy) =>
+  moveHandles(new Map(state.warpPoints.map((i) => [i, [from[i][0] + dx, from[i][1] + dy]])));
+
+/** Moves the chosen points with the arrow keys. Returns false if there are none. */
 export function nudgeHandle(dx, dy) {
   const target = warpTarget(),
-    p = target && warpHandles(target)[state.warpHandle];
-  if (!p) return false;
+    handles = target ? warpHandles(target) : [];
+  if (!state.warpPoints.length || state.warpPoints.some((i) => !handles[i])) return false;
   recordUndo();
-  moveHandle(state.warpHandle, [p[0] + dx, p[1] + dy]);
+  shiftHandles(handles, dx, dy);
   render();
   scheduleSave();
   return true;
+}
+
+/** Chooses the points inside a box of the canvas, besides the ones already chosen. */
+export function chooseHandlesIn([ax, ay], [bx, by]) {
+  const target = warpTarget();
+  if (!target) return;
+  const isInside = ([x, y]) =>
+      x >= Math.min(ax, bx) &&
+      x <= Math.max(ax, bx) &&
+      y >= Math.min(ay, by) &&
+      y <= Math.max(ay, by),
+    inside = warpHandles(target).flatMap((p, i) => (isInside(p) ? [i] : []));
+  state.warpPoints = [...new Set([...state.warpPoints, ...inside])];
 }
 
 /** Changes the mesh of the selection as one undo step. */
@@ -159,7 +174,7 @@ function changeMesh(change) {
     if (target === runtime.cage) applyCage(target);
     scheduleSave();
   }
-  state.warpHandle = -1;
+  state.warpPoints = [];
   render();
 }
 
@@ -188,7 +203,7 @@ export function warpOverlay() {
     }
   warpHandles(target).forEach((p, i) => {
     const [x, y] = canvasToStage(...p),
-      on = i === state.warpHandle,
+      on = state.warpPoints.includes(i),
       r = state.meshMode ? 8 : 11;
     h += `<g data-w="${i}" style="cursor:grab"><circle data-w="${i}" cx="${x}" cy="${y}" r="20" fill="transparent"/><circle data-w="${i}" cx="${x}" cy="${y}" r="${r}" fill="${on ? '#ffc845' : '#0f1719'}" stroke="${on ? '#fff' : '#74e0b4'}" stroke-width="3"/></g>`;
   });
@@ -225,7 +240,11 @@ export function renderWarp() {
 export const warpHint = () =>
   !warpTarget()
     ? tr('Haz clic en lo que quieras ajustar.')
-    : tr('Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.');
+    : state.warpPoints.length > 1
+      ? tr('{n} puntos elegidos: arrastra uno y se mueven todos. También con las flechas.', {
+          n: state.warpPoints.length,
+        })
+      : tr('Mira la pared y arrastra los puntos. Con Mayúsculas eliges varios.');
 
 /** Connects the controls of this module. Called once at start-up. */
 export function init() {
@@ -233,7 +252,7 @@ export function init() {
     (b) =>
       (b.onclick = () => {
         state.meshMode = !!+b.dataset.mesh;
-        state.warpHandle = -1;
+        state.warpPoints = [];
         render();
       }),
   );
@@ -275,7 +294,7 @@ export function init() {
       ];
       resizeEffectCanvas(target);
     }
-    state.warpHandle = -1;
+    state.warpPoints = [];
     render();
     scheduleSave();
   };

@@ -1775,11 +1775,23 @@ body.timed #stage {
 #spin {
   position: absolute;
 }
+#ring {
+  position: fixed;
+  left: -17px;
+  top: -17px;
+  z-index: 99;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #ffc845;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0f1719, inset 0 0 0 2px #0f1719;
+  pointer-events: none;
+}
 </style>
   </head>
   <body>
     <header id="top">
-      <h1>Lumbre <small>1.7.2</small></h1>
+      <h1>Lumbre <small>1.8.0</small></h1>
       <nav id="nav" aria-label="Pasos">
         <button><i>1</i><span>Proyector</span></button><button><i>2</i><span>Añadir</span></button
         ><button><i>3</i><span>Ajustar</span></button><button><i>4</i><span>Función</span></button>
@@ -1928,7 +1940,11 @@ body.timed #stage {
         <ul>
           <li>Mira la pared, no la pantalla.</li>
           <li>También puedes llevar el ratón a la pared y arrastrar los puntos allí.</li>
-          <li>Elige un punto y muévelo poco a poco con las flechas.</li>
+          <li>
+            Para mover varios puntos a la vez, haz clic en ellos con Mayúsculas, o rodéalos
+            arrastrando con Mayúsculas.
+          </li>
+          <li>Con las flechas mueves poco a poco los puntos elegidos.</li>
         </ul>
         <button class="sm" data-guide>Ver cómo se hace</button>
       </div>
@@ -2142,6 +2158,7 @@ body.timed #stage {
         <p id="aist" role="status" hidden></p>
       </div>
     </main>
+    <div id="ring" hidden></div>
     <section id="lay" aria-label="Capas y biblioteca">
       <div class="lh" role="tablist">
         <button id="tablay" role="tab" aria-controls="layp">Capas</button
@@ -2709,7 +2726,6 @@ body.timed #stage {
     "Seguir surco": "Follow groove",
     "Nueva l\xEDnea": "New line",
     "Cerrar l\xEDnea": "Close line",
-    "Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.": "Click to mark. Drag a point to move it. Pinch or use + to zoom in.",
     L\u00EDneas: "Lines",
     "Editar puntos": "Edit points",
     Animaci\u00F3n: "Animation",
@@ -2826,10 +2842,8 @@ body.timed #stage {
     "No he podido recuperar el proyecto anterior.": "I could not restore your last project.",
     "Se borrar\xE1 todo lo de este proyecto. \xBFEmpezar de nuevo?": "Everything in this project will be deleted. Start over?",
     "Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.": "Done: what you see is exactly what the projector covers. Draw on top.",
-    "Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.": "Look at the wall and drag the points. Use the arrow keys for small steps.",
     "Aqu\xED aparecer\xE1 todo lo que a\xF1adas. Lo de arriba tapa lo de abajo.": "Everything you add will appear here. Layers on top cover the ones below.",
     "Arrastra para dibujar la forma. Con May\xFAsculas, sale proporcionada.": "Drag to draw the shape. Hold Shift to keep its proportions.",
-    "Pinta la forma que quieras iluminar.": "Paint the shape you want to light up.",
     "As\xED se ve en la pared.": "This is how it looks on the wall.",
     "Este rect\xE1ngulo es la pantalla del proyector.": "This rectangle is the projector's screen.",
     "Luces de colores": "Colored lights",
@@ -2855,7 +2869,6 @@ body.timed #stage {
     Consejos: "Tips",
     "Mira la pared, no la pantalla.": "Look at the wall, not at the screen.",
     "Tambi\xE9n puedes llevar el rat\xF3n a la pared y arrastrar los puntos all\xED.": "You can also take the mouse to the wall and drag the points there.",
-    "Elige un punto y mu\xE9velo poco a poco con las flechas.": "Pick a point and nudge it with the arrow keys.",
     "Ver c\xF3mo se hace": "Show me how",
     "\xBFQu\xE9 quieres proyectar?": "What do you want to project?",
     "Este rect\xE1ngulo es la pantalla de tu proyector. Lo que pongas aqu\xED sale en la pared.": "This rectangle is your projector's screen. Whatever you put here shows up on the wall.",
@@ -2994,7 +3007,13 @@ body.timed #stage {
     "Fondo de luz blanca": "White light background",
     "Luz del fondo": "Background light",
     "Grosor (p\xEDxeles)": "Thickness (pixels)",
-    "Girar 90\xB0 lo que ves en el ordenador. La pared no cambia": "Turn what you see on the computer 90\xB0. The wall does not change"
+    "Girar 90\xB0 lo que ves en el ordenador. La pared no cambia": "Turn what you see on the computer 90\xB0. The wall does not change",
+    "{n} puntos elegidos: arrastra uno y se mueven todos. Tambi\xE9n con las flechas.": "{n} points chosen: drag one and they all move. The arrow keys work too.",
+    "Mira la pared y arrastra los puntos. Con May\xFAsculas eliges varios.": "Look at the wall and drag the points. Hold Shift to choose several.",
+    "Para mover varios puntos a la vez, haz clic en ellos con May\xFAsculas, o rod\xE9alos arrastrando con May\xFAsculas.": "To move several points at once, Shift-click them, or hold Shift and drag around them.",
+    "Con las flechas mueves poco a poco los puntos elegidos.": "The arrow keys move the chosen points little by little.",
+    "Clic para marcar. Arrastra un punto para moverlo. Intro: listo. May\xFAs + Intro: otra l\xEDnea.": "Click to mark. Drag a point to move it. Enter: done. Shift + Enter: another line.",
+    "Pinta la forma que quieras iluminar. Intro: listo.": "Paint the shape you want to light up. Enter: done."
   };
 
   // src/core/state.js
@@ -3017,7 +3036,8 @@ body.timed #stage {
     /** Fit step: on, corners or mesh, selected handle and size for new meshes. */
     warping: false,
     meshMode: false,
-    warpHandle: -1,
+    /** Points chosen in the Fit step, as positions in its list of handles. */
+    warpPoints: [],
     meshSize: 3,
     meshSmooth: true,
     areaPoints: null,
@@ -4191,6 +4211,12 @@ body.timed #stage {
 
   // src/render/renderer.js
   var LIT = 0.4;
+  function opacityOfLight(src) {
+    if (["video", "image", "mix", "gen"].includes(src.kind)) return [0.03, 6];
+    if (!hasOwnColor(src) || !src.color) return [0, 1];
+    const brightest = Math.max(...[1, 3, 5].map((i) => parseInt(src.color.slice(i, i + 2), 16)));
+    return [0, 255 / Math.max(40, brightest)];
+  }
   var isWhitish = (color) => !!color && Math.min(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))) > 165;
   var Renderer = class {
     constructor(cv) {
@@ -4218,7 +4244,7 @@ body.timed #stage {
         p,
         sh(
           gl.FRAGMENT_SHADER,
-          "precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-.03)*6.,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}"
+          "precision mediump float;varying vec2 U,M;uniform sampler2D T,K,Z;uniform vec2 s;uniform float o,b;uniform vec4 t,w;uniform float z;uniform vec2 y;void main(){vec2 d=U-.5-w.xy;d.x*=z;float cs=cos(w.w),sn=sin(w.w);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/w.z;d.x/=z;vec2 q=d*s+.5;vec4 c=texture2D(T,q);if(c.a>0.)c.rgb/=c.a;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)c=vec4(0.);float g=max(c.r,max(c.g,c.b)),k=b<.5?clamp((g-y.x)*y.y,0.,1.):(b<1.5?1.:0.),n=o*c.a*texture2D(K,M).r*texture2D(Z,U).r;c.rgb=mix(c.rgb,min(vec3(1.),t.rgb*g*1.08),t.a);gl_FragColor=vec4(c.rgb*n,k*n);}"
         )
       );
       gl.linkProgram(p);
@@ -4249,7 +4275,9 @@ body.timed #stage {
       this.ut = gl.getUniformLocation(p, "t");
       this.uw = gl.getUniformLocation(p, "w");
       this.uz = gl.getUniformLocation(p, "z");
+      this.uy = gl.getUniformLocation(p, "y");
       gl.uniform1i(gl.getUniformLocation(p, "Z"), 2);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this.tx = /* @__PURE__ */ new Map();
@@ -4387,6 +4415,7 @@ body.timed #stage {
           if (!project) continue;
           this.place(project, map);
           gl.uniform1f(this.uo, layer.opacity * vz * k * groupOpacity(layer));
+          gl.uniform2f(this.uy, ...opacityOfLight(src));
           const blend = { key: 0, over: 1, add: 2 }[src.mode || layer.mode] || 0;
           gl.uniform1f(this.ub, blend === 2 && backLight2 > LIT ? 0 : blend);
           gl.drawElements(gl.TRIANGLES, this.cnt, gl.UNSIGNED_SHORT, 0);
@@ -5258,7 +5287,7 @@ body.timed #stage {
     if (event.metaKey || event.ctrlKey) return;
     if (k === "enter") {
       event.preventDefault();
-      return startNewLine();
+      return event.shiftKey ? startNewLine() : finishLines(true);
     }
     if (k === "escape") return finishLines(false);
     if ((k === "delete" || k === "backspace") && tool.a) {
@@ -5393,7 +5422,7 @@ body.timed #stage {
     const b = q[(i + 1) % 4], c = q[(i + 2) % 4];
     return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > 1;
   });
-  function moveHandle(index, point) {
+  function moveHandles(moves) {
     const target = warpTarget();
     if (!target) return;
     runtime.fitted = true;
@@ -5401,27 +5430,32 @@ body.timed #stage {
       const back = homography(target.quad, UNIT_SQUARE);
       if (!back) return;
       const mesh2 = meshOf(target);
-      if (!mesh2.p[index]) return;
       target.mesh = {
         ...mesh2,
-        p: mesh2.p.map((p, i) => i === index ? back(...point).slice(0, 2) : p)
+        p: mesh2.p.map((p, i) => moves.has(i) ? back(...moves.get(i)).slice(0, 2) : p)
       };
     } else {
-      if (!target.quad[index]) return;
-      const quad = target.quad.map((p, i) => i === index ? point : p);
+      const quad = target.quad.map((p, i) => moves.get(i) ?? p);
       if (isConvex(quad) || !isConvex(target.quad)) target.quad = quad;
     }
     if (target === runtime.cage) applyCage(target);
     else resizeEffectCanvas(target);
   }
+  var shiftHandles = (from, dx, dy) => moveHandles(new Map(state.warpPoints.map((i) => [i, [from[i][0] + dx, from[i][1] + dy]])));
   function nudgeHandle(dx, dy) {
-    const target = warpTarget(), p = target && warpHandles(target)[state.warpHandle];
-    if (!p) return false;
+    const target = warpTarget(), handles = target ? warpHandles(target) : [];
+    if (!state.warpPoints.length || state.warpPoints.some((i) => !handles[i])) return false;
     recordUndo();
-    moveHandle(state.warpHandle, [p[0] + dx, p[1] + dy]);
+    shiftHandles(handles, dx, dy);
     render();
     scheduleSave();
     return true;
+  }
+  function chooseHandlesIn([ax, ay], [bx, by]) {
+    const target = warpTarget();
+    if (!target) return;
+    const isInside = ([x, y]) => x >= Math.min(ax, bx) && x <= Math.max(ax, bx) && y >= Math.min(ay, by) && y <= Math.max(ay, by), inside = warpHandles(target).flatMap((p, i) => isInside(p) ? [i] : []);
+    state.warpPoints = [.../* @__PURE__ */ new Set([...state.warpPoints, ...inside])];
   }
   function changeMesh(change) {
     const target = warpTarget();
@@ -5431,7 +5465,7 @@ body.timed #stage {
       if (target === runtime.cage) applyCage(target);
       scheduleSave();
     }
-    state.warpHandle = -1;
+    state.warpPoints = [];
     render();
   }
   function warpOverlay() {
@@ -5454,7 +5488,7 @@ body.timed #stage {
           h += `<polyline points="${line(f)}" fill="none" stroke="${color}" stroke-width="${width}" pointer-events="none"/>`;
       }
     warpHandles(target).forEach((p, i) => {
-      const [x, y] = canvasToStage(...p), on = i === state.warpHandle, r = state.meshMode ? 8 : 11;
+      const [x, y] = canvasToStage(...p), on = state.warpPoints.includes(i), r = state.meshMode ? 8 : 11;
       h += `<g data-w="${i}" style="cursor:grab"><circle data-w="${i}" cx="${x}" cy="${y}" r="20" fill="transparent"/><circle data-w="${i}" cx="${x}" cy="${y}" r="${r}" fill="${on ? "#ffc845" : "#0f1719"}" stroke="${on ? "#fff" : "#74e0b4"}" stroke-width="3"/></g>`;
     });
     return h;
@@ -5475,12 +5509,14 @@ body.timed #stage {
     $("#mshs").checked = mesh2 ? mesh2.smooth : state.meshSmooth;
     $("#mshr").disabled = !target;
   }
-  var warpHint = () => !warpTarget() ? tr("Haz clic en lo que quieras ajustar.") : tr("Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.");
+  var warpHint = () => !warpTarget() ? tr("Haz clic en lo que quieras ajustar.") : state.warpPoints.length > 1 ? tr("{n} puntos elegidos: arrastra uno y se mueven todos. Tambi\xE9n con las flechas.", {
+    n: state.warpPoints.length
+  }) : tr("Mira la pared y arrastra los puntos. Con May\xFAsculas eliges varios.");
   function init9() {
     $$("#wrp [data-mesh]").forEach(
       (b) => b.onclick = () => {
         state.meshMode = !!+b.dataset.mesh;
-        state.warpHandle = -1;
+        state.warpPoints = [];
         render();
       }
     );
@@ -5518,7 +5554,7 @@ body.timed #stage {
         ];
         resizeEffectCanvas(target);
       }
-      state.warpHandle = -1;
+      state.warpPoints = [];
       render();
       scheduleSave();
     };
@@ -5689,6 +5725,10 @@ body.timed #stage {
       state.blockedAreas.forEach(
         (m) => h += `<polygon points="${m.map((p) => canvasToStage(...p)).join(" ")}" fill="#0008" stroke="#a3b5b4" stroke-dasharray="6 5"/>`
       );
+      if (runtime.drag?.kind === "choose") {
+        const [a, b] = [canvasToStage(...runtime.drag.from), canvasToStage(...runtime.drag.to)];
+        h += `<rect x="${Math.min(a[0], b[0])}" y="${Math.min(a[1], b[1])}" width="${Math.abs(a[0] - b[0])}" height="${Math.abs(a[1] - b[1])}" fill="#ffc84533" stroke="#ffc845" stroke-width="2" stroke-dasharray="6 5"/>`;
+      }
       if (state.shapeTool && runtime.drag && runtime.drag.kind === "shape") {
         const q = shapeBox(state.shapeTool, runtime.drag.from, runtime.drag.to, runtime.drag.even);
         if (q.w && q.h)
@@ -6019,7 +6059,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.brush) finishBrush(state.brush.s.length > 0);
     state.shapeTool = state.areaPoints = state.freehandPath = null;
     state.drawingZone = false;
-    state.warpHandle = -1;
+    state.warpPoints = [];
   }
   function init12() {
     $("#tools").addEventListener(
@@ -6461,7 +6501,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return;
     }
     if (state.live && /^[1-9]$/.test(k)) return applyScene(+k - 1);
-    if (k === "enter" && state.areaPoints) return closeArea();
+    if (k === "enter" && state.areaPoints) {
+      event.preventDefault();
+      return closeArea();
+    }
     if (k === "escape" && state.areaPoints) {
       state.areaPoints = null;
       state.drawingZone = false;
@@ -6567,10 +6610,21 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       return true;
     }
     if (pressed.w != null) {
-      const handle = +pressed.w, from = warpHandles(warpTarget())[handle];
+      const handle = +pressed.w, wasChosen = state.warpPoints.includes(handle);
       recordUndo();
-      state.warpHandle = handle;
-      runtime.drag = { kind: "warp", handle, from, start: point };
+      if (!wasChosen) state.warpPoints = event.shiftKey ? [...state.warpPoints, handle] : [handle];
+      runtime.drag = {
+        kind: "warp",
+        from: warpHandles(warpTarget()),
+        start: point,
+        // A click without dragging leaves only this point, or takes it out.
+        click: wasChosen && (event.shiftKey ? "remove" : "only"),
+        handle
+      };
+      return true;
+    }
+    if (state.warping && event.shiftKey && warpTarget()) {
+      runtime.drag = { kind: "choose", from: point, to: point };
       return true;
     }
     if (onHandle && startTransform(event, point, true)) return true;
@@ -6670,8 +6724,14 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
       renderOverlay();
     },
     warp(point) {
-      const { handle, from, start: start2 } = runtime.drag;
-      moveHandle(handle, [from[0] + point[0] - start2[0], from[1] + point[1] - start2[1]]);
+      const { from, start: start2 } = runtime.drag, [dx, dy] = [point[0] - start2[0], point[1] - start2[1]];
+      if (runtime.drag.click && Math.hypot(dx, dy) * view.s < 4) return;
+      runtime.drag.click = false;
+      shiftHandles(from, dx, dy);
+      renderOverlay();
+    },
+    choose(point) {
+      runtime.drag.to = point;
       renderOverlay();
     },
     move(point) {
@@ -6697,6 +6757,13 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     return { x: x - h * ratio / 2, y: y - h / 2, w: h * ratio, h };
   }
   var DRAG_ENDS = {
+    warp({ click, handle }) {
+      if (click === "only") state.warpPoints = [handle];
+      if (click === "remove") state.warpPoints = state.warpPoints.filter((i) => i !== handle);
+    },
+    choose({ from, to }) {
+      chooseHandlesIn(from, to);
+    },
     transform({ M: members }) {
       members.forEach(([layer]) => resizeEffectCanvas(layer));
     },
@@ -6963,7 +7030,6 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     drawPointerOnWall(ctx, w, h);
     if (!state.live && !runtime.peek && wall !== "grid" && !state.pointer.on && runtime.projectorMouse)
       drawCross(ctx, runtime.projectorMouse);
-    runtime.projectorSvg.classList.toggle("turned", state.viewTurn > 0);
     copyHandles();
   }
   function renderIntro(now) {
@@ -7028,7 +7094,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     const d = me.document;
     d.open();
     d.write(
-      "<!doctype html><title>" + tr("Proyector") + '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:crosshair;touch-action:none}svg *{cursor:inherit!important}svg.turned{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%275%27 fill=%27none%27 stroke=%27%23888%27 stroke-width=%271.5%27/%3E%3C/svg%3E") 8 8,crosshair}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>'
+      "<!doctype html><title>" + tr("Proyector") + "</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas,svg{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}svg{cursor:default;touch-action:none}svg *{cursor:inherit!important}svg.still{cursor:none}#i{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0f1719;font:400 clamp(15px,2.8vmin,34px)/1.45 system-ui;padding:6vmin}#i[hidden]{display:none}#i>div{max-width:34em}#i b{font-size:2.3em;line-height:1.15;display:block}#i p{color:#a3b5b4;margin:.8em 0 1.4em}#i.click{cursor:pointer;background:#74e0b4;color:#101b1e}#i.click p{color:#1d3a30}#i.wrong{background:#ffc845;color:#101b1e}#i.wrong p{color:#4a3a10}#i button{font:inherit;font-size:.8em;color:inherit;opacity:.75;background:none;border:0;text-decoration:underline;cursor:pointer}</style><canvas id=g></canvas><canvas id=o></canvas><svg id=s preserveAspectRatio=none></svg><div id=i></div>"
     );
     d.close();
     runtime.projectorRenderer = new Renderer(d.getElementById("g"));
@@ -8801,7 +8867,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     });
     state.selectedLayer = kg && state.groups.some((g) => g.id === kg) ? -1 : state.layers.findIndex((layer) => layer.id === data.s);
     state.selectedGroup = state.selectedLayer < 0 ? kg : null;
-    state.warpHandle = -1;
+    state.warpPoints = [];
     state.areaPoints = null;
     if (state.freehandPath) state.freehandPath = [];
     state.maskVersion++;
@@ -10069,8 +10135,10 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     if (state.shapeTool)
       return tr("Arrastra para dibujar la forma. Con May\xFAsculas, sale proporcionada.");
     if (state.lineTool)
-      return tr("Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.");
-    if (state.brush) return tr("Pinta la forma que quieras iluminar.");
+      return tr(
+        "Clic para marcar. Arrastra un punto para moverlo. Intro: listo. May\xFAs + Intro: otra l\xEDnea."
+      );
+    if (state.brush) return tr("Pinta la forma que quieras iluminar. Intro: listo.");
     if (state.freehandPath)
       return tr(
         "Mant\xE9n pulsado y dibuja, aqu\xED o en la pared, todos los trazos que quieras. Intro para terminar."
@@ -10296,8 +10364,20 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     addEventListener("message", onSandboxMessage);
   }
 
-  // src/project/controls.js
+  // src/ui/cursor.js
   function init28() {
+    const ring = $("#ring");
+    addEventListener("pointermove", ({ clientX, clientY }) => {
+      ring.hidden = document.hasFocus() || !isProjectorOpen();
+      ring.style.transform = `translate(${clientX}px, ${clientY}px)`;
+    });
+    const hide = () => ring.hidden = true;
+    addEventListener("focus", hide);
+    document.documentElement.addEventListener("pointerleave", hide);
+  }
+
+  // src/project/controls.js
+  function init29() {
     $("#exp").onclick = async () => {
       toast(tr("Preparando la copia\u2026"));
       const o = serializeProject();
@@ -10342,7 +10422,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/stage/controls.js
-  function init29() {
+  function init30() {
     $("#undo").onclick = () => {
       if (state.lineTool) {
         const h = state.lineTool.h.pop();
@@ -10405,7 +10485,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
         ...o
       };
   };
-  function init30() {
+  function init31() {
     bindLayerInput("#op", "input", (layer, input) => layer.opacity = +input.value);
     bindLayerInput("#tst", "change", (layer, input) => {
       layer.style = input.value;
@@ -10579,7 +10659,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
   }
 
   // src/ui/bulk-panel.js
-  function init31() {
+  function init32() {
     for (const q of ["#kcol", "#kop", "#ksp", "#kbc", "#kbw", "#klw"]) {
       $(q).addEventListener("focus", () => runtime.bulkUndoRecorded = false);
       $(q).addEventListener("change", () => {
@@ -10706,7 +10786,7 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     init27();
     init11();
     init23();
-    init28();
+    init29();
     init20();
     init18();
     init3();
@@ -10714,17 +10794,18 @@ ${prev ? "Animaci\xF3n actual:\n```js\n" + prev + "\n```\n" : ""}${err ? "Da est
     init14();
     init21();
     init4();
+    init28();
     init17();
     init22();
     init9();
     init();
     init5();
-    init29();
-    init25();
     init30();
+    init25();
+    init31();
     init24();
     init12();
-    init31();
+    init32();
     init2();
     init6();
     init8();

@@ -185,8 +185,6 @@ export const EN = {
   'Seguir surco': 'Follow groove',
   'Nueva línea': 'New line',
   'Cerrar línea': 'Close line',
-  'Clic para marcar. Arrastra un punto para moverlo. Pellizca o usa + para acercarte.':
-    'Click to mark. Drag a point to move it. Pinch or use + to zoom in.',
   Líneas: 'Lines',
   'Editar puntos': 'Edit points',
   Animación: 'Animation',
@@ -314,13 +312,10 @@ export const EN = {
     'Everything in this project will be deleted. Start over?',
   'Listo: lo que ves es justo lo que cubre el proyector. Dibuja encima.':
     'Done: what you see is exactly what the projector covers. Draw on top.',
-  'Mira la pared y arrastra los puntos. Con las flechas, de uno en uno.':
-    'Look at the wall and drag the points. Use the arrow keys for small steps.',
   'Aquí aparecerá todo lo que añadas. Lo de arriba tapa lo de abajo.':
     'Everything you add will appear here. Layers on top cover the ones below.',
   'Arrastra para dibujar la forma. Con Mayúsculas, sale proporcionada.':
     'Drag to draw the shape. Hold Shift to keep its proportions.',
-  'Pinta la forma que quieras iluminar.': 'Paint the shape you want to light up.',
   'Así se ve en la pared.': 'This is how it looks on the wall.',
   'Este rectángulo es la pantalla del proyector.': "This rectangle is the projector's screen.",
   'Luces de colores': 'Colored lights',
@@ -352,8 +347,6 @@ export const EN = {
   'Mira la pared, no la pantalla.': 'Look at the wall, not at the screen.',
   'También puedes llevar el ratón a la pared y arrastrar los puntos allí.':
     'You can also take the mouse to the wall and drag the points there.',
-  'Elige un punto y muévelo poco a poco con las flechas.':
-    'Pick a point and nudge it with the arrow keys.',
   'Ver cómo se hace': 'Show me how',
   '¿Qué quieres proyectar?': 'What do you want to project?',
   'Este rectángulo es la pantalla de tu proyector. Lo que pongas aquí sale en la pared.':
@@ -531,4 +524,16 @@ export const EN = {
   'Grosor (píxeles)': 'Thickness (pixels)',
   'Girar 90° lo que ves en el ordenador. La pared no cambia':
     'Turn what you see on the computer 90°. The wall does not change',
+  '{n} puntos elegidos: arrastra uno y se mueven todos. También con las flechas.':
+    '{n} points chosen: drag one and they all move. The arrow keys work too.',
+  'Mira la pared y arrastra los puntos. Con Mayúsculas eliges varios.':
+    'Look at the wall and drag the points. Hold Shift to choose several.',
+  'Para mover varios puntos a la vez, haz clic en ellos con Mayúsculas, o rodéalos arrastrando con Mayúsculas.':
+    'To move several points at once, Shift-click them, or hold Shift and drag around them.',
+  'Con las flechas mueves poco a poco los puntos elegidos.':
+    'The arrow keys move the chosen points little by little.',
+  'Clic para marcar. Arrastra un punto para moverlo. Intro: listo. Mayús + Intro: otra línea.':
+    'Click to mark. Drag a point to move it. Enter: done. Shift + Enter: another line.',
+  'Pinta la forma que quieras iluminar. Intro: listo.':
+    'Paint the shape you want to light up. Enter: done.',
 };
