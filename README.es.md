@@ -28,7 +28,11 @@ En el primer paso, **Usar una foto de la pared** proyecta una rejilla numerada. 
 
 ### Dibujar en la pared
 
-Enciende **Luz blanca**, elige _Líneas_ o _A mano_ y dibuja en la ventana del proyector, encima del objeto real.
+Enciende **Luz blanca**, elige _Líneas_ o _A mano_ y dibuja en la ventana del proyector, encima del objeto real. Con _Líneas_, el clic derecho empieza otra línea. **Intro** termina cualquier herramienta, así que no hace falta volver al ordenador.
+
+### Girar tu vista
+
+La flecha circular de arriba gira 90° lo que ves en el ordenador, para cuando el proyector está de lado o del revés. La pared no cambia.
 
 ### Líneas que se dibujan
 

@@ -30,7 +30,7 @@ It is exact on flat surfaces. On reliefs, finish with the mesh.
 
 ### Draw on the wall
 
-Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, and draw in the projector window over the real thing.
+Switch on **White light** to see the surface well, pick _Lines_ or _Freehand_, and draw in the projector window over the real thing. With _Lines_, right-click starts another line, and `Enter` finishes any tool, so you do not have to go back to the computer.
 
 ## Features
 
